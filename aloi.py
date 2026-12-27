@@ -52,12 +52,12 @@ def inputs():
     assert len({im.tobytes() for row in raw for im in row})==1440
     return np.array([[crop(x,m) for x,m in zip(row,masks)] for row,masks in zip(raw,mask)])
 
-def bank():
+def bank(seed=2026):
     ext=np.load(ROOT/'ext.npz')
     ids=list(map(int,next(l for l in Path('review-12.md').read_text(encoding='utf8').splitlines() if l.startswith('    2 3')).split()))
     assert ids==ext['ids'].tolist()
     x=ext['features'][np.arange(68)%5!=0]
-    return [np.ascontiguousarray(a[:,::6]) for a in encode(x,np.load(ROOT/'siglip_external.npy'))]
+    return [np.ascontiguousarray(a[:,::6]) for a in encode(x,np.load(ROOT/'siglip_external.npy'),seed)]
 
 def embeddings(pix):
     import torch

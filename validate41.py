@@ -10,10 +10,10 @@ from transfer27 import SPLITS,decisions
 
 T=.44465957847848475
 
-def records(ids,cues):
+def records(ids,cues,seed=2026):
     x,y,h,blank,fallback=features(ids)
     h=h[:,:,0]
-    q,p=aloi.encode(x,y)
+    q,p=aloi.encode(x,y,seed)
     features60=packed(p,h,np.zeros((len(ids),72,3)))[:,:,:60]
     extra=interval(cues)
     payload=np.concatenate([features60,extra],-1).tobytes()
@@ -21,14 +21,14 @@ def records(ids,cues):
     assert rec[0,0].nbytes==64
     return q,h,rec,blank,fallback
 
-def matcher(q,h,rec,cues,blank):
+def matcher(q,h,rec,cues,blank,seed=2026):
     g=decode(rec[:,:,:48])
     z=np.unpackbits(rec[:,:,48:60],axis=-1).reshape(len(g),72,16,6)@(2.**np.arange(6))
     z=z/np.linalg.norm(z,axis=-1,keepdims=True)
     bounds=rec[:,:,60:]/255
     def near(a,c):
         return (a@c.reshape(-1,384).T).reshape(len(g),72,len(c),12).max(-1)
-    ctx=[(near(q,decode(v)),near(g,u)) for u,v in banks(True)]
+    ctx=[(near(q,decode(v)),near(g,u)) for u,v in banks(True,seed)]
     for d in ANGLES:
         scores=[]
         for j in range(72):

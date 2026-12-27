@@ -17,16 +17,16 @@ def save(name,rows):
         w.writeheader()
         w.writerows(rows)
 
-def codec(data,n,method,hybrid):
+def codec(data,n,method,hybrid,seed=2026):
     widths=(32,16) if hybrid else (42,22)
     qs,gs=[],[]
     for x,k,w in zip(data,widths,[2,1]):
         if method=='pq':
-            g=next(a for m,a in variants(x[:n],x,4*k) if m=='pq256')
+            g=next(a for m,a in variants(x[:n],x,4*k,seed) if m=='pq256')
             g=norm(g.reshape(x.shape))
             q=x*w/3
         else:
-            z=x@np.random.default_rng(2026).normal(size=(x.shape[-1],8*k)).astype('f')
+            z=x@np.random.default_rng(seed).normal(size=(x.shape[-1],8*k)).astype('f')
             bits=np.packbits(z[:,IDX].mean(2)>=0,axis=-1)
             assert bits[0,0].nbytes==k
             g=decode(bits)

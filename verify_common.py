@@ -16,10 +16,10 @@ def appearance(im):
     return [np.bincount(z,minlength=8)/use.sum()
             for z in (im[pts]//32,texture[pts].astype(int))]
 
-def encode(dino,sig):
+def encode(dino,sig,seed=2026):
     queries,packed=[],[]
     for x,bits,w in [(dino,256,2/3),(sig,128,1/3)]:
-        mat=np.random.default_rng(2026).normal(size=(x.shape[-1],bits))
+        mat=np.random.default_rng(seed).normal(size=(x.shape[-1],bits))
         q,r=np.linalg.qr(mat)
         z=x@(q*np.sign(np.diag(r))).astype('f')
         queries.append(w*z/np.linalg.norm(z,ord=1,axis=-1,keepdims=True))

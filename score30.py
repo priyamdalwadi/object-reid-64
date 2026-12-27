@@ -10,10 +10,10 @@ def features(ids):
             cols.append([f[k] for k in ('x','y','h','blank','fallback')])
     return [np.stack(z) for z in zip(*cols)]
 
-def banks(rgb):
+def banks(rgb,seed=2026):
     x,y=(features(ORDER[:60]) if rgb else load([0,1,2]))[:2]
-    u,v=aloi.encode(x,y)
-    return [aloi.bank(),(u[:,::6],v[:,::6])]
+    u,v=aloi.encode(x,y,seed)
+    return [aloi.bank(seed),(u[:,::6],v[:,::6])]
 
 def group(ids,refs,gray=None):
     x,y,h,blank,_=features(ids)

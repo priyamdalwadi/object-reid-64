@@ -8,7 +8,7 @@ from texture import distribution
 def pooled(x):
     return norm(x[:,IDX].mean(2)).reshape(-1,x.shape[-1])
 
-def codebooks(a,b,k):
+def codebooks(a,b,k,seed=2026):
     a,b=[z.reshape(len(z),4,-1) for z in (a,b)]
     codes=np.zeros((len(b),b.shape[2]),np.uint8)
     out=np.zeros_like(b)
@@ -16,7 +16,7 @@ def codebooks(a,b,k):
         r=a[:,:,i].copy()
         tables=[]
         for stage in range(1 if k==256 else 2):
-            m=KMeans(k,init='random',random_state=2026,n_init=1,max_iter=50).fit(r)
+            m=KMeans(k,init='random',random_state=seed,n_init=1,max_iter=50).fit(r)
             tables.append(m.cluster_centers_)
             codes[:,i]|=m.predict(b[:,:,i]-out[:,:,i]).astype('uint8')<<(4*stage)
             r-=tables[-1][m.labels_]
@@ -24,7 +24,7 @@ def codebooks(a,b,k):
     assert codes[0].nbytes==b.shape[2]
     return out.reshape(len(b),-1)
 
-def variants(x,z,d):
+def variants(x,z,d,seed=2026):
     v,w=pooled(x),pooled(z)
     yield 'full',w
     p=PCA(n_components=d,svd_solver='full').fit(x.reshape(-1,x.shape[-1]))
@@ -35,7 +35,7 @@ def variants(x,z,d):
     u[:,:d//4]=np.rint(b[:,:d//4]/scale).clip(-127,127).astype('int8')*scale
     yield 'int8',p.inverse_transform(u)
     for k in (256,16):
-        yield 'pq'+str(k),p.inverse_transform(codebooks(a,b,k))
+        yield 'pq'+str(k),p.inverse_transform(codebooks(a,b,k,seed))
 
 def score(q,g):
     g=norm(g.reshape(q.shape)).transpose(1,2,0)
