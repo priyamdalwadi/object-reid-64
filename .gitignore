@@ -1,0 +1,6 @@
+features/
+models/
+__pycache__/
+*.npy
+*.npz
+coil.zip

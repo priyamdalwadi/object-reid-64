@@ -1,0 +1,45 @@
+# Open-Set Object Re-identification at 64 Bytes per Object
+
+[Priyam Dalwadi](https://orcid.org/0009-0007-6385-407X) · [Preprint](combined.pdf) · [Supporting tables](combined-tables.zip) · [All six methods](summary43.csv)
+
+Can a camera recognize an object 90° beyond its last enrollment view while rejecting unfamiliar objects? Four enrollment images at 0°, 20°, 50° and 70° form a single record. A query at 160° tests the full gap. The gallery holds two identities. Shared encoders, reference banks, temporary memory and IDs are outside the 64-byte appearance budget.
+
+| Orthogonal hybrid | Recognition at gap | Worst unfamiliar acceptance across all probes |
+|---|---:|---:|
+| COIL-20 development | 85.27% | 0.842% |
+| Grayscale ALOI transfer | 73.42% | 2.799% |
+| Fixed-camera RGB ALOI | 96.06% | 0.652% |
+
+The RGB test uses different objects and calibration. All three hybrids passed pooled RGB targets. Every hybrid exceeded 1% false matches in at least one look-alike direction. These retrospective comparisons use overlapping offline trials. No board measurements are claimed.
+
+## Verify the published summary
+
+From the repository root run `python summarize43.py` with Python 3.11. It uses only the standard library and the two matched43 CSV files. Check `git diff -- summary43.csv`. This verifies aggregation only.
+
+## Replay from images
+
+Use a working copy because scripts write caches and replace tables. Install a CUDA-compatible PyTorch and torchvision pair and `python -m pip install -r requirements.txt`. The original extraction uses CUDA. Checkpoint revisions, normalization and object lists are in the supplement. Obtain inputs separately under the providers' terms.
+
+* Place the processed [COIL-20](https://www.cs.columbia.edu/CAVE/software/softlib/coil-20.php) archive at coil.zip and [COIL-100](https://www.cs.columbia.edu/CAVE/software/softlib/coil-100.php) at features/coil-100.zip.
+* Place [ALOI](https://aloi.science.uva.nl/aloi/) quarter-resolution archives in features/ as aloi_grey_red4_view.tar, aloi_red4_view.tar and aloi_mask4.tar, uncompressed.
+* Place the [DINO](https://github.com/facebookresearch/dino) source in facebookresearch_dino_main under torch.hub.get_dir() and its ViT-S/8 checkpoint at checkpoints/dino_deitsmall8_pretrain.pth under that directory root. Save [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) in models/siglip2. The frozen CLIP pair list is included. Only rescreening requires models/clip.
+* Run in order from the root.
+
+```sh
+python extract.py
+python external.py
+python encoders.py siglip2
+python external_siglip.py
+python paper_gray.py
+python rgb30.py
+python -c "from rgb30 import prepare; from screen41 import NEW; prepare(NEW)"
+python -c "from cue39 import build, IDS, np; from screen41 import NEW; np.save('features/cue39.npy',build(IDS)); np.save('features/cue41.npy',build(NEW))"
+python matched43.py
+python summarize43.py
+```
+
+The matched replay checks against archived counts and uses gray-controls.csv for the grayscale hybrids. Numerical differences across library versions can trigger parity assertions. The public export trims the historical tracker and manuscript packaging steps. Only the count-only path was rechecked in this standalone export. See paper_rgb.py for the camera-cue controls.
+
+## Credit and licensing
+
+Code is [MIT](LICENSE). The preprint and result tables are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No images, pretrained weights or third-party model source are distributed. Credit goes to the COIL and ALOI creators, DINO, SigLIP 2 and CLIP teams and the researchers behind the compression and matching methods cited in the paper. OpenAI Codex and AI agents assisted with design, implementation, checks and drafting.
