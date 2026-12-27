@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using this benchmark."
+title: "Open-Set Object Re-identification at 64 Bytes per Object"
+authors:
+  - family-names: Dalwadi
+    given-names: Priyam
+    orcid: "https://orcid.org/0009-0007-6385-407X"
+license: MIT
+repository-code: "https://github.com/priyamdalwadi/object-reid-64"
+preferred-citation:
+  type: article
+  title: "Open-Set Object Re-identification at 64 Bytes per Object"
+  authors:
+    - family-names: Dalwadi
+      given-names: Priyam
+      orcid: "https://orcid.org/0009-0007-6385-407X"
+  journal: "Zenodo"
+  year: 2026
+  doi: "10.5281/zenodo.25695961"

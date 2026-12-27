@@ -1,6 +1,6 @@
 # Open-Set Object Re-identification at 64 Bytes per Object
 
-[Priyam Dalwadi](https://orcid.org/0009-0007-6385-407X) · [Preprint](combined.pdf) · [Supporting tables](combined-tables.zip) · [All six methods](summary43.csv)
+[Priyam Dalwadi](https://orcid.org/0009-0007-6385-407X) · [Zenodo DOI 10.5281/zenodo.25695961](https://doi.org/10.5281/zenodo.25695961) · [Preprint](combined.pdf) · [Supporting tables](combined-tables.zip) · [All six methods](summary43.csv)
 
 Can a camera recognize an object 90° beyond its last enrollment view while rejecting unfamiliar objects? Four enrollment images at 0°, 20°, 50° and 70° form a single record. A query at 160° tests the full gap. The gallery holds two identities. Shared encoders, reference banks, temporary memory and IDs are outside the 64-byte appearance budget.
 
