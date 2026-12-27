@@ -7,7 +7,7 @@ from matched43 import save,read
 from transfer27 import decisions,SPLITS
 from sat40 import err
 
-def large(panel,m,k):
+def large(panel,m,k,cut=T):
     correct=wrong=fa=0
     for start in range(60):
         order=np.roll(np.arange(60),-start)
@@ -16,7 +16,7 @@ def large(panel,m,k):
         scores=m[:,queries][:,:,ids]
         best=scores.max(-1)
         unique=(scores==best[:,:,None]).sum(-1)==1
-        accepted=unique&(best>=T)
+        accepted=unique&(best>=cut)
         win=ids[scores.argmax(-1)]
         true=win[:,:k]==ids
         correct+=int((accepted[:,:k]&true).sum())
