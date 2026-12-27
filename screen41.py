@@ -36,7 +36,7 @@ def screen(ids,stem):
     with open(stem+'.csv','w',newline='') as f:
         w=csv.writer(f)
         w.writerow(['a','b','cosine'])
-        for i,j in sorted(combinations(range(60),2),key=lambda pair:-s[pair]):
+        for i,j in sorted(combinations(range(len(ids)),2),key=lambda pair:-s[pair]):
             if i in used or j in used: continue
             used.update((i,j))
             w.writerow([ids[i],ids[j],float(s[i,j])])
