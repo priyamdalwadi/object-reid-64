@@ -1,0 +1,41 @@
+{
+  "mode": "synthetic",
+  "platform": "Windows",
+  "arch": "AMD64",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "numpy": "1.26.4",
+  "iterations": 200,
+  "blas": [
+    [
+      "openblas",
+      1
+    ]
+  ],
+  "decoded_shared_bytes": 4202496,
+  "results": [
+    {
+      "gallery": 2,
+      "payload_bytes": 128,
+      "median_ms": 0.30175,
+      "p95_ms": 0.40843499999999977,
+      "traced_peak_bytes": 18947,
+      "max_score_delta": null
+    },
+    {
+      "gallery": 12,
+      "payload_bytes": 768,
+      "median_ms": 0.37445,
+      "p95_ms": 0.48059499999999994,
+      "traced_peak_bytes": 96435,
+      "max_score_delta": null
+    },
+    {
+      "gallery": 20,
+      "payload_bytes": 1280,
+      "median_ms": 0.49315,
+      "p95_ms": 0.6474049999999999,
+      "traced_peak_bytes": 136819,
+      "max_score_delta": null
+    }
+  ]
+}

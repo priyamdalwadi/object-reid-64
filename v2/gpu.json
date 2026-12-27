@@ -1,0 +1,16 @@
+{
+  "gpu": "NVIDIA GeForce RTX 2080 Ti",
+  "torch": "2.7.1+cu118",
+  "cuda": "11.8",
+  "iterations": 200,
+  "median_ms": 18.6877,
+  "p95_ms": 22.51147,
+  "resident_bytes": 467042304,
+  "peak_bytes": 505371648,
+  "increment_bytes": 38329344,
+  "peak_reserved_bytes": 570425344,
+  "min_cosine": [
+    0.9999998211860657,
+    0.9999998807907104
+  ]
+}

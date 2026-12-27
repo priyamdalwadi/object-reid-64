@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "python": "3.11.5",
+    "os": "Windows",
+    "opencv": "4.12.0",
+    "cuda": "11.8",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "sha256": {
+      "coil.zip": "517c5594820eb40066ba0ff6842e7f09392bf7fde849bf9cb9c28445b0f29e88",
+      "features/coil-100.zip": "fcb4b8b01c0778f416d8d7a09f45082c4f7075cc74743dcddd5c44307bd4afe7",
+      "features/aloi_grey_red4_view.tar": "cf9c645ec91e6e45f0f43a7186e37012dc78a5f65dfa579da36ba102c13baafa",
+      "features/aloi_mask4.tar": "995ddab85edd2e2132cea8fefbac229ea247c95e403a6ae5e9814d39cc5edd4f",
+      "features/aloi_red4_view.tar": "4439e76259179587935e7b124b89e83ef703fb4b5d74fe040bd7f097975cc34f",
+      "models/siglip2/config.json": "fe8b5fe6d5734360678fd71c11c21e1ea3364bd8598d34295d9206335973ffd7",
+      "models/siglip2/model.safetensors": "612923381c76ec5a9bed335d1c48827e3f2e506ac31b044b63b2031fadee6a0b",
+      "facebookresearch_dino_main/vision_transformer.py": "b1f998d5f49ab43666b9fc6d007c5f6540c3ead2e8645e144f74045f63ff44d7",
+      "facebookresearch_dino_main/utils.py": "962a97e1acda1c986dfd921275325e4083f9016dddadcf018f1ccf03fa600eab",
+      "checkpoints/dino_deitsmall8_pretrain.pth": "55c8b267f479b614ec20858947ce361ba804846c193e20be74263a096bb6d75e"
+    },
+    "packages": {
+      "torch": "2.7.1+cu118",
+      "torchvision": "0.22.1+cu118",
+      "transformers": "4.51.3",
+      "numpy": "1.26.4",
+      "scikit-learn": "1.8.0",
+      "scikit-image": "0.25.2",
+      "scipy": "1.16.3",
+      "threadpoolctl": "3.6.0"
+    }
+  },
+  "comparison": {
+    "gray-controls": {
+      "rows": 720,
+      "non_cutoff_mismatches": 0,
+      "max_cutoff_delta": 0.0
+    },
+    "matched43": {
+      "rows": 1800,
+      "non_cutoff_mismatches": 0,
+      "max_cutoff_delta": 0.0
+    },
+    "matched43-pairs": {
+      "rows": 1440,
+      "non_cutoff_mismatches": 0,
+      "max_cutoff_delta": 0.0
+    },
+    "summary43": {
+      "rows": 18,
+      "non_cutoff_mismatches": 0,
+      "max_cutoff_delta": 0.0
+    }
+  }
+}
