@@ -1,5 +1,6 @@
 """Start with python webcam_compare.py. No camera access before Start."""
 import os
+import math
 from pathlib import Path
 import cv2
 from PIL import Image,ImageTk
@@ -10,6 +11,25 @@ from compare_camera import ARMS,ComparisonEngine,CompareSession,summary
 
 LABELS=('Background','YOLO box','YOLO mask')
 COLORS=('#f9c87b','#84bdff','#65e2be')
+
+def guide_point(angle, radius):
+    """Clockwise in canvas coordinates, starting at six o'clock."""
+    a=math.radians(angle)
+    return 256-radius*math.sin(a),120+radius*math.cos(a)
+
+def draw_guide(canvas,angle):
+    # Canvas items only. Never draw into a model input or thumbnail.
+    for tick in range(0,360,10):
+        start=guide_point(tick,99 if tick%30==0 else 104)
+        end=guide_point(tick,109)
+        canvas.create_line(*start,*end,fill='#101925',width=3)
+        canvas.create_line(*start,*end,fill='white')
+    for color,width,shape in [('#101925',6,(16,19,8)),('#ffdf52',3,(13,16,6))]:
+        canvas.create_line(*guide_point(angle,10),*guide_point(angle,109),
+                           arrow='last',arrowshape=shape,fill=color,width=width)
+    canvas.create_text(463,99,text='TARGET',fill=MUTED,font=('Segoe UI',9,'bold'))
+    canvas.create_text(463,125,text=f'{angle}°',fill='#ffdf52',font=('Segoe UI',17,'bold'))
+    canvas.create_text(463,153,text='0° ↓',fill=INK,font=('Segoe UI',10))
 
 class CompareApp(App):
     engine_class=ComparisonEngine
@@ -27,7 +47,7 @@ class CompareApp(App):
     def show_step(self):
         super().show_step()
         if self.session.task[0]!='empty':
-            self.help.config(text='Use the original front as 0°. Keep the object upright over the cross. Remove your hands. Capture once even if a method misses.')
+            self.help.config(text='Center on the cross. Point the same part along the yellow arrow. Angles are screen estimates. Remove hands. Capture once even on a miss.')
         self.thumbs=[]
 
     def preview(self):
@@ -46,6 +66,8 @@ class CompareApp(App):
         rgb=cv2.cvtColor(self.frame,cv2.COLOR_BGR2RGB)
         self.photo=ImageTk.PhotoImage(Image.fromarray(rgb).resize((320,240)))
         canvas.create_image(256,120,image=self.photo)
+        if self.session.task[0]!='empty':
+            draw_guide(canvas,self.session.task[3])
         canvas.create_line(248,120,264,120,fill='white')
         canvas.create_line(256,112,256,128,fill='white')
         self.thumbs=[]
@@ -99,4 +121,5 @@ if __name__=='__main__':
     os.chdir(Path(__file__).resolve().parent)
     root=tk.Tk()
     app=CompareApp(root,'sessions/compare')
+    root.title('Object memory   /   YOLO comparison   /   Angle guide')
     with threadpool_limits(1):root.mainloop()
