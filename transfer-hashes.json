@@ -1,0 +1,14 @@
+{
+  "LAMP-log-base.bin": "4992886dd561049e9827191cecd56d53e9c4989ecb2eca605fb9c02ea946ed26",
+  "LAMP-neural512.bin": "55c774e0b9c944b1f07e27c24994b678eae53a6763246249cdbdc45bc29ef70c",
+  "LAMP-q.npz": "8c92f4eeb68b7d3cbbc725abbc61bb5b731ce73726f74be9cd72265b87a3ff12",
+  "SOFA-log-base.bin": "c69a9a27e947440ec93a39fdbc517a1822eec50989bf790cffd2eabccf9aa68c",
+  "SOFA-neural512.bin": "cd09818eb41f2e7d5e31bc2698ba470667f9fa5d3822c00fda83cd1d369d646f",
+  "SOFA-q.npz": "dda21734a05e85c3894b12b1c33f4ab60e9b8e06ff64c5de2f1c72174faf657c",
+  "TABLE-log-base.bin": "5f9cd729e1fcf7d21e7b95758e9af0eab1dbcee3861a2472380203aaab800522",
+  "TABLE-neural512.bin": "90473cd8b653f8d22402070ae4bbc4412a00e3d258feb0561c7732733db88463",
+  "TABLE-q.npz": "8e0c0afdd97cea67e220aaf2460ac8534958b2c9eaec99ad48b0ddcd830baa37",
+  "quarter-lock.csv": "80000e137effde69e51e639a55e48784fbaaed5177d6993667abede405f3ea0f",
+  "transfer-lock.csv": "39e1c2ba861fce72e6921ad947f043880d1bd83af9404f88567a7387f1f90a2b",
+  "transfer-sample.csv": "6b36afe353938879da3ce2306377b5205c1bb31b7e97828f48b3ba68abf03703"
+}

@@ -1,0 +1,13 @@
+arm,category,ties,rank1,both,plus,minus,absent,correct,wrong_id,unknown,probes,false_pairs,pairs
+primary,TABLE,0,44,22,22,22,100,44,0,9,44,9,3124
+primary,SOFA,0,44,17,22,17,100,39,0,8,44,9,3124
+primary,LAMP,0,44,22,22,22,100,44,0,14,44,39,3124
+primary,pooled,0,132,61,66,61,300,127,0,31,132,57,9372
+conservative,TABLE,0,44,21,22,21,100,43,0,5,44,5,3124
+conservative,SOFA,0,44,15,21,16,100,37,0,5,44,5,3124
+conservative,LAMP,0,44,22,22,22,100,44,0,7,44,19,3124
+conservative,pooled,0,132,58,65,59,300,124,0,17,132,29,9372
+neural,TABLE,0,44,15,21,15,100,36,0,2,44,2,3124
+neural,SOFA,0,40,3,14,4,100,18,0,1,44,3,3124
+neural,LAMP,0,44,20,21,20,100,41,0,6,44,15,3124
+neural,pooled,0,128,38,56,39,300,95,0,9,132,20,9372
