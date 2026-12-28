@@ -16,6 +16,7 @@ MINT='#65e2be'
 WARN='#ffc883'
 
 class App:
+    storage='No images saved'
     engine_class=Engine
     session_class=Session
     compare=False
@@ -78,7 +79,7 @@ class App:
         self.capture.pack(side='right')
         self.report=button(controls,'Results',self.results)
         self.report.pack(side='right',padx=10)
-        label(root,'Local only    /    No images saved    /    64 bytes per object per method    /    Esc closes the camera and app',10,MUTED).pack(anchor='w',padx=22,pady=(0,14))
+        label(root,f'Local only    /    {self.storage}    /    64 bytes per object per method    /    Esc closes the camera and app',10,MUTED).pack(anchor='w',padx=22,pady=(0,14))
         for w in (root,self.start,self.stop,self.device,self.capture,self.report):
             w.bindtags(("CaptureOnce",*w.bindtags()))
         self.idle()

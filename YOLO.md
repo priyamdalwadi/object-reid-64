@@ -54,3 +54,11 @@ Pre-run review for this variant identified controller detection misses, perspect
 Run Compare Brightness.cmd or python webcam_compare.py --guard. The original launcher is unchanged. Start a fresh gallery. The incompatible guard layout uses 48 bytes of visual codes, 8 bytes of chroma, 4 bytes for brightness ranges and the original 4 bytes of saturation/position bounds. Model weights, temporary tensors and shared references remain outside this per-object budget.
 
 Results go to sessions/guard. The before_A and before_B columns are compact scores before the guard, not the original six-bit scores. A brightness_veto of 1 means a proposed match became Unknown. Decision scores are capped just below the threshold on a veto to prevent reassignment. The guard uses a single gallery per method. See [development results](color-results.md). Validate with new physical trials before relying on it.
+
+### Local paired recording
+
+Launch Record and Replay.cmd or python webcam_paired.py. Only this mode saves images. Each Capture stores one lossless 192 x 144 PNG of the input crop without overlays. No continuous video. Keep personal information out of view. Files remain under sessions/paired until removed. Stopping retains partial captures. Incomplete sessions cannot be scored.
+
+After 20 captures the webcam closes and both layouts replay automatically. To repeat without a camera run python paired_replay.py "sessions/paired/SESSION_FOLDER" from the app directory. This replaces derived original.csv, guard.csv and paired.json, leaving PNGs and manifest unchanged. Use the same software and weights. Replay checks hashes, computes detection once per object frame and shares masks and extracted features. Timings exclude shared work. Guard before scores are a compact control. See original.csv for the six-bit baseline.
+
+The archive is separate from the 64-byte per-object appearance budget. Six independent galleries benchmark three front ends and two layouts. A mug, B white controller, C black controller. Run python test_replay.py for simulated camera-free checks. Both pre-live reviews cleared the implementation. Glare and box background may defeat the guard. See REPLAY-PLAN.md.
