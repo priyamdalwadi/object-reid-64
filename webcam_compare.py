@@ -118,8 +118,15 @@ class CompareApp(App):
         self.last_result.config(text='Camera off. Start again for a new session.')
 
 if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--guard',action='store_true')
+    guard=parser.parse_args().guard
     os.chdir(Path(__file__).resolve().parent)
     root=tk.Tk()
-    app=CompareApp(root,'sessions/compare')
-    root.title('Object memory   /   YOLO comparison   /   Angle guide')
+    app=CompareApp(root,'sessions/guard' if guard else 'sessions/compare')
+    if guard:
+        from compare_camera import GuardEngine
+        app.engine_class=GuardEngine
+    root.title('Object memory   /   YOLO comparison   /   Angle guide' + ('   /   Brightness guard' if guard else ''))
     with threadpool_limits(1):root.mainloop()

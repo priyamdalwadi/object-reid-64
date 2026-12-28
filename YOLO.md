@@ -48,3 +48,9 @@ Run `python test_compare.py` for paired camera-free UI and failure tests. With t
 The yellow preview arrow starts at six o'clock and advances clockwise from the original reference. Each tick is 10 degrees. Align the mug handle (A) or the gap between the grips of a face-up, powered-off controller (B and C). The overlay is drawn on the Tk canvas only. Perspective makes screen angles approximate. Use a measured physical guide to validate rotation.
 
 Pre-run review for this variant identified controller detection misses, perspective, wear and model differences as potential confounds. Enroll A and the first controller B. Reserve a different-color controller C as unfamiliar. This tests rejection of one similar object, without isolating color. Count each known miss against recognition and report unscored C trials separately. Three C trials cannot validate a sub-1% false-match rate.
+
+### Optional brightness guard
+
+Run Compare Brightness.cmd or python webcam_compare.py --guard. The original launcher is unchanged. Start a fresh gallery. The incompatible guard layout uses 48 bytes of visual codes, 8 bytes of chroma, 4 bytes for brightness ranges and the original 4 bytes of saturation/position bounds. Model weights, temporary tensors and shared references remain outside this per-object budget.
+
+Results go to sessions/guard. The before_A and before_B columns are compact scores before the guard, not the original six-bit scores. A brightness_veto of 1 means a proposed match became Unknown. Decision scores are capped just below the threshold on a veto to prevent reassignment. The guard uses a single gallery per method. See [development results](color-results.md). Validate with new physical trials before relying on it.

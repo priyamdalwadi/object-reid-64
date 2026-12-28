@@ -93,6 +93,23 @@ def summary(rows):
     return out
 
 
+class GuardEngine(ComparisonEngine):
+    """Opt-in only. Gallery records use a different 64-byte layout."""
+    layout='guard'
+
+    def extract(self,im,mask):
+        import light64
+        return light64.extract(self,im,mask)
+
+    def pack(self,views):
+        import light64
+        return light64.pack(self,views,self.layout)
+
+    def compare(self,view,records):
+        import light64
+        return light64.compare(self,view,records,self.layout)[0]
+
+
 class Comparison:
     def __init__(self,engine):
         self.engine=engine
@@ -110,6 +127,9 @@ class Comparison:
                      direct='',packed_bytes=0,category=category if arm!='background' else '',
                      confidence=confidence if arm!='background' else '',front_ms=front_ms,compute_ms=0.)
             start=time.perf_counter()
+            guarded=getattr(self.engine,'layout',None)=='guard'
+            if guarded:
+                row.update(before_A='',before_B='',brightness_veto='')
             gallery=self.gallery[arm]
             pending=self.pending[arm]
             view=None
@@ -129,7 +149,14 @@ class Comparison:
             elif stage=='test' and view is not None:
                 if len(gallery)!=2:row['invalid']='incomplete_gallery'
                 else:
-                    s=self.engine.compare(view,[gallery['A'],gallery['B']])
+                    records=[gallery['A'],gallery['B']]
+                    if guarded:
+                        import light64
+                        s,before=light64.compare(self.engine,view,records,'guard')
+                        row.update(before_A=float(before[0]),before_B=float(before[1]),
+                                   brightness_veto=int(decide(before)!='Unknown' and decide(s)=='Unknown'))
+                    else:
+                        s=self.engine.compare(view,records)
                     row.update(prediction=decide(s),score_A=float(s[0]),score_B=float(s[1]))
                     if label!='C':row['direct']=int(s[1 if label=='A' else 0]>=T)
             row['compute_ms']=elapsed(start)
@@ -163,6 +190,7 @@ class CompareSession(Comparison):
 
     def save(self):
         data=dict(seed=self.seed,cutoff=T,completed=self.task is None,steps=self.index,
+                  layout=getattr(self.engine,'layout','original'),
                   bytes_per_object_per_method=64,weights_sha256=SHA,results=summary(self.rows))
         (self.folder/'summary.json').write_text(json.dumps(data,indent=2))
 
