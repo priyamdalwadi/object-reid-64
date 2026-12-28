@@ -72,7 +72,7 @@ def redundancy(pack,mode,panel,rows):
                          participation=np.trace(gram)**2/(gram**2).sum()))
 
 
-def main(follow=False):
+def main(follow=False,observer=None):
     old=np.load(ROOT/'physical.npz')
     tokens=dict(np.load(ROOT/'words-12.npz'))
     ids=old['ids']
@@ -98,6 +98,12 @@ def main(follow=False):
     if follow:
         modes=['matched','discriminant','four','dino','siglip','small','large']
         estimator=variants
+    if observer is not None:
+        assert follow
+        modes=['matched','discriminant','four']
+        def estimator(ref,groups,ids,i,j,stats):
+            return {k:estimate(ref,g,ids,i,j,stats)['discriminant']
+                    for k,g in [('four',groups[:1]),('discriminant',groups)]}
     for i in range(3):
         test,learn,cal=np.roll(np.arange(420).reshape(3,140),-i,axis=0)
         refs=learn[old['valid'].reshape(-1,4)[learn].all(1)][:12]
@@ -143,6 +149,8 @@ def main(follow=False):
             ca,ev=[part(g,final.get(mode),mode if follow and g is test else None) for g in (cal,test)]
             t,h=gates([gallery(masked(model,ca),0)[:2]],.5)
             block=trials(masked(model,ev),140)
+            if observer is not None and mode!='matched':
+                observer(mode,i,gallery(masked(model,ca),0),block,t,h)
             for stage,parts in [('fit',fit[mode]),('cal',[ca]),('test',[ev])]:
                 pos,neg=map(np.concatenate,zip(*(summary(d,model) for d in parts)))
                 drift.append(dict(mode=mode,panel=i,stage=stage,genuine=len(pos),wrong=len(neg),
@@ -156,6 +164,8 @@ def main(follow=False):
                 assert d['invalid']==int(prior[scope,str(i)]['invalid'])
                 rows.append(dict(mode=mode,scope=scope,panel=i,t=t,h=h,**d))
         print('done',i,flush=True)
+    if observer is not None:
+        return
     for mode in modes:
         for scope in ['first','all']:
             group=[r for r in rows if r['scope']==scope and r['mode']==mode]
