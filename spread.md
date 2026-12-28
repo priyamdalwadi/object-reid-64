@@ -1,0 +1,9 @@
+# Does front/back variation predict quarter-turn appearance?
+
+Two reviewers approved this physical development study. Building on [quality-aware scoring](https://openaccess.thecvf.com/content/WACV2023/papers/Terhorst_QMagFace_Simple_and_Accurate_Quality-Aware_Face_Recognition_WACV_2023_paper.pdf) and the [earlier catalog study](uncertainty.md), test whether a learned correction can anticipate how much color and texture will change.
+
+Freeze [four-view discriminant and 5% negative loss](tail_risk.md). Reproduce 96 patch signs. Keep the literal first 48 enrollment signs and normalize the continuous query prefix to unit length. Compare six zero bytes against six bytes storing variation. Compute one plus nearest-even rounded mean absolute front/back code difference over the two retained quantiles per channel. Zero indicates missing. Keep the 64-byte layout, invalid masks and both query signs. Verify padded and unadjusted variation arms give identical scores.
+
+For each channel let d be the mean absolute difference between query and decoded enrollment quantiles, and s the decoded variation. Compare log1p(d), log1p(max(0,d-0.5s)), log1p(d)-0.5 log1p(s), and log1p(d) minus predicted genuine log distance. Retain signed residuals. Fit six-output ridge using standardized log1p spreads (unit scale for constants), mean squared loss plus 0.2 times squared coefficient norm and unpenalized intercept. Use eligible genuine directions averaged per usable training identity, equal identity weight, only the other 96 IDs for each held training group then 128 for calibration and test. Missing records remain ineligible. Require at least one eligible training identity. No test adaptation.
+
+Refit the usual scorer and first-gallery gates per arm. Report paired counts, clipping, score drift and unknown errors. High variation may overcredit impostors. Opposing views may both hide the same side detail. No new validation.
