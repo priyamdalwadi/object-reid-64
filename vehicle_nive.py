@@ -22,7 +22,7 @@ def order(key):
     return hashlib.sha256(key.encode()).digest()
 
 
-def select(z, test):
+def select(z, test, fixed, n):
     def index(part):
         groups = defaultdict(list)
         for p in z.namelist():
@@ -37,26 +37,26 @@ def select(z, test):
     pairs = []
     for key in sorted(q,key=order):
         pair = next(((a,b) for a in sorted(q[key],key=order)
-                     for b in sorted(g[key],key=order) if camera(a)!=camera(b)),None)
+                     for b in sorted(g[key],key=order) if (camera(a)=="S" and camera(b)=="N" if fixed else camera(a)!=camera(b))),None)
         if pair:
             pairs.append(pair)
-    assert len(pairs)==len(g)
-    return set(g), [b for a,b in pairs[:300]]+[a for a,b in pairs[:600]]
+    assert len(pairs)==((594 if test else 693) if fixed else len(g))
+    return set(g), [b for a,b in pairs[:n]]+[a for a,b in pairs[:2*n]]
 
 
 def unit(x):
     return x/np.maximum(np.linalg.norm(x,axis=-1,keepdims=True),1e-12)
 
 
-def hash_scores(x):
+def hash_scores(x,n):
     proj = np.random.default_rng(2026).normal(size=(x.shape[1],512)).astype('f')
     codes = np.packbits(x@proj>=0,axis=1)
-    assert codes[:300].nbytes==300*64
+    assert codes[:n].nbytes==n*64
     signs = np.unpackbits(codes,axis=1).astype('f')*2-1
-    return (signs[300:]@signs[:300].T - 512)/2
+    return (signs[n:]@signs[:n].T - 512)/2
 
 
-def extract(engine,session,z,paths):
+def extract(engine,session,z,paths,n):
     osnet,visual,records,scores = [],[],[],[]
     for j,p in enumerate(paths):
         rgb = Image.open(io.BytesIO(z.read(p))).convert('RGB')
@@ -68,39 +68,41 @@ def extract(engine,session,z,paths):
         frame[:,24:168] = cv2.resize(bgr,(144,144),interpolation=cv2.INTER_AREA)
         view = engine.extract(frame,np.ones((144,192),np.uint8))
         visual.append(np.concatenate(view[:2]))
-        if j<300:
+        if j<n:
             records.append(engine.pack([view]*4))
         else:
             scores.append(engine.compare(view,records))
-        if (j+1)%300==0:
+        if (j+1)%n==0:
             print('Processed',j+1,flush=True)
-    assert np.stack(records).nbytes==300*64
+    assert np.stack(records).nbytes==n*64
     x = unit(np.stack(osnet).astype('f'))
-    assert x[:300].nbytes==300*2048
-    return {'original':np.stack(scores),'DINO-SigLIP-LSH':hash_scores(np.stack(visual)),
-            'OSNet-LSH':hash_scores(x),'OSNet-float':x[300:]@x[:300].T}
+    assert x[:n].nbytes==n*2048
+    return {'original':np.stack(scores),'DINO-SigLIP-LSH':hash_scores(np.stack(visual),n),
+            'OSNet-LSH':hash_scores(x,n),'OSNet-float':x[n:]@x[:n].T}
 
 
-def evaluate(name,s,cutoff=None):
+def evaluate(name,s,n,cutoff=None):
     s = s.astype(float)
-    assert s.shape==(600,300) and np.isfinite(s).all()
-    known = s[:300]
-    pairs = s[np.arange(600)[:,None]!=np.arange(300)]
+    assert s.shape==(2*n,n) and np.isfinite(s).all()
+    known = s[:n]
+    pairs = s[np.arange(2*n)[:,None]!=np.arange(n)]
     top = s.max(1)
     if cutoff is None:
-        cutoff = max(floor_for(top[300:],300),floor_for(pairs,len(pairs)))
+        cutoff = max(floor_for(top[n:],n),floor_for(pairs,len(pairs)))
     unique = (s==top[:,None]).sum(1)==1
-    correct = unique[:300] & (known.argmax(1)==np.arange(300))
+    correct = unique[:n] & (known.argmax(1)==np.arange(n))
     accepted = unique & (top>=cutoff)
     return dict(method=name,record_bytes=2048 if name=='OSNet-float' else 64,
-                cutoff=cutoff,known=300,rank1=correct.sum(),
-                known_ties=(~unique[:300]).sum(),correct=(correct&accepted[:300]).sum(),
-                wrong=(~correct&accepted[:300]).sum(),unknown=300,
-                false_accept=accepted[300:].sum(),pairs=len(pairs),
+                genuine_median=np.median(np.diag(known)),unknown_max_median=np.median(top[n:]),
+                cutoff=cutoff,known=n,rank1=correct.sum(),
+                known_ties=(~unique[:n]).sum(),correct=(correct&accepted[:n]).sum(),
+                wrong=(~correct&accepted[:n]).sum(),unknown=n,
+                false_accept=accepted[n:].sum(),pairs=len(pairs),
                 false_pairs=(pairs>=cutoff).sum())
 
 
-def run(root):
+def run(root,fixed=False):
+    n = 290 if fixed else 300
     archive = root/'nive-verified.zip'
     network = root/'vehicle.onnx'
     assert hashlib.sha256(archive.read_bytes()).hexdigest()==ZIP
@@ -111,23 +113,23 @@ def run(root):
     session = rt.InferenceSession(str(network),opts,providers=['CPUExecutionProvider'])
     engine = Engine()
     with zipfile.ZipFile(archive) as z:
-        train,cal = select(z,False)
-        test,held = select(z,True)
+        train,cal = select(z,False,fixed,n)
+        test,held = select(z,True,fixed,n)
         assert train.isdisjoint(test)
-        assert len({hashlib.sha256(z.read(p)).digest() for p in cal+held})==1800
+        assert len({hashlib.sha256(z.read(p)).digest() for p in cal+held})==6*n
         cuts = {}
         for stage,paths in [('train',cal),('test',held)]:
             rows = []
-            for name,s in extract(engine,session,z,paths).items():
-                row = evaluate(name,s,cuts.get(name))
+            for name,s in extract(engine,session,z,paths,n).items():
+                row = evaluate(name,s,n,cuts.get(name))
                 if stage=='train':
                     assert row['false_accept']<3 and row['false_pairs']*100<row['pairs']
                     cuts[name] = row['cutoff']
                 rows.append(row)
                 print(stage,name,row['rank1'],row['correct'],row['false_accept'],flush=True)
-            save(root/('vehicle-'+stage+'.csv'),rows)
+            save(root/(('vehicle-ns-' if fixed else 'vehicle-')+stage+'.csv'),rows)
 
 
 if __name__=='__main__':
     with threadpool_limits(1):
-        run(Path(sys.argv[1]))
+        run(Path(sys.argv[1]),'--fixed' in sys.argv)
