@@ -14,7 +14,7 @@ BASE=Path(__file__).parent
 HASH='d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841'
 
 
-def crop(im):
+def crop(im,rich=False):
     support=(im.min(2)<235).astype('uint8')
     support=cv2.morphologyEx(support,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
     count,marks,stats,_=cv2.connectedComponentsWithStats(support,8)
@@ -37,6 +37,23 @@ def crop(im):
     lab=cv2.cvtColor(obj,cv2.COLOR_BGR2LAB)
     gray=cv2.cvtColor(obj,cv2.COLOR_BGR2GRAY).astype('f')
     edge=np.abs(cv2.Sobel(gray,cv2.CV_32F,1,0,ksize=3))/4
+    if rich:
+        local=[]
+        residual=np.abs(gray-cv2.GaussianBlur(gray,(0,0),1))
+        ratio=np.mean([np.abs(gray-np.roll(gray,k,axis))>.1*np.maximum(gray,20)
+                       for k in (-2,2) for axis in (0,1)],axis=0)
+        for idx in np.array_split(np.arange(dy),8):
+            m=mask[idx]
+            if m.sum()<8:
+                local.append(np.zeros(8))
+                continue
+            light,aa,bb=lab[idx][m].T
+            lo,med,hi=np.percentile(light,[20,50,80])
+            vals=[med,128+(aa.mean()-128)*3,128+(bb.mean()-128)*3,
+                  50*np.log1p(edge[idx][m].mean()),lo,hi,255*ratio[idx][m].mean(),
+                  60*np.log1p(residual[idx][m].mean())]
+            local.append(1+np.clip(np.rint(vals),0,254))
+        return np.asarray(local,dtype='uint8')
     def profile(n):
         v=[]
         for idx in np.array_split(np.arange(dy),n):
