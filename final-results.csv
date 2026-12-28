@@ -1,0 +1,6 @@
+category,correct,wrong,rank,both,plus,minus,known,unknown,absent,false_pairs,pairs,ties
+LIGHT_FIXTURE,25,0,44,12,12,13,44,0,100,703,3124,0
+PILLOW,19,0,42,6,7,12,44,15,99,1411,3102,0
+PLANTER,37,0,44,18,18,19,44,1,55,2,2134,0
+STOOL_SEATING,42,0,43,20,22,20,44,2,45,6,1914,0
+pooled,123,0,173,56,59,64,176,18,299,2122,10274,0

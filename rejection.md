@@ -35,3 +35,21 @@ If a candidate passes, lock weights and gates before new validation. Use the [tr
 Two agents reviewed use of the frozen final-lock scorer without any test feedback or tuning. Reuse old 22 black chairs and earlier 88 chair calibration objects (12 reference, 76 absent, reduced from proposed 100 to avoid fitting IDs). These objects were used for prior development. Use 0 and 180 enrollment, both side probes, unknown alternating. For 60 black sneaker listings, first 22 enrolled, next 26 unknown, final 12 adaptation, ordered by SHA256 of listing ID. Use photos 0 and 2 as enrollment, 1 and 3 probes, unknown alternating. For NiVe use existing sorted mixed-camera select with n=300, first 22 gallery and corresponding 22 probes, last 300 absent queries. Use 12 training identities for calibration. One photo each side, repeat slots internally but never count repeats as observations. Shoes and cars have unmeasured angles. No pooling. Use same thresholds across all. Risks include repeated product styles and unsegmented night scenes.
 
 **Shortfall before evaluation.** Of 175 available pillow candidates, 42 excluded by the near-duplicate rule, leaving 133. Two agents reviewed the incomplete test. Preserve 22 known and last 12 reference IDs, 99 rather than 100 unfamiliar pillows. Other quotas met. No replacements. Empirical targets at least 150/176 known, at most 2/299 unfamiliar and 102/10274 pairs. Original 300-unknown protocol incomplete regardless of outcome.
+
+## Locked validation failed
+
+[Counts](final-results.csv). All 88 two-photo records were exactly 64 bytes, shared neural weights, domain centers, gates and index excluded. Four separate 1408-byte galleries. No foreground fallbacks. SHA checks, reversed gallery and independent count assertions passed. Original 300-unknown sample incomplete.
+
+| Category | Correct accepted | Unknown accepted | False pairs |
+|---|---:|---:|---:|
+| Light fixtures | 25/44 | 0/100 | 703/3124 |
+| Pillows | 19/44 | 15/99 | 1411/3102 |
+| Planters | 37/44 | 1/55 | 2/2134 |
+| Stools | 42/44 | 2/45 | 6/1914 |
+| Pooled | 123/176 | 18/299 | 2122/10274 |
+
+Rank one was 173/176. All accepted known IDs were correct, but 53 probes were rejected. Both individual thresholds and gallery rejection failed. These are [ABO](abo.md) catalog spins. The 90-degree offset comes from the 72-position spin index. It is not an independent angle measurement or a cross-session test.
+
+[Old-domain checks](transfer-check.csv). Chairs 36/44, 0/76 unfamiliar, 36/2596 false pairs. Sneakers 16/44, 1/26, 1459/1496. Night vehicles 4/22, 182/300, 7030/7062 with 12 known wrong assignments. No repeated file digest within each sample. Similar styles may remain. Original chair calibration photos were reused for diagnostic support and unfamiliar trials. Only chairs have labeled turns here. See [NiVe credits](vehicle-benchmark.md). Do not deploy these thresholds.
+
+Reproduce from CameraLab with the earlier [ABO setup](quarter.md). Run opposite_pool.py under abo or fetch the pinned opposite.csv, then opposite_extract.py, opposite.py, center.py, reference.py and final_lock.py. Use final-eligible.csv under abo with all recorded images in their manifest paths. Execute final_pack.py and final_score.py separately. Exact hash checks require matching environment. For transfer_check.py use transfer-back.csv and original chair, sneaker and NiVe images.
