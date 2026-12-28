@@ -89,11 +89,11 @@ class Engine:
         assert record.nbytes==64
         return record
 
-    def compare(self,view,records):
+    def compare(self,view,records,*,chroma4=False):
         a,b,h,c=view
         qa,qb=[x@p for x,p in zip((a,b),self.proj)]
         q=np.r_[2/3*qa/np.abs(qa).sum(),1/3*qb/np.abs(qb).sum()]
-        return score(q,h,c,np.stack(records),self.refs)
+        return score(q,h,c,np.stack(records),self.refs,chroma4=chroma4)
 
 def decide(s):
     if not np.isfinite(s).all():raise ValueError('Invalid scores.')

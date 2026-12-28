@@ -6,9 +6,13 @@ from threadpoolctl import threadpool_limits,threadpool_info
 def decode(x):
     return np.unpackbits(x,axis=-1).astype('f')*2-1
 
-def score(q,h,c,r,refs):
+def score(q,h,c,r,refs,*,chroma4=False):
     g=decode(r[:,:48])
-    z=np.unpackbits(r[:,48:60],axis=-1).reshape(len(r),16,6)@(2.**np.arange(6))
+    if chroma4:
+        packed=r[:,48:56]
+        z=np.stack((packed>>4,packed&15),axis=-1).reshape(len(r),16).astype(float)
+    else:
+        z=np.unpackbits(r[:,48:60],axis=-1).reshape(len(r),16,6)@(2.**np.arange(6))
     z=z/np.linalg.norm(z,axis=-1,keepdims=True)
     color=1-np.sqrt(np.maximum(0,1-np.sqrt(h)@z.T))
     lo,hi=np.split(r[:,60:]/255,2,axis=-1)
