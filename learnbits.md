@@ -7,3 +7,17 @@ Freeze the [shape model inputs](bitloss.md), setup transforms, centers, 32 auxil
 Use every nonreference ID of the training categories once as a front/back template and both side probes, including objects absent in original galleries. Every other ID in the same panel is a wrong match. No repeated shift weighting. Equal category weight and equal panels within category. Compare row cross entropy with temperature 0.07 and a tail objective. For each panel take the lowest 10% of genuine scores and highest 1% of wrong scores (round sizes up, stable row-major ties). Average softplus((0.25 - genuine)/0.07) and softplus((wrong - 0.25)/0.07) with equal class weight. This surrogate may fail to predict unfamiliar acceptance.
 
 Keep original gallery pair-head fitting and nested thresholds as in hue.py. When A is outer test and B inner calibration, project B with maps trained without A and B. Fit that head on C examples projected without A, B and C. For the outer head project C without A and C, and score A with maps excluding A. No training on evaluation identities or their shifts in their own fold. Report original and all overlapping shifts. Require zero-step baseline parity, 64-byte binary inference, bit balance, movement, clipping, scores, and no independent test use.
+
+[Run learnbits.py](learnbits.py) from CameraLab after the shape study. [Summary](learnbits-summary.csv), [shifts](learnbits-shifts.csv), [projection fits](learnbits-training.csv), [bit statistics](learnbits-audit.csv). CUDA training used an RTX 2080 Ti. All 22 fixed summaries matched, with exact initial bit parity. The two deployed float32 projections total 786432 shared bytes, replacing the baseline prefix matrices. Only the 64-byte record is retained per enrollment.
+
+| Training | First correct /440 | First unfamiliar /827 | Correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Rank /46068 |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed |352|9|35223|725|7649|45713|
+| Cross entropy |343|10|34157|659|7359|45709|
+| Tail |341|9|34198|664|6839|45723|
+
+Across 92 nested maps per objective, average cross entropy fell from 0.495 to 0.049 and tail loss from 2.836 to 0.506. Comparing outer maps against their initial codes across 20 panel-branch combinations, mean bit changes were 11.9% and 14.9% respectively. No bit was constant across a panel, no score clipped and mean sign densities were near 0.5. Training improved its own loss but neither variant improved correct acceptance. The two objectives have different units. All shifts remain correlated.
+
+## How much does each group contribute?
+
+Two reviewers approved this follow-up on the original, fixed Gaussian shape configuration. [Score normalization for multimodal fusion](https://doi.org/10.1016/j.patcog.2005.01.012) motivates examining group weights. Refit heads for only the two compensated neural channels or only the seven profile and shape channels, excluding inactive columns. Keep the same record with 34 and 28 active bytes respectively. Compare to joint logistic and the same joint model with both standardized neural contributions multiplied by 0.5, 2 or 4, retaining the standardized intercept and other weights. Recompute rankings, raw and half-gap thresholds inside the same category folds using each rule, with no reassignment or tie breaking. Verify 1x parity. Report original and all shifts, score quantiles, ties, both errors and a separate hindsight shared sum ceiling. This is an exploratory sensitivity test and cannot diagnose a webcam result.
