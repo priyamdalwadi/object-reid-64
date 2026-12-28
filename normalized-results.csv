@@ -1,0 +1,17 @@
+dataset,views,model,rule,correct,wrong_id,unknown,probes,false_pairs,pairs,rank_hits,hindsight_bound
+chairs,1,seven,raw,23,0,2,44,2,924,42,37
+chairs,1,seven,gap,24,0,1,44,14,924,42,37
+chairs,1,seven,cohort,25,0,2,44,14,924,42,37
+chairs,1,seven,joint,29,0,1,44,14,924,42,37
+chairs,4,seven,raw,14,0,2,22,3,462,22,18
+chairs,4,seven,gap,12,0,0,22,12,462,22,18
+chairs,4,seven,cohort,10,0,1,22,12,462,22,18
+chairs,4,seven,joint,13,0,1,22,5,462,22,18
+sneakers,1,seven,raw,5,2,2,240,2,14160,108,38
+sneakers,1,seven,gap,20,0,3,240,181,14160,108,38
+sneakers,1,seven,cohort,21,6,6,240,181,14160,108,38
+sneakers,1,seven,joint,20,0,3,240,181,14160,108,38
+sneakers,4,seven,raw,4,1,1,60,1,3540,25,12
+sneakers,4,seven,gap,3,0,0,60,39,3540,25,12
+sneakers,4,seven,cohort,4,1,2,60,39,3540,25,12
+sneakers,4,seven,joint,2,1,1,60,34,3540,25,12

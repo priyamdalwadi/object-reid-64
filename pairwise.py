@@ -59,7 +59,7 @@ def oracle(parts):
     return max(best.values())
 
 
-def run_task(engine,root,ds,train,probes):
+def run_task(engine,root,ds,train,probes,feature_fn=components,models=None):
     data = inputs(root,ds)
     gallery = []
     for paths in data.values():
@@ -67,7 +67,7 @@ def run_task(engine,root,ds,train,probes):
         gallery.append(enroll(engine,views*(4//len(train)),'original'))
         del views
     assert np.stack(gallery).nbytes==len(data)*64
-    x = np.stack([components(engine,extract(engine,paths[i])[0][0],gallery)
+    x = np.stack([feature_fn(engine,extract(engine,paths[i])[0][0],gallery)
                   for paths in data.values() for i in probes])
     with Path(__file__).with_name('folds-'+ds+'.csv').open() as f:
         folds = {r['id']:int(r['fold']) for r in csv.DictReader(f)}
@@ -75,7 +75,7 @@ def run_task(engine,root,ds,train,probes):
     truth = np.repeat(np.arange(len(data)),len(probes))
     labels = truth[:,None]==np.arange(len(data))
     rows,results = [],[]
-    for name,width in [('original',0),('two',2),('five',5)]:
+    for name,width in models or [('original',0),('two',2),('five',5)]:
         held = []
         meta = dict(dataset=ds,views=len(train),model=name)
         for fold in range(5):

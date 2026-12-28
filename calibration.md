@@ -38,3 +38,18 @@ Also bound what further tuning could do. Use held-out labels only in a separate 
 ## Fourth review and frozen plan
 
 Two reviewers approved a seven-term extension on both datasets. Add one symmetric normalized score per backbone to the five features. For each block average two z scores equally. Use continuous unit L1 queries versus reference signs and enrolled signs versus continuous unit L1 reference queries. Pool all 1368 rows in the shared COIL and ALOI banks. Use population standard deviations floored at 1e-6. Compute from the packed codes without retaining per-object statistics. Same folds, logistic training, gates and bounds. Correlated references and domain shift could limit gains.
+
+## External reference normalization results
+
+[Counts](normalized-results.csv) and [thresholds](normalized-folds.csv). Run abo_reference_calibration.py ROOT. The shared bank arrays occupy 4,202,496 bytes, already used in the baseline. Added median single-thread CPU feature time on this PC was about 1.27 ms for 22 records and 1.63 to 1.66 ms for 60 records. This excludes the encoders and is not an edge-device timing.
+
+| Primary chair test | Correct accepted | Unknown accepted | False pairs | Hindsight limit under both budgets |
+|---|---:|---:|---:|---:|
+| Original raw | 24/44 | 1/44 | 1/924 | 32/44 across gates |
+| Original joint | 28/44 | 3/44 | 3/924 | 32/44 across gates |
+| Five-term joint | 28/44 | 3/44 | 16/924 | 36/44 across gates |
+| Seven-term joint | 29/44 | 1/44 | 14/924 | 37/44 across gates |
+
+For the quarter turns the targets require 38 correct, zero unknown accepts and at most nine wrong pairs. Even the most favorable retrospective limit above falls short. The bound covers only the stated scores and cutoffs. It is not a limit on other 64-byte systems. No tested setting passed. Sneaker angles are unknown. On the one-photo sneaker schedule the original raw gate gave 51/240 correct, 2/240 unknown accepts and 2/14160 false pairs. More rejection alone cannot fix low ranking accuracy.
+
+All 112 summary rows were reconciled with 560 fold rows, including the repeated original baseline. Further tuning on these products risks selection bias. A future evaluation needs independently collected, labeled identities, especially for rare unknown errors. Even zero in 44 independent trials would have a one-sided 95 percent upper limit of about 6.6 percent, and these 44 views share 22 identities.
