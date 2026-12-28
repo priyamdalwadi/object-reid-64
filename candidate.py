@@ -1,0 +1,129 @@
+"""Score the same packed object with fixed setup side probes."""
+from warp import (np,ROOT,BASE,save,csv,threadpool_limits,build,frames,subset,train,
+                  masked,gates,gallery,trials,audit,moments,centered,encode,estimate,
+                  samples,optimize,ties,split,development_ids,outcomes)
+from stripes import compare_panel
+from robust import scales,remap
+from physical_transfer import MASK
+from time import perf_counter
+
+
+def candidate_scores(pack,values,support,patch,model,scale):
+    m,_,_,_,_,r=pack
+    _,q,p,v,ok,_=support
+    signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)
+    (x,valid),b=compare_panel((m,q,p,v,ok,r),{},-1,False,signs)
+    sim=patch.astype(float)@(np.unpackbits(b,axis=1)*2.-1).T/np.sqrt(96)
+    scores=masked(model,remap((np.dstack([x,sim]),valid),'log',scale))
+    assert scores.shape==(24,len(r))
+    n=valid.sum(0)
+    safe=np.where(valid,scores,0.)
+    ordered=np.sort(scores,axis=0)
+    offsets=dict(mean=safe.sum(0)/n.clip(1),maximum=ordered[-1],top4=ordered[-4:].mean(0))
+    for a in offsets.values():
+        a[n<4]=0
+    return offsets,n
+
+
+def load_inputs():
+    old=np.load(ROOT/'physical.npz')
+    cache=dict(np.load(ROOT/'native-image.npz'))
+    tok=dict(np.load(ROOT/'words-12.npz'))
+    warp=dict(np.load(ROOT/'warp.npz'))
+    ids=old['ids']
+    assert set(ids.ravel())==set(development_ids())
+    assert all(np.array_equal(c['ids'],ids) for c in [cache,tok,warp])
+    pools=moments(tok)['mean']
+    raw=dict(low=cache['low'],sig=cache['sig'],lab=cache['p'][:,:,:4].reshape(-1,16))
+    variants=[raw]+[dict(raw,low=warp[k+'_low'],sig=warp[k+'_sig']) for k in ['thin','wide']]
+    for i in range(3):
+        test,learn,cal,refs=split(old,i)
+        ref=subset(raw,frames(refs))
+        values=centered(pools,frames(refs),tok['count'])
+        bank=[]
+        packs=[]
+        for held in [*np.split(learn,4),None]:
+            other=learn if held is None else np.setdiff1d(learn,held)
+            mapping=estimate(ref,[(v,cache) for v in variants],other,i,0,[])['discriminant']
+            for g in ([held] if held is not None else [cal,test]):
+                ix=frames(g)
+                pack=build(ref,raw,ix,cache,mapping)
+                bank.append(encode(pack,values[ix])[0])
+                if held is None:
+                    packs.append((pack,values[ix]))
+        scale=scales(bank[:4]).clip(1)
+        *fit,ca,ev=[remap(part,'log',scale) for part in bank]
+        base=train(fit)
+        groups=samples(fit,base[2])
+        x,w,q,g=groups[True]
+        weight=1/np.bincount(q)[q]
+        groups[True]=x,weight/weight.sum(),q,g
+        model=optimize(groups,base,{False:.05,True:.30},{},by_id=True)
+        width=np.log(warp['width'][test].clip(1))
+        large=abs(width[:,1::2]-width[:,::2].mean(1,keepdims=True))>=np.log(2)
+        eligible=ev[1][np.arange(280),np.arange(280)//2].reshape(140,2)
+        flags=(large&eligible)[(np.arange(140)[:,None]+np.arange(22))%140].reshape(140,44)
+        support=build(ref,raw,frames(refs),cache,mapping)
+        patch=values[frames(refs)[1::2]]
+        yield i,model,scale,ca,ev,flags,packs,support,patch
+
+
+def adjust(s,a):
+    return np.where(s>MASK,s-a[None],MASK)
+
+
+def winners(block):
+    return np.stack([np.vstack([a,b]).argmax(1) for a,b,_,_ in block])
+
+
+def run():
+    prior={(r['scope'],r['panel']):r for r in csv.DictReader((BASE/'warp-risk.csv').open()) if r['mode']=='id30'}
+    rows=[]
+    costs=[]
+    for i,model,scale,ca,ev,flags,packs,support,patch in load_inputs():
+        _,q,p,v,ok,_=support
+        size=sum(a.nbytes for a in [q['low'],q['sig'],p,v,ok,patch])
+        assert ok.all()
+        raw=[masked(model,d) for d in [ca,ev]]
+        offsets=[]
+        for label,(pack,values) in zip(['cal','test'],packs):
+            start=perf_counter()
+            offset,n=candidate_scores(pack,values,support,patch,model,scale)
+            secs=perf_counter()-start
+            offsets.append(offset)
+            good=pack[-1].any(1)
+            costs.append(dict(panel=i,stage=label,shared_bytes=size,valid=good.sum(),fallback=(n[good]<4).sum(),
+                              min_probes=n[good].min(),seconds=secs))
+        modes=[('none',0.)]+[(name,w) for name in offsets[0] for w in (.25,.5)]
+        for name,w in modes:
+            c,e=raw if not w else [adjust(s,w*a[name]) for s,a in zip(raw,offsets)]
+            t,h=gates([gallery(c,0)[:2]],.5)
+            block=trials(e,140)
+            hit,unknown,_=outcomes(block,t,h)
+            top=winners(block)
+            if not w:
+                ref=hit,unknown,top
+            for scope,n in [('first',1),('all',140)]:
+                d=audit(block[:n],'sum',t,h)
+                d.update(ties=ties(block[:n]),large=flags[:n].sum(),large_hits=(hit&flags)[:n].sum())
+                if not w:
+                    assert all(d[k]==int(prior[scope,str(i)][k]) for k in d)
+                d.update(swaps=(top!=ref[2])[:n].sum(),gained=(hit&~ref[0])[:n].sum(),
+                         lost=(ref[0]&~hit)[:n].sum(),added=(unknown&~ref[1])[:n].sum(),
+                         removed=(ref[1]&~unknown)[:n].sum())
+                rows.append(dict(mode=name,weight=w,scope=scope,panel=i,t=t,h=h,**d))
+        print('done',i,flush=True)
+    for name,w in modes:
+        for scope in ['first','all']:
+            group=[r for r in rows if (r['mode'],r['weight'],r['scope'])==(name,w,scope)]
+            assert len(group)==3
+            d={key:sum(r[key] for r in group) for key in list(rows[0])[6:]}
+            rows.append(dict(mode=name,weight=w,scope=scope,panel='pooled',t='',h='',**d))
+            print(name,w,scope,d['correct'],d['unknown'],d['false_pairs'],d['rank'])
+    save(ROOT/'candidate.csv',rows)
+    save(ROOT/'candidate-cost.csv',costs)
+
+
+if __name__=='__main__':
+    with threadpool_limits(1):
+        run()
