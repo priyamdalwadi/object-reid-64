@@ -29,7 +29,7 @@ def subset(d,idx):
     return {k:v[idx] for k,v in d.items()}
 
 
-def pairs(fit,d,mode,robust=False):
+def pairs(fit,d,mode,robust=False,precise=False):
     a,b,select=LAYOUTS[mode]
     fields=[]
     components=[]
@@ -41,7 +41,11 @@ def pairs(fit,d,mode,robust=False):
         g=np.packbits(x[:,0]@p>=0,axis=1)
         fields.append(g)
         q=unit(x[:,1:].reshape(-1,x.shape[-1])@p)
-        components.append(q@(np.unpackbits(g,axis=1).astype('f')*2-1).T/np.sqrt(width))
+        signs=np.unpackbits(g,axis=1).astype('f')*2-1
+        if precise:
+            q=q.astype(float)
+            signs=signs.astype(float)
+        components.append(q@signs.T/np.sqrt(width))
     n=len(d['lab'])
     v=d['rich'].reshape(n,3,8,8)[:,:,:,select] if select else d['lab'].reshape(n,3,4,4)
     fields.append(v[:,0].reshape(n,-1))

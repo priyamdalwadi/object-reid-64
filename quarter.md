@@ -52,3 +52,12 @@ Four consecutive 32-ID outer folds on the auxiliary 128. Fit each model on 96. I
 - Primary record offsets 0-31 DINO signs, 32-47 SigLIP signs, 48-63 four bytes per height band (mean Lab and scaled horizontal gradient). Signs packed high bit first. Score from serialized records only. Query stays full precision. Rank by logistic score, require a unique winner exceeding or equaling both raw and gap cutoffs. Reject pairs with no common valid bands. Also report independent raw-gate nonmate FMR.
 - Calibrate with calibration.fit joint using 88 designated chairs. Four galleries with both true directions and the next panel's alternating sign as unknown. Exactly 176 known and 88 unknown, 5632 nonmate comparisons. Require zero calibration unknown accepts and at most 56 nonmate passes. Freeze and publish numeric gates before validation. The calibration set does not validate the error rate.
 - For three final 22-record galleries enroll one front per known object. Score each of 66 known chairs at +90 and -90. Use one predetermined alternating sign per 300 disjoint unknowns, 50 per direction per panel. Report each panel and pooled results. Include uncertainty and shared-gallery limitations. No post-test model switching. Direction, manifest ID and image dimensions are unavailable to the comparator.
+
+## Final numeric gate lock
+
+[Model digests and thresholds](quarter-lock.csv). Fit and calibration only. The initial float32 dot products showed a maximum logit difference of about 0.000011 on reversing gallery order. Before calibrating, switched both reference and byte decoder dot-product accumulation to float64. The integer records are unchanged. Reference features matched exactly on both earlier development and calibration; logit and reversal discrepancies were below 1e-12. Each 22-entry gallery is 1,408 bytes. The serial scorer reads the shared model, these bytes and query vectors only.
+
+- Primary log-base accepted 172/176 calibration probes with 0/88 unknown accepts and 1/5632 wrong pairs. Fixed cutoff 4.254668616680733, gap zero, unique top required.
+- Neural-only control accepted 99/176 with 0/88 unknown accepts and 1/5632 wrong pairs. Fixed cutoff 7.736790006797892, gap zero, unique top required.
+
+Neither rate estimates independent performance. No validation scores were opened before this lock.

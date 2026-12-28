@@ -29,7 +29,7 @@ def profile(q,g,channels):
             *np.moveaxis(error.max(2),2,0),ok.mean(2)]
 
 
-def pair_features(train,data,quality,mode):
+def pair_features(train,data,quality,mode,precise=False):
     fields=[]
     features=[]
     n=len(data['ids'])
@@ -47,7 +47,11 @@ def pair_features(train,data,quality,mode):
         code=np.packbits(g@p>=0,axis=1)
         fields.append(code)
         signs=np.unpackbits(code,axis=1).astype('f')*2-1
-        features.append(unit(q@p)@signs.T/np.sqrt(bits))
+        z=unit(q@p)
+        if precise:
+            z=z.astype(float)
+            signs=signs.astype(float)
+        features.append(z@signs.T/np.sqrt(bits))
     if mode in ('gray','lab','appearance'):
         key='lab' if mode=='appearance' else mode
         p=data[key].reshape(n,3,16)
