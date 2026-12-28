@@ -1,7 +1,7 @@
 """Score only serialized galleries and query inputs against locked shared state."""
 from quarter_final import ROOT,BASE,read,digest,save,compare,threadpool_limits
 from opposite import project,result
-from final_pool import CATS
+from final_eligible import CATS
 import numpy as np
 import csv,json
 
@@ -45,7 +45,7 @@ def run():
         print(cat,r)
         rows.append(dict(category=cat,**r))
     r=result(mats,h,t,g)
-    assert (r['known'],r['absent'],r['pairs'])==(176,300,10296)
+    assert (r['known'],r['absent'],r['pairs'])==(176,299,10274)
     print('pooled',r)
     rows.append(dict(category='pooled',**r))
     save(ROOT/'final-results.csv',rows)

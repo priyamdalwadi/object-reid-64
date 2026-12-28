@@ -2,7 +2,7 @@
 import csv,json
 from pathlib import Path
 import numpy as np
-from final_pool import CATS
+from final_eligible import CATS
 from quarter_final import ROOT,BASE,read,digest,subset,threadpool_limits
 from reference import support,affine
 from center import center
@@ -10,11 +10,11 @@ from turn import pack
 
 
 def check():
-    sample=BASE/'final-sample.csv'
+    sample=BASE/'final-eligible.csv'
     assert digest(sample)==digest(Path('abo')/sample.name)
     records=list(csv.DictReader(sample.open()))
-    assert len(set(r['spin'] for r in records))==436
-    assert len(set(r['sha256'] for r in records))==len(records)==1744
+    assert len(set(r['spin'] for r in records))==435
+    assert len(set(r['sha256'] for r in records))==len(records)==1740
     used=[]
     for cat,n in CATS.items():
         batch=[r for r in records if r['category']==cat]
