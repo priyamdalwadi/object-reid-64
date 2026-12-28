@@ -23,3 +23,15 @@ Color improved correct acceptance by 1029 trials vs short. It had 50 fewer unfam
 ## Transfer to original gallery training
 
 Two reviewers approved one development follow-up on the same shifts. Return to rotation.py original first-gallery training with refits and gates within held-category folds. No shifted data for calibration. Compare full, short and short with color, 40 neural bytes with zero padding or color. The middle width uses 208 DINO and 112 SigLIP prefix bits, then the same 16 quantile bytes, then 8 signed a,b bytes or zeros. Short versions keep the previous spare zeros. Verify 64-byte decoding, full count parity and shared color inputs. Report original and rotated counts, paired rescues and losses for each width. Expect the intermediate width may retain the improvement over truncated signs. This is a different calibration from the preceding table.
+
+[Implementation](hue.py), [summary](hue-summary.csv), [shifts](hue-shifts.csv) and [paired changes](hue-changes.csv). Run hue.py after signed_extract.py. Full matched all earlier shift counts and the previous thresholds within 1e-6. Color channel values matched across widths.
+
+| Neural bytes and addition | First correct /440 | First unknown /827 | All correct /46068 | Unknown /89509 | False pairs /2936626 | Passing shifts /1047 |
+|---|---:|---:|---:|---:|---:|---:|
+| 48 |336|8|33205|707|7638|139|
+| 32 |342|10|33569|770|7373|143|
+| 32 + color |337|9|33600|705|7246|190|
+| 40 |335|8|33104|694|7867|136|
+| 40 + color |332|8|33411|701|7571|190|
+
+At 32 neural bytes color rescued 792 correct decisions and lost 761. It prevented 148 false accepts but introduced 83. At 40 neural bytes the analogous counts were 931, 624, 101 and 108. The 32 + color arm reached 72.94% correct, 0.788% unfamiliar and 0.247% wrong pairs pooled. It exceeded the unfamiliar limit on the original galleries. Pillows remained especially difficult at 1398/5324 correct despite 5180 first ranks and 207/11979 unfamiliar accepts. No evidence of a general solution. These shifts heavily overlap.

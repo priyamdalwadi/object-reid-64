@@ -25,16 +25,18 @@ def channels(refs,d,z,v,mode):
     m,base,q,_=transformed(refs,a,subset(d,slice(1,None,2)),'role')
     signs=np.frombuffer(base,'u1').reshape(-1,64)
     full=mode=='full'
-    dims=(32,16) if full else (20,12)
+    mid=mode in ('mid','midcolor')
+    dims=(32,16) if full else (26,14) if mid else (20,12)
     fields=[signs[:,:dims[0]],signs[:,32:32+dims[1]],average(z)]
-    active={'full':[],'short':[],'color':[0,1],'contrast':[2,3],'both':[0,1,2,3]}[mode]
+    active={'mid':[],'midcolor':[0,1],'full':[],'short':[],'color':[0,1],'contrast':[2,3],'both':[0,1,2,3]}[mode]
     if not full:
         extra=average(v).reshape(-1,4,4)
         extra[:,:,list(set(range(4))-set(active))]=0
-        fields.append(extra.reshape(-1,16))
+        fields.append(extra[:,:,:2].reshape(-1,8) if mid else extra.reshape(-1,16))
     blob=np.hstack(fields).tobytes()
     assert len(blob)==64*len(signs)
     r=np.frombuffer(blob,'u1').reshape(-1,64)
+    assert np.array_equal(r,np.hstack(fields))
     p=0
     terms=[]
     for key,width in zip(['low','sig'],dims):
@@ -44,12 +46,17 @@ def channels(refs,d,z,v,mode):
         p+=width
     terms.append(distance(r[:,p:p+16],z[1::2]))
     if active:
-        packed=r[:,48:].reshape(-1,4,4)
+        if mid:
+            packed=np.zeros((len(r),4,4),'u1')
+            packed[:,:,:2]=r[:,56:].reshape(-1,4,2)
+        else:
+            packed=r[:,48:].reshape(-1,4,4)
+        values=packed.reshape(-1,16)
         used=packed[:,:,active]
         assert np.all((used>0).all((1,2))|(used==0).all((1,2)))
         assert not packed[:,:,list(set(range(4))-set(active))].any()
-        assert np.array_equal(r[:,48:].any(1),average(v).any(1))
-        terms.append(distance(r[:,48:],v[1::2])[:,:,active])
+        assert np.array_equal(values.any(1),average(v).any(1))
+        terms.append(distance(values,v[1::2])[:,:,active])
     return np.dstack(terms)
 
 
