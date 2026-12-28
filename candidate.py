@@ -3,6 +3,7 @@ from warp import (np,ROOT,BASE,save,csv,threadpool_limits,build,frames,subset,tr
                   masked,gates,gallery,trials,audit,moments,centered,encode,estimate,
                   samples,optimize,ties,split,development_ids,outcomes)
 from stripes import compare_panel
+from words import encode as histogram
 from robust import scales,remap
 from physical_transfer import MASK
 from time import perf_counter
@@ -11,10 +12,15 @@ from time import perf_counter
 def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     m,_,_,_,_,r=pack
     _,q,p,v,ok,_=support
-    signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)
-    (x,valid),b=compare_panel((m,q,p,v,ok,r),{},-1,False,signs)
-    sim=patch.astype(float)@(np.unpackbits(b,axis=1)*2.-1).T/np.sqrt(96)
-    data=remap((np.dstack([x,sim]),valid),'log',scale)
+    if values.shape[1]==24:
+        pair,_=histogram((m,q,p,v,ok,r),values,patch)
+    else:
+        signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)
+        (x,valid),b=compare_panel((m,q,p,v,ok,r),{},-1,False,signs)
+        sim=patch.astype(float)@(np.unpackbits(b,axis=1)*2.-1).T/np.sqrt(96)
+        pair=np.dstack([x,sim]),valid
+    data=remap(pair,'log',scale)
+    valid=data[1]
     scores=model(data) if callable(model) else masked(model,data)
     if return_scores:
         return scores,valid
@@ -28,21 +34,22 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
-    tok=dict(np.load(ROOT/'words-12.npz'))
+    tok=dict(np.load(ROOT/'words-12.npz')) if palettes is None else old
     warp=dict(np.load(ROOT/'warp.npz'))
     ids=old['ids']
     assert set(ids.ravel())==set(development_ids())
     assert all(np.array_equal(c['ids'],ids) for c in [cache,tok,warp])
-    pools=moments(tok)['mean']
+    if palettes is None:
+        pools=moments(tok)['mean']
     raw=dict(low=cache['low'],sig=cache['sig'],lab=cache['p'][:,:,:4].reshape(-1,16))
     variants=[raw]+[dict(raw,low=warp[k+'_low'],sig=warp[k+'_sig']) for k in ['thin','wide']]
     for i in range(3):
         test,learn,cal,refs=split(old,i)
         ref=subset(raw,frames(refs))
-        values=centered(pools,frames(refs),tok['count'])
+        values=centered(pools,frames(refs),tok['count']) if palettes is None else palettes[i]
         bank=[]
         packs=[]
         for held in [*np.split(learn,4),None]:
@@ -52,7 +59,8 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False):
             for g in ([held] if held is not None else [cal,test]):
                 ix=frames(g)
                 pack=build(ref,raw,ix,cache,mapping,projections)
-                bank.append(encode(pack,values[ix])[0])
+                encoder=encode if palettes is None else histogram
+                bank.append(encoder(pack,values[ix])[0])
                 if held is None:
                     packs.append((pack,values[ix]))
         scale=scales(bank[:4]).clip(1)

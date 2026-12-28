@@ -28,7 +28,7 @@ def vocabulary(data,indices,valid,k):
     return hist/count[:,None].clip(1),centers.nbytes
 
 
-def encode(pack,hist):
+def encode(pack,hist,probe=None):
     e=hist[::2].reshape(-1,2,hist.shape[1])
     avg=e.sum(1)/e.any(2).sum(1)[:,None].clip(1)
     if hist.shape[1]==24:
@@ -44,7 +44,7 @@ def encode(pack,hist):
         decoded=np.unpackbits(r,axis=1)
     good=pack[-1].any(1)
     assert np.array_equal(decoded[good],digits[good])
-    similarity=np.sqrt(hist[1::2])@normalize(decoded.astype(float)).T
+    similarity=np.sqrt(hist[1::2] if probe is None else probe)@normalize(decoded.astype(float)).T
     assert np.isfinite(similarity).all()
     return (np.dstack([x,similarity]),valid),decoded
 
