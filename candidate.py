@@ -12,7 +12,7 @@ from time import perf_counter
 def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     m,_,_,_,_,r=pack
     _,q,p,v,ok,_=support
-    if values.shape[1]==24:
+    if values.shape[1] in (16,24,32,48):
         pair,_=histogram((m,q,p,v,ok,r),values,patch)
     else:
         signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)
@@ -60,7 +60,10 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 ix=frames(g)
                 pack=build(ref,raw,ix,cache,mapping,projections)
                 encoder=encode if palettes is None else histogram
-                bank.append(encoder(pack,values[ix])[0])
+                local=values[ix]
+                if held is not None and isinstance(palettes,dict):
+                    local=palettes[i,tuple(held)]
+                bank.append(encoder(pack,local)[0])
                 if held is None:
                     packs.append((pack,values[ix]))
         scale=scales(bank[:4]).clip(1)

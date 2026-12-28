@@ -31,20 +31,22 @@ def vocabulary(data,indices,valid,k):
 def encode(pack,hist,probe=None):
     e=hist[::2].reshape(-1,2,hist.shape[1])
     avg=e.sum(1)/e.any(2).sum(1)[:,None].clip(1)
-    if hist.shape[1]==24:
-        digits=np.rint(15*np.sqrt(avg)).astype('u1')
-        codes=(digits[:,::2]<<4)|digits[:,1::2]
-    else:
-        digits=(avg>0).astype('u1')
-        codes=np.packbits(digits,axis=1)
+    bins=hist.shape[1]
+    assert bins in (16,24,32,48,96)
+    bits=96//bins
+    digits=((avg>0) if bins==96 else np.rint(((1<<bits)-1)*np.sqrt(avg))).astype('u1')
+    shifts=np.arange(bits,dtype='u1')[::-1]
+    planes=(digits[:,:,None]>>shifts)&1
+    codes=np.packbits(planes.reshape(len(avg),96),axis=1)
+    assert codes.shape==(len(avg),12)
     (x,valid),r=compare_panel(pack,{},-1,False,codes)
-    if hist.shape[1]==24:
-        decoded=np.stack([r>>4,r&15],2).reshape(len(r),24)
-    else:
-        decoded=np.unpackbits(r,axis=1)
+    unpacked=np.unpackbits(r,axis=1).reshape(len(r),bins,bits)
+    decoded=(unpacked<<shifts).sum(2,dtype='u1')
     good=pack[-1].any(1)
     assert np.array_equal(decoded[good],digits[good])
-    similarity=np.sqrt(hist[1::2] if probe is None else probe)@normalize(decoded.astype(float)).T
+    unit=normalize(decoded.astype(float))
+    assert np.allclose(np.linalg.norm(unit,axis=1),decoded.any(1))
+    similarity=np.sqrt(hist[1::2] if probe is None else probe)@unit.T
     assert np.isfinite(similarity).all()
     return (np.dstack([x,similarity]),valid),decoded
 
