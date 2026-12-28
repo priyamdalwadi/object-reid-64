@@ -1,0 +1,5 @@
+# Blending global and local scores on one record
+
+Both agents approved 20 paired development settings. Following [score fusion](https://cse.msu.edu/~rossarun/pubs/RossScoreNormalization_PR05.pdf) compare the [short global and local](dual.md) scores without adding another enrolled record. Freeze DINO 128 global + 32 block 12 mean signs, SigLIP 96 signs, two 32-color enumerated palettes. Use Gaussian seeds 2026 through 2029 for every neural branch including the local suffix.
+
+Refit ID30 once with all columns and once dropping local column 11 from every path. Keep palette column 12. Reproduce both prior endpoints for 2026. Verify same eligibility, ignored suffix and byte count. Compute setup and query offsets per model, then weight the full adjusted pair logit by 0, 0.25, 0.5, 0.75 or 1 and the shorter one by the complement. Mask invalid comparisons. Rank and fit separate first-gallery pair (24) and independent half-gap gates. Report paired changes, per-seed errors, score scales, shared overhead and calibration drift. Different scales could skew nominal weights. Do not choose a winning seed or weight or use reserve objects.
