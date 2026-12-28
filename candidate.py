@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     if local_detail is not None:
@@ -46,6 +46,10 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
     ids=old['ids']
     assert set(ids.ravel())==set(development_ids())
     assert all(np.array_equal(c['ids'],ids) for c in [cache,tok,warp])
+    if dino is not None:
+        for label,source,key in [('native',cache,'low'),('thin',warp,'thin_low'),('wide',warp,'wide_low')]:
+            assert source[key].shape==dino[label].shape
+            source[key]=dino[label]
     if palettes is None:
         pools=moments(tok)['mean']
     raw=dict(low=cache['low'],sig=cache['sig'],lab=cache['p'][:,:,:4].reshape(-1,16))
