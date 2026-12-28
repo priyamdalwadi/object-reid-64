@@ -7,9 +7,9 @@ from turn_limit import audit,trials
 
 def balanced(data,miner):
     x,valid=data
-    assert valid.shape==(256,128)
-    ids=np.arange(256)//2
-    pos=ids[:,None]==np.arange(128)
+    assert valid.shape in [(256,128),(64,32)]
+    ids=np.arange(len(valid))//2
+    pos=ids[:,None]==np.arange(valid.shape[1])
     wrong=valid&~pos
     keep=(valid&pos).any(1)
     assert wrong.sum(1)[keep].min()>=5

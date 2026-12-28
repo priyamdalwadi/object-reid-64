@@ -37,8 +37,13 @@ def band_pair(v):
     return code(mu),code(v[1::2])
 
 
-def build(ref,source,idx,cache):
+def build(ref,source,idx,cache,maps=None):
     a,_=transform(ref,subset(source,idx),4,.5)
+    if maps is not None:
+        for key,matrix in maps.items():
+            for role in (0,1):
+                mu=ref[key][role::2].mean(0)
+                a[key][role::2]=(a[key][role::2]-mu)@matrix+mu
     p=cache['p'][idx].copy()
     v=cache['v'][idx]
     use=cache['valid'][idx]
