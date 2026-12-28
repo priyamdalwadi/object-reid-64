@@ -1,0 +1,7 @@
+# Learning from the hardest training pairs
+
+Both reviewers approved this development study. [Conditional value at risk](https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf) and [partial AUC training](https://proceedings.mlr.press/v162/zhu22g.html) motivate emphasizing high losses. Our objective is a classwise logistic surrogate. It does not directly optimize gallery error.
+
+Repeat both [64-axis physical models](invariant.md), learned on four or twelve views. Freeze packed 64-byte records, cross-fitting on four disjoint groups of 32, balanced weights, weighted standardization, original calibration rule, invalid trials and unique-winner requirement. Compare the original logistic scorer, the same objective at higher solver precision, targeting the worst 5% or 1% of negative losses, and targeting 1% of negative and 15% of positive losses together.
+
+Each class has weight one half. For a targeted class replace half its mean loss by the minimum over t of t + E[0.02 log(1+exp((loss-t)/0.02))]/alpha. Normalize weights within class. Add squared coefficient norm divided by 48, leaving intercept and thresholds free. Use L-BFGS-B with analytic derivatives, gtol 1e-9, ftol 1e-13 and 2000 iteration cap. Check numerical gradients, convergence, tail concentration, rank, ties, both errors and raw floor losses. A few recurring lookalikes may dominate. Smaller score spread could also reduce genuine acceptance. No independent data.
