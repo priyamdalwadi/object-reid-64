@@ -98,7 +98,7 @@ def compare_panel(pack,bands,n,maximum,extra=None):
             terms.append(np.log1p(delta.max(2)))
     output=np.dstack(terms),keep
     if extra is not None:
-        if m.get('palette_metric','').startswith('views-'):
+        if m.get('palette_metric','').startswith(('views-','twins-')):
             return output,(decoded[:,44:56],decoded[:,60:64])
         return output,decoded[:,44:56]
     return output

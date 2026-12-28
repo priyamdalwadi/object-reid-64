@@ -30,6 +30,10 @@ def vocabulary(data,indices,valid,k):
 
 def encode(pack,hist,probe=None):
     e=hist[::2].reshape(-1,2,hist.shape[1])
+    metric=pack[0].get('palette_metric','bc')
+    if metric.startswith('twins-'):
+        from twin_codec import pair
+        return pair(pack,e,hist[1::2] if probe is None else probe,*metric.split('-')[1:])
     avg=e.sum(1)/e.any(2).sum(1)[:,None].clip(1)
     bins=hist.shape[1]
     assert bins in (16,24,32,48,96)
@@ -39,7 +43,6 @@ def encode(pack,hist,probe=None):
     planes=(digits[:,:,None]>>shifts)&1
     codes=np.packbits(planes.reshape(len(avg),96),axis=1)
     assert codes.shape==(len(avg),12)
-    metric=pack[0].get('palette_metric','bc')
     views=metric.startswith('views-')
     if views:
         import palette_views
