@@ -7,3 +7,11 @@ Use the published train/test split. Within each split sort eligible IDs by SHA25
 Compare the original single-photo 64-byte record, 512-bit random hyperplane hashing with Hamming on the same concatenated DINO/SigLIP embeddings, and the same hashing on [OpenVINO vehicle-reid-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/master/models/public/vehicle-reid-0001) OSNet. Use Gaussian hyperplanes with seed 2026. Also report uncompressed OSNet cosine as a 2048-byte reference. These are independent baselines, not replications of DVHN or ShuffleSKLSH. Frozen feature extractors, standard RGB OSNet preprocessing, original white letterbox for our pipeline. No new model training.
 
 Use one threshold per method. From training unknown probes permit at most two of 300 maxima to pass. Also require below 1% pooled training nonmate pair passes. Use the lowest threshold satisfying both. Reject tied top scores. Report unique rank-one, accepted correct, accepted wrong known, accepted unknown, and wrong pairs including unknown comparisons. Scores and thresholds use no camera or identity labels as features. The 64-byte budget excludes shared assets and scratch memory.
+
+## Initial results
+
+All 703 train and 600 test IDs were eligible and disjoint. All 1800 selected image files were distinct by SHA256. See [calibration](vehicle-train.csv) and [held-out counts](vehicle-test.csv). Original and DINO-SigLIP-LSH each ranked 12/300 correctly. OSNet-LSH got 61/300 and uncompressed OSNet 60/300. No method correctly accepted any of the 300 known probes after gating. OSNet-LSH accepted one wrong ID on known probes and zero unknowns. Cross-prefix positives competed with distractors that could share the query prefix.
+
+## Second diagnostic locked before scoring
+
+Both reviewers approved fixing gallery prefix N and probe prefix S for positives and all negatives. Of 703 training and 600 test identities, 693 and 594 respectively have both required prefixes. Use first 290 known and next 290 unknown in the same hash order per split. Same scoring and gate fitting procedure, calibrated afresh on the corresponding training subset. Report genuine score medians, unknown maximum score medians, rank hits and thresholded results. The changed gallery and subset limit comparisons.

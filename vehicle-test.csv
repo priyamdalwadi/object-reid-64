@@ -1,0 +1,5 @@
+method,record_bytes,cutoff,known,rank1,known_ties,correct,wrong,unknown,false_accept,pairs,false_pairs
+original,64,0.7876223646224308,300,12,0,0,5,300,4,179700,10
+DINO-SigLIP-LSH,64,-44.99999999999999,300,12,36,0,2,300,1,179700,3
+OSNet-LSH,64,-88.99999999999999,300,61,14,0,1,300,0,179700,1
+OSNet-float,2048,0.827315926551819,300,60,0,0,2,300,0,179700,2
