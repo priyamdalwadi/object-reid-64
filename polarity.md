@@ -1,0 +1,7 @@
+# A compact estimate of opposing color distributions
+
+Motivated by [integrating model views](https://mlanthology.org/cvpr/2004/ferrari2004cvpr-integrating/) and [earlier uncertainty studies](uncertainty.md). Reproduce [outline and empty](rim.md) on all ALOI development panels. Two reviewers requested exact swap symmetry and clipping checks. Keep setup24-log, 2026, both support paths, ID30 fit, pair allowance 24 and independent half-gap gates.
+
+Replace bytes 60 to 63 with 24 signs of front minus back continuous histogram and a byte for total variation (TV), half the L1 distance times 255 rounded to nearest even. Ties inherit the first nonzero sign, all equal uses zero bits. Decode p from squared normalized palette digits. Divide it by sign into two disjoint unit distributions u,v. Set d to the smallest of decoded TV/2 and the two subset masses. Use p plus or minus d(u-v), reverting to p for empty subsets. Check mean, nonnegativity, unit mass and swap symmetry.
+
+Compare the larger or smaller of two log-transformed BC similarities as replacements for the original mean-histogram similarity. Also test retaining mean plus decoded TV, and retaining mean plus both extrema and TV. Zero the original shape comparison in all four cases. Refit all shared parameters. Report raw count parity, coverage, TV clipping and collapse, repeated errors and both scopes. These estimates cannot reproduce exact views. A maximum may reward impostors while a minimum may suppress genuine matches. Extra features change scorer capacity. No independent data.
