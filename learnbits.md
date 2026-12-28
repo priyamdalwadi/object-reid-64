@@ -21,3 +21,16 @@ Across 92 nested maps per objective, average cross entropy fell from 0.495 to 0.
 ## How much does each group contribute?
 
 Two reviewers approved this follow-up on the original, fixed Gaussian shape configuration. [Score normalization for multimodal fusion](https://doi.org/10.1016/j.patcog.2005.01.012) motivates examining group weights. Refit heads for only the two compensated neural channels or only the seven profile and shape channels, excluding inactive columns. Keep the same record with 34 and 28 active bytes respectively. Compare to joint logistic and the same joint model with both standardized neural contributions multiplied by 0.5, 2 or 4, retaining the standardized intercept and other weights. Recompute rankings, raw and half-gap thresholds inside the same category folds using each rule, with no reassignment or tie breaking. Verify 1x parity. Report original and all shifts, score quantiles, ties, both errors and a separate hindsight shared sum ceiling. This is an exploratory sensitivity test and cannot diagnose a webcam result.
+
+[Run cueweight.py](cueweight.py) after the shape study. [Panel counts](cueweight-summary.csv), [shifts](cueweight-shifts.csv), [score percentiles](cueweight-scores.csv), [hindsight](cueweight-hindsight.csv). All 22 joint control summaries matched. No ties occurred.
+
+| Model | First correct /440 | First unfamiliar /827 | Correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Rank /46068 | Shared sum hindsight correct /46068 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Joint |352|9|35223|725|7649|45713|36488|
+| Neural only |259|6|26148|629|5938|45258|29800|
+| Profile and shape only |289|9|27662|723|7181|44322|30036|
+| Half neural |338|9|33084|801|7275|45532|34805|
+| Double neural |338|9|33763|627|7423|45702|37641|
+| Fourfold neural |345|8|34332|602|6435|45601|37891|
+
+Neither group alone was competitive. On pillows the neural head accepted only 213/5324 correctly despite 4890 first ranks. The joint model reached 1363 correct on that panel. Fourfold weighting reduced pooled errors but lost 891 correct hits. Even its hindsight threshold choice did not reach the required 39158 correct. Hindsight chooses one common pair of cutoffs after seeing evaluation labels. It cannot be deployed from these observations. All categories remain development data. Neither new projection training nor fixed reweighting justified changing the baseline.
