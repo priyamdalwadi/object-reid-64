@@ -44,3 +44,14 @@ The two derived modes add 3072 and 1920 projected reference products per query r
 ## Paired projection sensitivity
 
 Two reviewers approved a follow-up diagnostic. Reproduce 2026 first. Repeat full and short padded on seeds 2027 through 2034, without selecting any seed. Preserve the original quarter_final.py generation: reset the NumPy default RNG at each branch and draw a float32 Gaussian matrix of width 256 or 128 by casting the normal draws. No QR is used in this baseline. Shared random streams induce dependencies between branches. Use literal 160/96 and 96/64 prefixes. Keep 32 auxiliary bytes unchanged, including shape, and pad every record to 64 bytes. Refit the same original nested classifiers and gates per width and seed. Report paired differences and ranges on original and rotated galleries. This measures projection sensitivity on reused data, not population uncertainty.
+
+[Run seedwidth.py](seedwidth.py), [all panel counts](seedwidth-summary.csv), [short minus full paired counts](seedwidth-change.csv). Seed 2026 regenerated both stored matrices, sign codes and all 44 prior panel and pooled summaries. The first seed was used in earlier design. The eight other seeds gave these mean percentages, with minimum and maximum in parentheses.
+
+| Scope and width | Correct | Unfamiliar | Wrong pairs |
+|---|---:|---:|---:|
+| Original full |78.95 (77.73-80.45)|1.149 (0.967-1.330)|0.185 (0.171-0.204)|
+| Original short |78.58 (77.27-80.45)|1.134 (0.967-1.330)|0.190 (0.179-0.201)|
+| All full |74.72 (73.72-75.74)|0.777 (0.735-0.811)|0.239 (0.220-0.270)|
+| All short |74.46 (73.07-75.38)|0.777 (0.690-0.886)|0.242 (0.225-0.287)|
+
+Short had more all-shift hits in only three of eight fresh projection draws. The earlier gain of 600 reversed to a mean loss of 119 trials. Neither width passed all criteria on any of nine seeds for either pooled scope. These are the same objects under different random projections. No independent objects were scored. The original experiment alone overstates the evidence for shortening.
