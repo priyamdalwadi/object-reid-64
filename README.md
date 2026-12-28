@@ -4,6 +4,21 @@
 
 **[Version 2 working results](v2/README.md) Â· [One-page brief](v2/brief.pdf) Â· [Replay instructions](v2/REPLAY.md)** â€” New objects exposed look-alike failures. Version 1 remains archived on Zenodo.
 
+## Current validation status
+
+**The 64-byte method has not met all three targets on independent lookalikes.** We require at least 85% correctly accepted quarter-turn queries, fewer than 1% of unfamiliar queries accepted by the gallery and fewer than 1% of wrong individual pairs above the verification threshold. Rejections count against recognition.
+
+| 22-object galleries | Correct accepted | Unfamiliar accepted | False pairs |
+|---|---:|---:|---:|
+| [Development](reference.csv) | 246/264 (93.18%) | 5/528 (0.95%) | 54/17160 (0.31%) |
+| [Independent catalog test](final-results.csv) | 123/176 (69.89%) | 18/299 (6.02%) | 2122/10274 (20.65%) |
+
+The independent test used new categories. The right object ranked first in 173/176 cases, but many correct matches fell below threshold. Duplicate screening left one fewer pillow than planned. The locked setup uses front and back enrollment, separate quarter-turn queries and 12 labeled reference objects per category. Shared networks, setup parameters and identifiers are outside the 64-byte record. These are PC tests, with no Jetson power claim.
+
+[Protocol, category results and transfer checks](rejection.md) | [Single-view chair validation](quarter.md) | [Physical ALOI turntable](turn.md) | [Separate two-object lookalike challenge](pairs90.md) | [Earlier uncompressed study](local-study.md)
+
+## Archived study
+
 Can a camera recognize an object 90Â° beyond its last enrollment view while rejecting unfamiliar objects? Four enrollment images at 0Â°, 20Â°, 50Â° and 70Â° form a single record. A query at 160Â° tests the full gap. The gallery holds two identities. Shared encoders, reference banks, temporary memory and IDs are outside the 64-byte appearance budget.
 
 | Orthogonal hybrid | Recognition at gap | Worst unfamiliar acceptance across all probes |
