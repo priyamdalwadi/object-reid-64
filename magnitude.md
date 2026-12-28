@@ -1,0 +1,7 @@
+# Direction count versus magnitude
+
+Development only. Before scoring, feature and protocol reviewers approved all 12 configurations. Both expect extra precision might help at equal dimension but cost more through lost directions. This is a scalar quantization ablation motivated by [Lloyd](https://web.stanford.edu/class/ee398a/handouts/papers/Lloyd%20-%20Least%20Squares%20Q%20in%20PCM.pdf) and [multi-bit retrieval](https://github.com/VectorDB-NTU/Extended-RaBitQ), without a claim to their optimality or guarantees.
+
+For each seed 2026 through 2029, regenerate the original Gaussian streams at full shape. Compare original 160/96 signs, nested 80/48 signs padded with zeros, and those same 80/48 signs with one additional magnitude bit each. Set signs on nonnegative values and high magnitude at or above the nonzero branch RMS of the pooled enrollment projections. All-zero vectors use positive low codes. Discard RMS. Decode to unit length using absolute levels 0.5 and 1.5 or constant for signs. Score continuous normalized query prefixes. Check serialization and 2026 reproduction.
+
+Freeze the [two-way](two_way.md) pipeline at limit 24 and beta 0.5, refitting for each arm on all three ALOI development splits. Keep 64 bytes including padding, with 48 active bytes for short signs. Report first and rolling results, paired changes across all seeds, both false rates, no seed selection. Primary comparison is two-bit against full signs. Neither repeated galleries nor seeds represent independent objects. Leave reserve untouched.
