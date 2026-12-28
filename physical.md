@@ -19,3 +19,15 @@ The catalog settings rejected most genuine matches. Changing gates helped accept
 ## Native image measurements
 
 Two agents approved a development follow-up. [Resizing and feature sensitivity](https://arxiv.org/abs/2104.11222) motivates checking the effect of resampling. Compare the preceding local fit with native profile and shape only, native neural input only, both, and both with row percentiles. Preserve all four roles per fold and refit identically. Extract profile on the original 192 by 144 RGB image within a 3 by 3 square erosion of the supplied binary mask with zero border. This keeps derivative neighborhoods on foreground. Require eight pixels and a nonempty supplied mask. Use unmodified mask for bounding-box band occupancies. Empty mask gives zero geometry and white neural input. Use supplied-mask bounding crop on white, preserve aspect ratio and resize once by bilinear interpolation to longest dimension 210 on a 224 white square. For the optional camera-specific arm, put row percentiles (pixel center divided by 144) in the unused two bytes, decoded as height and midpoint per studio_geometry.py. Keep invalid views in primary denominators and report valid coverage and common-valid diagnostic. No claim of automatic segmentation.
+
+[Run native_image.py](native_image.py) then [native_transfer.py](native_transfer.py) after the previous study. [Summary](native-summary.csv), [shifts](native-shifts.csv). The local control matched all 420 shift counts. Original profile processing lost 6/1680 views, native lost 7/1680. The additional invalid enrollment image increased known unavailability by 44 over all shifts. No candidate was replaced. Each gallery had 21 or 22 valid entries. All arms had the same 472 unavailable unfamiliar trials. A secondary analysis of the 18282 common usable known trials and 98648 common usable unfamiliar trials left each numerator unchanged. Comparison galleries still include every available competitor under that arm.
+
+| Preprocessing | First correct /132 | First unfamiliar /708 | Legacy unfamiliar /354 | Correct /18480 | Unfamiliar /99120 | Wrong pairs /2568720 | Rank /18480 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original |83|10|5|11525|1517|5500|17236|
+| Native profile and shape |82|9|3|11017|1179|5962|17341|
+| Direct neural crop |94|16|10|12231|2022|6644|17208|
+| Both |86|11|5|11528|1383|5808|17320|
+| Both with row position |94|8|3|12675|930|6380|17749|
+
+The camera-specific arm uses the two previously unused bytes. Against the matched local control it gained 1150 correct trials and reduced unfamiliar accepts by 587, while passing 880 additional wrong pairs. On the original galleries it missed the target by 19 correct trials and one excess unfamiliar accept. Across all shifts recognition was 68.59%, unfamiliar acceptance 0.94% and wrong pairs 0.25%. Panel zero still accepted 473/33040 unfamiliar probes (1.43%). All galleries are overlapping development measurements, each photo handled as a single query. Supplied masks, row position, two camera zoom settings and local calibration limit portability. No edge hardware or independent success claimed.

@@ -46,7 +46,7 @@ def catalog():
     return fit(data),gates(cal,.5)
 
 
-def panel(ref,source,idx,p,v,valid):
+def panel(ref,source,idx,p,v,valid,geometry='shape'):
     a,_=transform(ref,subset(source,idx),4,.5)
     p=p[idx].copy()
     v=v[idx]
@@ -55,7 +55,9 @@ def panel(ref,source,idx,p,v,valid):
     enroll_ok=use.reshape(-1,4)[:,::2].all(1)
     query_ok=use[1::2]
     m,blob,_=enroll(ref,subset(a,slice(0,None,2)),p[::2])
-    r=np.frombuffer(record(blob,v[::2],'shape'),'u1').reshape(-1,64).copy()
+    r=np.frombuffer(record(blob,v[::2],geometry),'u1').reshape(-1,64).copy()
+    if geometry=='shape':
+        assert not r[:,58:60].any()
     r[~enroll_ok]=0
     blob=r.tobytes()
     assert len(blob)==64*len(enroll_ok)
@@ -68,7 +70,7 @@ def panel(ref,source,idx,p,v,valid):
     # for computing vectorized features to avoid a square root of a negative.
     tmp=decoded.copy()
     tmp[~enroll_ok,56:58]=128
-    x,_=features(raw,tmp.tobytes(),v[1::2],'shape',1,0)
+    x,_=features(raw,tmp.tobytes(),v[1::2],geometry,1,0)
     assert np.isfinite(x).all()
     return x,query_ok[:,None]&enroll_ok[None,:]
 
