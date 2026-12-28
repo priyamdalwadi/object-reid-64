@@ -24,3 +24,17 @@ Summing distinct texture codes within panels gave 1046 of 1047 for eight-bit pat
 Two reviewers approved this study. Prior [ALOI geometry](turn.md) was insufficient. [ABO](abo.md) catalog spins may carry studio framing cues. Test them separately from appearance. Use original foreground threshold minimum below 235, morphological closing and component filtering from quarter_extract.py. Resize the whole image to longest side 640 before masking for efficiency. Keep frame aspect ratio. Use full frame if below 1.5% foreground, report fallbacks. Measure 1st and 99th foreground pixel row percentiles relative to image height (pixel centers). Split foreground bounding box height into four bands in order using array_split. Store foreground fraction of each full band within box width. Mean opposing view values then round times 255. Preserve first 58 bytes. Compare padding, two row bytes for height only, same bytes for height and center, four occupancy bytes alone, and all six. Zero unused slots. Use log1p of 255 times absolute height or center difference derived after decoding, and log1p of 255 times mean absolute occupancy difference.
 
 Same projected N2P0 folds and thresholds refit on clean inputs only. Report original and all overlapping shifts. With weights and thresholds fixed, separately scale probe row extent by 0.9 and 1.1 around its midpoint, and shift both endpoints by plus or minus 0.05 frame height. Clip to [0,1] and count clipped probes. Keep band fractions unchanged by construction. This tests sensitivity of geometry channels only. It cannot demonstrate physical camera robustness or metric size. No independent validation.
+
+[Extraction](studio_extract.py), [scoring](studio_geometry.py), [panel and sensitivity summary](studio-summary.csv), [clean shifts](studio-shifts.csv), [coverage](studio-audit.csv). Run the two scripts in order from CameraLab with the preceding caches. All 4188 masks avoided fallback. Padded counts matched and all 64-byte records round-tripped.
+
+| Geometry | First correct /440 | First unfamiliar /827 | Clean correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Passing shifts /1047 |
+|---|---:|---:|---:|---:|---:|---:|
+| None |351|10|35055|754|8029|266|
+| Height |351|9|34902|782|7756|236|
+| Height and center |347|9|34656|780|7808|238|
+| Shape |352|9|35223|725|7649|246|
+| Combined |353|10|35044|790|7937|195|
+
+Shape added 168 correct trials while preventing 29 unfamiliar and 380 pair errors, but 20 fewer individual shifts passed all targets. The four shape bytes give 62 active bytes plus two padding bytes. Recognition was only 25.60% on pillows and stools accepted 4.05% of unfamiliar queries. Pooled results hide substantial heterogeneity. Original shape trials missed both 374 correct and at most eight unfamiliar accepts. No independent test used.
+
+Probe endpoint clipping occurred in 0, 1195, 1262 and 670 of 2094 probes respectively for smaller, larger, up and down. This explains why even height can change with translation. Shape and padded features remained identical in all four perturbations. Combined changes in correct trials were +548, +784, -927 and -1001. Corresponding unfamiliar changes were +68, +56, -61 and -104. This synthetic feature sensitivity check cannot predict performance on real camera motion.
