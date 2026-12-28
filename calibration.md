@@ -20,3 +20,13 @@ At each floor use the least nonnegative extra cutoff yielding below 1% training 
 ## Second review and frozen plan
 
 Both agents approved a follow-up on both datasets. Replace all record fields with two 256-bit sign blocks. Use original inputs and separately average original and horizontal mirror embeddings, never select the better flip. Per backbone average unit features over flips then enrollment views. Subtract the mean enrollment vector of training IDs only, equally weighted. Apply fixed QR random projections with seed 2026 independently per block, unit-normalize projected queries (norm floor 1e-12), encode zero as positive. Score via mean cosine against two unpacked sign blocks. No extra record fields. Refit the same four gates per fold and arm. Small training galleries could bias centering and mirroring could lose asymmetric detail. Development evidence only.
+
+## Centered results
+
+[All counts](centered-results.csv) and [fold cutoffs](centered-folds.csv). Joint on quarter turns yielded 20/44 correct with four unknown accepts without mirroring, 17/44 with three when mirrored. On sneakers with one enrollment image, joint without mirroring achieved 75/240 with 1/240 unknown accepts and 134/14160 false pairs. No target met. Shared float32 projections cost 1,179,648 bytes and the shared mean costs 4,608 bytes per deployed transform in addition to the networks. Mirroring doubles feature extraction. The offline image feature cache is excluded from scoring after packing.
+
+## Third review and frozen plan
+
+Both agents reviewed both datasets. Reuse original records. Compare the fixed score with logistic scoring on separate DINO and SigLIP sign similarities, then with three more terms from board44 (chroma similarity, signed bounds penalty and signed shared reference correction). Standardize training pairs only, balanced L2 logistic C=1, seed 2026, no interactions. Fit the four gates on the same training pairs as the model, which may be optimistic. Evaluate strictly on the existing held-out query folds.
+
+Also bound what further tuning could do. Use held-out labels only in a separate diagnostic. Permit a different raw threshold plus either a gap or cohort threshold per fold. Optimize the number of correct accepts with dynamic programming across folds using pooled strict error budgets for both singleton nonmatches and unknown probes. Count ties as groups, reject tied winners, allow rejection of everything. Report unrejected rank hits separately. The bound is specific to these score matrices and gate families.
