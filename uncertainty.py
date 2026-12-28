@@ -13,6 +13,9 @@ def profiles(z,v):
 
 def enroll(ref,d,p,projections=None):
     m=center(subset(ref,slice(0,None,4)),.5)
+    if isinstance(projections,dict) and 'pyramid' in projections:
+        m=dict(m,pyramid=projections['pyramid'])
+        projections=None
     if isinstance(projections,tuple):
         seed,codec=projections
         m=dict(m,codec=codec)
@@ -41,6 +44,16 @@ def enroll(ref,d,p,projections=None):
     detail=np.hstack([128+np.rint(127*np.stack(cos,axis=1)),1+np.rint(dev)]).clip(1,255)
     r=np.hstack([code[:,:20],code[:,32:44],mean[:,:,:4].reshape(-1,16),
                  mean[:,:,4:].reshape(-1,8),detail]).astype('u1')
+    if 'pyramid' in m:
+        from pyramid_codec import encode
+        pos=0
+        for k in WIDTHS:
+            basis,w=m['pyramid'][k]
+            mu=m[k+'_mean']
+            e=normalize(d[k]-mu).reshape(len(r),2,-1).mean(1)
+            r[:,pos:pos+w]=encode(normalize(normalize((e+mu)-mu)@basis),w)
+            pos+=w
+        assert pos==32
     if m.get('codec','full')!='full':
         pos=0
         for k,w in WIDTHS.items():
@@ -68,6 +81,13 @@ def compare(m,blob,q,p,mode):
     pos=0
     terms=[]
     for k,w in WIDTHS.items():
+        if 'pyramid' in m:
+            from pyramid_codec import decode
+            basis,w=m['pyramid'][k]
+            u=normalize(normalize(q[k]-m[k+'_mean'])@basis)
+            terms.append(u.astype(float)@normalize(decode(r[:,pos:pos+w]).astype(float)).T)
+            pos+=w
+            continue
         signs=np.unpackbits(r[:,pos:pos+w],axis=1).astype(float)*2-1
         width=8*w if m.get('codec','full')=='full' else 4*w
         u=normalize(normalize(q[k]-m[k+'_mean'])@m[k+'_proj'][:,:width])
