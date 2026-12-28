@@ -1,0 +1,7 @@
+# Sharing DINO bits between local and global features
+
+Two reviewers approved a physical development study and suggested the split-global controls. Inspired by [DELG](https://arxiv.org/abs/2001.05027), test score fusion with a fixed storage allocation. Freeze [two separate 32-bin palettes](twins.md) scored by their mean, 2026 Gaussian streams, ID30, two-way offsets, pair allowance 24 and half gap. No reserve access.
+
+Reproduce full DINO CLS. Split its first 160 signs into 128+32 or 96+64. Preserve original prefix and global opposing-view reliability. Compare five suffixes per split. Zero padding omits the suffix score (60 or 56 active bytes). Split-global keeps the original signs. Three local options use [block 6 mean, block 12 mean or block 12 SD](layers.md) instead. Fit each local map separately on the same training-only folds, native and warped, using the same role setup and 64-axis discriminant procedure. Use the corresponding Gaussian suffix columns. Normalize continuous probes within each segment, divide sign dot by square root of segment width. Only the prefix receives the original DINO compensation. Use an extra uncorrected suffix term except for padding. Regenerate all supports and gates.
+
+Check fixed bytes, matched control, paired changes, large aspect and recurring errors, extra shared costs and fallback. Small blocks can be noisy. An extra fitted score can change decisions even with identical original signs.
