@@ -1,0 +1,5 @@
+# Gallery sensitivity
+
+Two agents approved this development diagnostic. Reuse the ten old ABO pools and the [original role-specific](roles.py) training folds, head and raw plus half-gap thresholds. Keep 12 setup identities per pool unchanged. Rotate only the evaluation galleries. No selection among shifts. Verify the original shift against published counts. Fill absent-view caches from the existing manifests only. Include every nonreference identity once as a starting point, taking the next 22 including the start cyclically in manifest order. Use both individual side queries for enrolled identities, one alternating sign by original index for all others. Assert 22 enrollments per ID and 64 serialized bytes each. No side query available when packing.
+
+Report correct accepted, unknown accepts, individual wrong pair thresholds, pass frequency, ranges and quantiles, per-ID misses and distinct false attractions. Expect highly correlated outcomes because adjacent galleries share 21 entries. Report pooled rates and equal-panel and equal-category means, no independent validation or population inference. No use of unseen turntable images.
