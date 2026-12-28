@@ -1,0 +1,7 @@
+# Do several rivals predict a false acceptance?
+
+Both protocol and feature reviewers approved eight development arms. Related work includes [gallery-aware uncertainty](https://arxiv.org/abs/2408.14229) and [temperature scaling for unfamiliar inputs](https://arxiv.org/abs/1706.02690). No input perturbations or probability interpretation. Unlike the earlier whole-gallery means, test emphasis on a handful of close competitors.
+
+Freeze [two-way](two_way.md) seed 2026, 64 bytes, measured side views, all three development panels, first and 140 rolling galleries, unchanged winner and pair floor allowing 24 nonmates per 6116 on calibration. For winner score s, use confidence s + 0.5 (s - r). Let r be the mean of the strongest k other valid scores for k in 1 (control), 2, 4, 8, or T times logsumexp of all valid rivals divided inside the exponential by T for T in 0.5, 1, 2, 4. Use stable evaluation without count normalization. Use competitors before pair gating. Reject tied winners and trials with insufficient competitors. Recalibrate confidence alone above third largest of all 236 unfamiliar first-calibration probes per arm, blocking threshold ties. No reserve access.
+
+Smoothing may help when the runner-up is noisy but hide a dangerous lookalike. High temperature can favor smaller galleries. Report sizes, control parity, unchanged pair errors and ranks, raw-only ceiling, both directions and paired changes.
