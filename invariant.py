@@ -72,7 +72,7 @@ def redundancy(pack,mode,panel,rows):
                          participation=np.trace(gram)**2/(gram**2).sum()))
 
 
-def main(follow=False,observer=None):
+def main(follow=False,observer=None,head_review=None):
     old=np.load(ROOT/'physical.npz')
     tokens=dict(np.load(ROOT/'words-12.npz'))
     ids=old['ids']
@@ -98,7 +98,7 @@ def main(follow=False,observer=None):
     if follow:
         modes=['matched','discriminant','four','dino','siglip','small','large']
         estimator=variants
-    if observer is not None:
+    if observer is not None or head_review is not None:
         assert follow
         modes=['matched','discriminant','four']
         def estimator(ref,groups,ids,i,j,stats):
@@ -151,6 +151,8 @@ def main(follow=False,observer=None):
             block=trials(masked(model,ev),140)
             if observer is not None and mode!='matched':
                 observer(mode,i,gallery(masked(model,ca),0),block,t,h)
+            if head_review is not None and mode!='matched':
+                head_review(mode,i,fit[mode],ca,ev,model)
             for stage,parts in [('fit',fit[mode]),('cal',[ca]),('test',[ev])]:
                 pos,neg=map(np.concatenate,zip(*(summary(d,model) for d in parts)))
                 drift.append(dict(mode=mode,panel=i,stage=stage,genuine=len(pos),wrong=len(neg),
@@ -164,7 +166,7 @@ def main(follow=False,observer=None):
                 assert d['invalid']==int(prior[scope,str(i)]['invalid'])
                 rows.append(dict(mode=mode,scope=scope,panel=i,t=t,h=h,**d))
         print('done',i,flush=True)
-    if observer is not None:
+    if observer is not None or head_review is not None:
         return
     for mode in modes:
         for scope in ['first','all']:
