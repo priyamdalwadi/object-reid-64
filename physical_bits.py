@@ -68,7 +68,7 @@ def compare(data,mode):
     return out,valid,size
 
 
-def main():
+def main(custom=None,output='physical-bits.csv'):
     cache=dict(np.load(ROOT/'native-image.npz'))
     old=np.load(ROOT/'physical.npz')
     ids=cache['ids']
@@ -79,7 +79,7 @@ def main():
     prior={(r['scope'],r['panel']):r for r in csv.DictReader((BASE/'angle-fit.csv').open())
            if r['mode']=='full'}
 
-    modes=['full','wide','qr','qrwide','float']
+    modes=list(custom) if custom else ['full','wide','qr','qrwide','float']
     rows=[]
     for i in range(3):
         test,learn,cal=np.roll(np.arange(420).reshape(3,140),-i,axis=0)
@@ -88,12 +88,16 @@ def main():
         ref=subset(source,frames(refs))
         bank=[fields(ref,source,frames(g),cache) for g in [learn,cal,test]]
         for mode in modes:
-            parts=[compare(data,mode) for data in bank]
+            parts=[compare(data,'full' if custom else mode) for data in bank]
             tr,ca,ev=[v[:2] for v in parts]
             size=parts[0][2]
-            model=train([tr])
-            t,h=gates([gallery(masked(model,ca),0)[:2]],.5)
-            block=trials(masked(model,ev),140)
+            if custom and mode!='full':
+                score=custom[mode](tr)
+            else:
+                model=train([tr])
+                score=lambda data: masked(model,data)
+            t,h=gates([gallery(score(ca),0)[:2]],.5)
+            block=trials(score(ev),140)
             for scope,n in [('first',1),('all',140)]:
                 d=audit(block[:n],'sum',t,h)
                 if mode=='full':
@@ -107,7 +111,7 @@ def main():
             pooled={key:sum(r[key] for r in group) for key in d}
             rows.append(dict(mode=mode,scope=scope,panel='pooled',record_bytes=group[0]['record_bytes'],t='',h='',**pooled))
             print(mode,scope,pooled['correct'],pooled['rank'],pooled['unknown'],pooled['false_pairs'])
-    save(ROOT/'physical-bits.csv',rows)
+    save(ROOT/output,rows)
 
 
 if __name__=='__main__':
