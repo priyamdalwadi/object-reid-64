@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz')) if palettes is None else old
@@ -47,7 +47,7 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
     raw=dict(low=cache['low'],sig=cache['sig'],lab=cache['p'][:,:,:4].reshape(-1,16))
     variants=[raw]+[dict(raw,low=warp[k+'_low'],sig=warp[k+'_sig']) for k in ['thin','wide']]
     for i in range(3):
-        test,learn,cal,refs=split(old,i)
+        test,learn,cal,refs=splitter(old,i)
         ref=subset(raw,frames(refs))
         values=centered(pools,frames(refs),tok['count']) if palettes is None else palettes[i]
         def make_pack(group):

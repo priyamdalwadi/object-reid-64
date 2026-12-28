@@ -4,7 +4,7 @@ from palette import (np,BASE,ROOT,csv,save,masked,gates,gallery,trials,adjust,sp
                      measurements,query_offsets,outcomes,KMeans,cdist,pixels)
 
 
-def generate(old,logs,include=None):
+def generate(old,logs,include=None,splitter=split):
     data=pixels(old)
     keys=[p[:,1].astype(int)*256+p[:,2] for p in data]
     grid=np.arange(65536)
@@ -16,7 +16,7 @@ def generate(old,logs,include=None):
                 continue
             tables={}
             for i in range(3):
-                test,learn,cal,refs=split(old,i)
+                test,learn,cal,refs=splitter(old,i)
                 for fold,held in enumerate([*np.split(learn,4),None]):
                     if not expanded and held is not None:
                         continue
