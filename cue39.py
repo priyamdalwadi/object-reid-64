@@ -1,26 +1,7 @@
 from hard38 import IDS,IDX,ROOT,np,csv
 from rgb30 import selected,cv2
 
-names='height width area center aspect top bottom satpos glow red green blue bright spread sat'.split()+[f'{k}{i}' for k in ['w','l','s'] for i in range(8)]
-def desc(im,m):
-    valid=(m>0)&(im.max(2)>10)
-    if not valid.any():valid=im.max(2)>10
-    if not valid.any():return np.zeros(len(names))
-    r,c=np.where(valid)
-    height,width=np.ptp(r)+1,np.ptp(c)+1
-    pos=(r-r.min()+.5)/height
-    rgb=im[valid,::-1].astype(float)
-    value=rgb.max(-1)
-    sat=np.ptp(rgb,axis=1)/value
-    hit=sat>=.4
-    satpos=pos[hit].mean() if hit.any() else .5
-    glow=np.average(pos,weights=value)
-    groups=(pos*8).astype(int)
-    width_profile=np.bincount(groups,minlength=8)*8/height/width
-    def profile(x):
-        return np.bincount(groups,weights=x,minlength=8)/np.maximum(1,np.bincount(groups,minlength=8))
-    return np.r_[height,width,len(r),pos.mean(),width/height,r.min(),r.max(),satpos,glow,
-                 rgb.mean(0),value.mean(),value.std(),sat.mean(),width_profile,profile(value),profile(sat)]
+from camera_features import names,desc
 
 def build(ids):
     masks=dict(selected(ROOT/'aloi_mask4.tar',ids))

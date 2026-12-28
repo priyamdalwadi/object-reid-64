@@ -30,33 +30,7 @@ def selected(path,ids):
             flag=0 if path.name=='aloi_mask4.tar' else 1
             yield want.pop(key),cv2.imdecode(np.frombuffer(data,np.uint8),flag)
 
-def preprocess(img,mask):
-    gray=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
-    m=mask>0
-    fallback=not (m&(gray>10)).any()
-    if fallback:
-        m=gray>10 if gray.max()>10 else np.ones_like(m)
-    rows,cols=np.where(m)
-    part=np.where(m[:,:,None],img,0)[rows.min():rows.max()+1,cols.min():cols.max()+1]
-    h,w=part.shape[:2]
-    n=max(h,w)
-    canvas=np.zeros((n,n,3),np.uint8)
-    a,b=(n-h)//2,(n-w)//2
-    canvas[a:a+h,b:b+w]=part
-    x=cv2.resize(canvas,(128,128),interpolation=cv2.INTER_LINEAR)
-    y=cv2.cvtColor(x,cv2.COLOR_BGR2GRAY)
-    rgb=cv2.cvtColor(x,cv2.COLOR_BGR2RGB)
-    good=y>10
-    if not good.any():
-        return rgb,np.full((3,16),1/16),fallback,True
-    ab=cv2.cvtColor(x,cv2.COLOR_BGR2LAB)[good,1:].astype(int)-128
-    norm=rgb[good]/rgb[good].sum(1,keepdims=True)
-    hue,sat,_=cv2.cvtColor(x,cv2.COLOR_BGR2HSV)[good].T
-    def joint(v,bins):
-        i,j=np.digitize(v[:,:2],bins).T
-        return 4*i+j
-    labels=[joint(ab,[-20,0,20]),joint(norm,[.26,.33,.40]),np.where(sat<50,12+y[good]//64,hue//15)]
-    return rgb,np.array([np.bincount(k,minlength=16)/len(k) for k in labels]),fallback,False
+from camera_features import preprocess
 
 def cache(i):
     return ROOT/f'rgb30-{i}.npz'

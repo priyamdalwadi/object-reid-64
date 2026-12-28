@@ -1,10 +1,10 @@
 # Open-Set Object Re-identification at 64 Bytes per Object
 
-[Priyam Dalwadi](https://orcid.org/0009-0007-6385-407X) · [Zenodo DOI 10.5281/zenodo.25695961](https://doi.org/10.5281/zenodo.25695961) · [Preprint](combined.pdf) · [Supporting tables](combined-tables.zip) · [All six methods](summary43.csv)
+[Priyam Dalwadi](https://orcid.org/0009-0007-6385-407X) Â· [Zenodo DOI 10.5281/zenodo.25695961](https://doi.org/10.5281/zenodo.25695961) Â· [Preprint](combined.pdf) Â· [Supporting tables](combined-tables.zip) Â· [All six methods](summary43.csv)
 
-**[Version 2 working results](v2/README.md) · [One-page brief](v2/brief.pdf) · [Replay instructions](v2/REPLAY.md)** — New objects exposed look-alike failures. Version 1 remains archived on Zenodo.
+**[Version 2 working results](v2/README.md) Â· [One-page brief](v2/brief.pdf) Â· [Replay instructions](v2/REPLAY.md)** â€” New objects exposed look-alike failures. Version 1 remains archived on Zenodo.
 
-Can a camera recognize an object 90° beyond its last enrollment view while rejecting unfamiliar objects? Four enrollment images at 0°, 20°, 50° and 70° form a single record. A query at 160° tests the full gap. The gallery holds two identities. Shared encoders, reference banks, temporary memory and IDs are outside the 64-byte appearance budget.
+Can a camera recognize an object 90Â° beyond its last enrollment view while rejecting unfamiliar objects? Four enrollment images at 0Â°, 20Â°, 50Â° and 70Â° form a single record. A query at 160Â° tests the full gap. The gallery holds two identities. Shared encoders, reference banks, temporary memory and IDs are outside the 64-byte appearance budget.
 
 | Orthogonal hybrid | Recognition at gap | Worst unfamiliar acceptance across all probes |
 |---|---:|---:|
@@ -13,6 +13,10 @@ Can a camera recognize an object 90° beyond its last enrollment view while reje
 | Fixed-camera RGB ALOI | 96.06% | 0.652% |
 
 The RGB test uses different objects and calibration. All three hybrids passed pooled RGB targets. Every hybrid exceeded 1% false matches in at least one look-alike direction. These retrospective comparisons use overlapping offline trials. No board measurements are claimed.
+
+## Guided webcam pilot
+
+[Setup and test steps](WEBCAM.md) · [Printable rotation guide](rotation.pdf) · [Pre-run review](WEBCAM-PLAN.md)
 
 ## Verify the published summary
 
