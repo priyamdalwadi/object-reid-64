@@ -27,7 +27,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False):
+def load_inputs(expand=False,with_gallery=False):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz'))
@@ -72,7 +72,10 @@ def load_inputs(expand=False):
             for key,g in [('small',learn[::8]),('all',learn)]:
                 assert not np.intersect1d(g,np.r_[refs,cal,test]).size
                 cohorts[key]=(build(ref,raw,frames(g),cache,mapping),values[frames(g)[1::2]])
-            yield i,model,scale,ca,ev,flags,packs,cohorts
+            if with_gallery:
+                yield i,model,scale,ca,ev,flags,packs,cohorts,values[frames(learn)]
+            else:
+                yield i,model,scale,ca,ev,flags,packs,cohorts
         else:
             yield i,model,scale,ca,ev,flags,packs,support,patch
 
