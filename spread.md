@@ -26,3 +26,18 @@ The half subtraction clipped 32606 of 697236 usable channel comparisons across t
 ## Follow-up on robust distance mappings
 
 Both reviewers approved an alternative inspired by [robust losses](https://openaccess.thecvf.com/content_CVPR_2019/papers/Barron_A_General_and_Adaptive_Robust_Loss_Function_CVPR_2019_paper.pdf). Keep the original 96 patch signs and the four-view discriminant 5% negative objective. Retain the original log1p control. Recover the pre-log distance d with expm1. Appearance channels are in byte-code units and geometry is already multiplied by 255. For each channel set s to the larger of one and the weighted 75th percentile of eligible genuine distances in the four held training groups. Use the first sorted value reaching 75% cumulative mass using existing balanced weights. Compare d/(d+s), 1-exp(-d/s) and log1p(d/s) across all nine distances. Also try each bounded mapping on the six appearance channels alone. Preserve other inputs and refit scaler, scorer and gates identically. Report scale floors, saturation at 0.99 for bounded transforms, ties and errors. Bounded distances can reduce the influence of outliers but may discard useful negative evidence.
+
+### Mapping results
+
+Run [robust.py](robust.py) after the invariant and high-loss studies. [Results](robust.csv) and [channel diagnostics](robust-scales.csv). The 96-sign control reproduced. No scale needed flooring across the 27 panel-channel combinations. There were no eligible winner ties. The exponential mapping reached 0.99 for 260504 of 1045854 eligible full-matrix distances, or 144320 of 697236 when restricted to appearance. Neither ratio arm reached 0.99.
+
+| Mapping | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 | First rank /18480 |
+|---|---:|---:|---:|---:|---:|---:|
+| Original |104|9|13581|825|4092|17980|
+| Ratio |100|6|13260|713|3410|17957|
+| Exponential |97|5|12957|593|3586|17896|
+| Scaled log |104|9|13653|881|4114|18004|
+| Appearance ratio |101|9|13379|743|3872|17995|
+| Appearance exponential |98|8|13147|735|3476|17965|
+
+Scaled log gained 72 correct acceptances and eliminated the 19 accepted wrong known decisions. However, unfamiliar accepts increased by 56 and panel zero reached 413/33040. On panel one 1445 correct leaders failed the raw floor and another 629 failed confidence. All bounded mappings lost correct matches. The scaled log result remains 2055 hits short on correlated shifts, and first galleries missed both recognition and unfamiliar targets.
