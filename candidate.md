@@ -25,3 +25,22 @@ Maximum at 0.25 gained 332 hits and lost 94. Unfamiliar accepts fell to 240, 207
 ## Follow-up on reference size and source
 
 Both agents approved control, setup maximum and top four at 0.25, plus a 16-object fitting cohort (maximum and top four) and all 128 fit objects (maximum, top four and top sixteen). Freeze the smaller subset as every eighth entry starting at index zero in the original hash-ordered fitting list, after setup removal. Same 0.25 weight, native side probes under the final augmented mapping, identical gates refitted per variant. Use the highest k eligible image scores with stable ordering, both sides permitted, zero adjustment if fewer than k valid probes. Check candidate and cohort disjointness, shared bytes, repeated identities among selected probes, rank changes and errors. Fitting probes were used in map estimation. Changing source and size also changes the distribution of maxima. No reserve access.
+
+### Reference size results
+
+[Runner](candidate_size.py), [counts and thresholds](candidate-size.csv), [probe counts and costs](candidate-size-cost.csv). All original and setup decisions by aggregate count reproduced. No usable candidate required fallback. All adjustments use coefficient 0.25.
+
+| Source and statistic | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 | First rank /18480 |
+|---|---:|---:|---:|---:|---:|---:|
+| None |104|11|13920|954|5016|18107|
+| Setup maximum |105|7|14158|701|4048|18064|
+| Setup top four |106|8|14243|864|3982|18103|
+| 16 maximum |102|6|13814|862|3916|18095|
+| 16 top four |102|6|13869|817|4004|18104|
+| 128 maximum |105|10|14261|1027|3806|18133|
+| 128 top four |106|10|14361|983|4158|18117|
+| 128 top sixteen |106|12|14233|1018|4180|18121|
+
+The 128 top-four adjustment rescued 483 and lost 42 correct decisions versus no adjustment. Of the 2420 large width changes, 872 succeeded. Unfamiliar accepts were 371, 278 and 334 of 33040 per panel, and 462 versus 521 of 49560 by direction. Two panels and one direction exceeded the strict limit. The first galleries also failed. The setup maximum gave lower recognition but more consistent error rates.
+
+The setup, 16 and 128 banks used 158424, 211232 and 1689856 shared feature bytes respectively, excluding shared models, per-query workspace and the 64 bytes per enrolled object. Evaluation had 24, 31-32 and 253-256 eligible reference probes. At least one reference identity appeared twice among the top four for 396, 372 and 357 of 417 valid records respectively. Scoring and sorting all probes against 140 records took about 2.3, 2.8-2.9 and 28.2-28.7 ms on the PC, once per bank and panel. A 22-object gallery using the largest bank requires 5632 additional pair comparisons if recomputed for each query. Source and size are confounded. These overlapping development results do not establish independent accuracy.

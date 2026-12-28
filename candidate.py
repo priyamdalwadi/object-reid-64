@@ -8,13 +8,15 @@ from physical_transfer import MASK
 from time import perf_counter
 
 
-def candidate_scores(pack,values,support,patch,model,scale):
+def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     m,_,_,_,_,r=pack
     _,q,p,v,ok,_=support
     signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)
     (x,valid),b=compare_panel((m,q,p,v,ok,r),{},-1,False,signs)
     sim=patch.astype(float)@(np.unpackbits(b,axis=1)*2.-1).T/np.sqrt(96)
     scores=masked(model,remap((np.dstack([x,sim]),valid),'log',scale))
+    if return_scores:
+        return scores,valid
     assert scores.shape==(24,len(r))
     n=valid.sum(0)
     safe=np.where(valid,scores,0.)
@@ -25,7 +27,7 @@ def candidate_scores(pack,values,support,patch,model,scale):
     return offsets,n
 
 
-def load_inputs():
+def load_inputs(expand=False):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz'))
@@ -65,7 +67,14 @@ def load_inputs():
         flags=(large&eligible)[(np.arange(140)[:,None]+np.arange(22))%140].reshape(140,44)
         support=build(ref,raw,frames(refs),cache,mapping)
         patch=values[frames(refs)[1::2]]
-        yield i,model,scale,ca,ev,flags,packs,support,patch
+        if expand:
+            cohorts={'setup':(support,patch)}
+            for key,g in [('small',learn[::8]),('all',learn)]:
+                assert not np.intersect1d(g,np.r_[refs,cal,test]).size
+                cohorts[key]=(build(ref,raw,frames(g),cache,mapping),values[frames(g)[1::2]])
+            yield i,model,scale,ca,ev,flags,packs,cohorts
+        else:
+            yield i,model,scale,ca,ev,flags,packs,support,patch
 
 
 def adjust(s,a):
