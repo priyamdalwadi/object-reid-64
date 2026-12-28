@@ -28,7 +28,7 @@ def verify(left,right):
     assert np.array_equal(a==0,b==0) and np.allclose(a,b,rtol=0,atol=1e-12)
 
 
-def run():
+def run(observer=None):
     prior={(r['mode'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'candidate-size.csv').open())}
     rows=[]
     costs=[]
@@ -53,6 +53,8 @@ def run():
                 verify(unshifted[1],e)
                 t,h=gates([gallery(c,0)[:2]],.5)
                 block=trials(e,140)
+                if observer is not None and mode=='setup1' and weight==.25:
+                    observer(i,gallery(c,0),block)
                 hit,unknown,_=outcomes(block,t,h)
                 top=winners(block)
                 if weight==0:
@@ -68,6 +70,8 @@ def run():
                              added=(unknown&~ref[1])[:n].sum(),removed=(~unknown&ref[1])[:n].sum())
                     rows.append(dict(mode=mode,weight=weight,scope=scope,panel=i,t=t,h=h,**d))
         print('done',i,flush=True)
+    if observer is not None:
+        return
     for mode in modes:
         for weight in weights:
             for scope in ['first','all']:

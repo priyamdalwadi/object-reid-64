@@ -27,3 +27,23 @@ Setup max with query coefficient 0.25 rescued 246 correct trials and lost 91 rel
 Both reviewers approved freezing setup maximum and query top-four adjustments at 0.25. Compare the original first calibration gallery rule with raw pair allowances strictly below 0.2%, 0.4% and 0.6% (12, 24, 36 of 6116) crossed with confidence equal to top score plus 0.5, 1 or 2 times the runner-up gap. Calibrate confidence independently on all 236 calibration unknowns (at most two accepts). Reject ties, retain missing trials and verify baseline parity. Larger gap weights may reward isolated accidental winners.
 
 Separately compute a pooled shared-threshold hindsight limit for each gap weight on first and all galleries using [the existing search](ceilings.py) with both strict 1% error constraints. These shared cutoffs cannot be used for selection or deployment and need not bound panel-specific calibrated gates. Development only.
+
+### Gate results
+
+[Runner](two_way_gates.py), [calibrated counts](two-way-gates.csv) and [retrospective limits](two-way-hindsight.csv). Original counts reproduced. Ranks stayed fixed and pair counts agreed for all confidence weights within a raw budget.
+
+| Pair allowance | Gap weight | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 |
+|---|---:|---:|---:|---:|---:|---:|
+| 12 |0.5|105|7|14313|777|3674|
+| 12 |1|102|7|13831|708|3674|
+| 12 |2|97|5|13378|708|3674|
+| 24 |0.5|105|7|14375|802|10384|
+| 24 |1|102|7|13918|810|10384|
+| 24 |2|99|5|13605|849|10384|
+| 36 |0.5|105|7|14375|824|19954|
+| 36 |1|102|7|13918|848|19954|
+| 36 |2|99|6|13609|924|19954|
+
+At 24 and 0.5, all 62 additional hits came from panel two. Unfamiliar accepts were 256, 260 and 286 of 33040 each. Wrong pairs were 6754, 1650 and 1980 of 856240 each. Recognition was 5364, 4245 and 4766 of 6160 respectively. No enrolled probe was accepted as another identity. First galleries still missed eight required hits. Repeated development comparisons may favor these settings.
+
+The best pooled hindsight result over the three gap weights was 14687/18480 (79.48%), still 1021 below 15708. On first galleries the best was 110/132 versus 113 required. These limits only describe shared cutoffs for the fixed scores and tested rules. No independent evaluation.

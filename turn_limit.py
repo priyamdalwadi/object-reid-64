@@ -17,12 +17,12 @@ def optimum(block,rule):
     return maximum(vals(k,k[3]),vals(u,u[1]>0),p,(len(u[0])-1)//100,(len(p)-1)//100,False)
 
 
-def audit(block,rule,t,h):
+def audit(block,rule,t,h,beta=.5):
     k,u,p=measurements([(a,b) for a,b,size,ids in block])
     assert t>MASK
     def pass_gate(v):
         a,b=v[:2]
-        return (a>=t)&(b>0)&((b if rule=='gap' else a+.5*b)>=h)
+        return (a>=t)&(b>0)&((b if rule=='gap' else a+beta*b)>=h)
     raw=k[0]>=t
     right=k[3]
     accepted=pass_gate(k)
