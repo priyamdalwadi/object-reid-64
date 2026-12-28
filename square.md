@@ -19,3 +19,14 @@ All alternatives lost pooled hits. With the original crop, recognition fell from
 ## Query-only adjustment
 
 Two agents reviewed a retrospective follow-up motivated by those inspected outcomes and [quality-aware scoring](https://arxiv.org/abs/2111.13475). Freeze the original crop, records and logits. Add alpha times log2(original foreground aspect / 1.5) clipped before multiplication to [0,2]. Alpha is 0, 0.25, 0.5 or 1. Invalid masks receive zero. Apply once to every candidate including all wrong comparisons. Refit both thresholds inside the same inner category folds. Verify original results at zero, unchanged rankings, ties and margins. Compare every panel and previous aspect stratum including lost hits and false accepts. No per-category selection. This can redistribute errors and cannot improve ordering for a fixed query.
+
+[Run aspect.py](aspect.py) after the crop comparison. [Summary](aspect-summary.csv), [changes by group](aspect-strata.csv), [all shifts](aspect-shifts.csv). Zero reproduced all archived control summaries. Every fit preserved score ordering, ties and gaps within 1e-12.
+
+| Alpha | First correct /440 | First unfamiliar /827 | Correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Thin correct /3586 | Thin unfamiliar /7826 | Thin false pairs /247478 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 |352|9|35223|725|7649|2134|2|410|
+| 0.25 |353|10|35244|777|7654|2169|25|705|
+| 0.5 |352|9|35183|780|7700|2202|35|1341|
+| 1 |340|8|33822|790|7907|2262|107|2662|
+
+Alpha 1 recovered 128 hits in the highest aspect group while losing a net 1529 in the other groups. Both error rates exceeded 1% for the thinnest group. At 0.25 only 21 additional pooled hits came with 52 more unfamiliar accepts. No setting is adopted. The side-view recognition problem remains unresolved.
