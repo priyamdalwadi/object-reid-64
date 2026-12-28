@@ -5,7 +5,7 @@ from patch_product import (np,ROOT,BASE,save,csv,development_ids,threadpool_limi
 from nuisance import transform
 
 
-def estimate(ref,groups,ids,panel,fold,stats):
+def estimate(ref,groups,ids,panel,fold,stats,width=64):
     result={mode:{} for mode in ('within','total','discriminant')}
     idx=frames(ids)
     xs=[transform(ref,subset(src,idx),4,.5)[0] for src,cache in groups]
@@ -36,11 +36,11 @@ def estimate(ref,groups,ids,panel,fold,stats):
                 white=mat
         val,vec=np.linalg.eigh(white@b@white)
         rank=int(sum(val>val[-1]*1e-9))
-        assert rank>=64
-        u,s,_=np.linalg.svd(white@vec[:,-64:],full_matrices=False)
+        assert rank>=width
+        u,s,_=np.linalg.svd(white@vec[:,-width:],full_matrices=False)
         result['discriminant'][key]=((u*s)@u.T).astype('f')
         stats.append(dict(panel=panel,fold=fold,branch=key,objects=len(ids),views=valid.sum(),
-                          rank=rank,lambda64=val[-64],lambda1=val[-1],
+                          rank=rank,width=width,starts=len(groups),boundary=val[-width],gap=val[-width]-val[-width-1],lambda1=val[-1],
                           within_trace=np.trace(w),between_trace=np.trace(b),map_bytes=white.size*4))
     return result
 
@@ -52,7 +52,27 @@ def summary(data,model):
     return scores[valid&pos],scores[valid&~pos]
 
 
-def main():
+def variants(ref,groups,ids,i,j,stats):
+    def branch(width,inputs):
+        return estimate(ref,inputs,ids,i,j,stats,width)['discriminant']
+    both=branch(64,groups)
+    return dict(discriminant=both,four=branch(64,groups[:1]),
+                dino={'low':both['low']},siglip={'sig':both['sig']},
+                small=branch(32,groups),large=branch(88,groups))
+
+
+def redundancy(pack,mode,panel,rows):
+    base=pack[-1]
+    for branch,sl in [('low',slice(0,20)),('sig',slice(20,32))]:
+        bits=np.unpackbits(base[base.any(1),sl],axis=1).astype(float)
+        centered_bits=bits-bits.mean(0)
+        gram=centered_bits.T@centered_bits
+        rows.append(dict(mode=mode,panel=panel,branch=branch,records=len(bits),bits=bits.shape[1],
+                         constant=(gram.diagonal()==0).sum(),ones=bits.mean(),
+                         participation=np.trace(gram)**2/(gram**2).sum()))
+
+
+def main(follow=False):
     old=np.load(ROOT/'physical.npz')
     tokens=dict(np.load(ROOT/'words-12.npz'))
     ids=old['ids']
@@ -67,10 +87,17 @@ def main():
     source,cache=groups[0]
     prior={(r['scope'],r['panel']):r for r in csv.DictReader((BASE/'patch-product.csv').open())
            if r['mode']=='b12_mean'}
+    prefix='invariant-axes' if follow else 'invariant'
+    before={(r['mode'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'invariant.csv').open())} if follow else {}
+    bits_log=[]
     rows=[]
     stats=[]
     drift=[]
     modes=['original','matched','within','total','discriminant']
+    estimator=estimate
+    if follow:
+        modes=['matched','discriminant','four','dino','siglip','small','large']
+        estimator=variants
     for i in range(3):
         test,learn,cal=np.roll(np.arange(420).reshape(3,140),-i,axis=0)
         refs=learn[old['valid'].reshape(-1,4)[learn].all(1)][:12]
@@ -80,7 +107,8 @@ def main():
         values=centered(pools,frames(refs),tokens['count'])
         expected={}
 
-        def part(g,maps=None):
+        control={}
+        def part(g,maps=None,label=None):
             idx=frames(g)
             pack=build(ref,source,idx,cache,maps)
             data,bits=encode(pack,values[idx])
@@ -88,19 +116,31 @@ def main():
                 expected[tuple(g)]=bits
             else:
                 assert np.array_equal(bits,expected[tuple(g)])
+            if maps is None:
+                control[tuple(g)]=pack[-1]
+            else:
+                for key,sl,offset in [('low',slice(0,20),56),('sig',slice(20,32),57)]:
+                    if key not in maps:
+                        baseline=control[tuple(g)]
+                        assert np.array_equal(pack[-1][:,sl],baseline[:,sl])
+                        assert np.array_equal(pack[-1][:,offset],baseline[:,offset])
+            if label:
+                redundancy(pack,label,i,bits_log)
             return data
 
-        fit={'original':[part(learn)],'matched':[],'within':[],'total':[],'discriminant':[]}
+        fit={m:[] for m in modes}
+        if not follow:
+            fit['original']=[part(learn)]
         for j,held in enumerate(np.split(learn,4)):
             other=np.setdiff1d(learn,held)
             assert len(other)==96 and not np.intersect1d(held,other).size
             fit['matched'].append(part(held))
-            for k,m in estimate(ref,groups,other,i,j,stats).items():
+            for k,m in estimator(ref,groups,other,i,j,stats).items():
                 fit[k].append(part(held,m))
-        final=estimate(ref,groups,learn,i,'all',stats)
+        final=estimator(ref,groups,learn,i,'all',stats)
         for mode in modes:
             model=train(fit[mode])
-            ca,ev=[part(g,final.get(mode)) for g in (cal,test)]
+            ca,ev=[part(g,final.get(mode),mode if follow and g is test else None) for g in (cal,test)]
             t,h=gates([gallery(masked(model,ca),0)[:2]],.5)
             block=trials(masked(model,ev),140)
             for stage,parts in [('fit',fit[mode]),('cal',[ca]),('test',[ev])]:
@@ -109,6 +149,8 @@ def main():
                                   positive_mean=pos.mean(),negative_mean=neg.mean(),wrong99=np.quantile(neg,.99)))
             for scope,n in [('first',1),('all',140)]:
                 d=audit(block[:n],'sum',t,h)
+                if follow and mode in ['matched','discriminant']:
+                    assert all(d[key]==int(before[mode,scope,str(i)][key]) for key in d)
                 if mode=='original':
                     assert all(d[key]==int(prior[scope,str(i)][key]) for key in d)
                 assert d['invalid']==int(prior[scope,str(i)]['invalid'])
@@ -121,11 +163,14 @@ def main():
             pooled={key:sum(r[key] for r in group) for key in d}
             rows.append(dict(mode=mode,scope=scope,panel='pooled',t='',h='',**pooled))
             print(mode,scope,pooled['correct'],pooled['rank'],pooled['unknown'],pooled['false_pairs'])
-    save(ROOT/'invariant.csv',rows)
-    save(ROOT/'invariant-maps.csv',stats)
-    save(ROOT/'invariant-drift.csv',drift)
+    if follow:
+        save(ROOT/'invariant-axes-bits.csv',bits_log)
+    save(ROOT/(prefix+'.csv'),rows)
+    save(ROOT/(prefix+'-maps.csv'),stats)
+    save(ROOT/(prefix+'-drift.csv'),drift)
 
 
 if __name__=='__main__':
     with threadpool_limits(1):
-        main()
+        import sys
+        main('--axes' in sys.argv)
