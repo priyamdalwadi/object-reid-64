@@ -20,3 +20,21 @@ Compensation gained 972 correct trials but lost 494 first ranks. For the least v
 ## Factor comparison
 
 Two agents reviewed this retrospective follow-up. For the same record and same eight comparison channels, cross neural divisor 1, sqrt(r), r for r = max(0.5,sqrt((1+cosine)/2)) with profile subtraction 0, 0.25 or 0.5 times the corresponding stored mean discrepancy. Clip as above. Refit under the same fold and gate rule. Require both corners to reproduce every count. Report all nine, worst category, rank, ties, errors and paired changes per panel. Count saturated neural and zero profile terms across distinct directed probe-candidate comparisons, separately for mates and nonmates. No category-specific choices. Expect partial compensation to reduce some ranking failures.
+
+[Run factors.py](factors.py) after uncertainty.py. [Paired panel changes](factor-summary.csv), [worst categories and macro rates](factor-worst.csv), [saturation](factor-saturation.csv). Both corner feature matrices and all prior shift counts reproduced. N indexes the three divisors in order. P indexes the three fractions in order.
+
+| Mode | Original correct /440 | Original unfamiliar /827 | All correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Rank /46068 |
+|---|---:|---:|---:|---:|---:|---:|
+| N0P0 |337|9|33600|705|7246|45650|
+| N0P1 |331|9|32323|624|8254|45468|
+| N0P2 |336|10|33171|556|11597|45270|
+| N1P0 |347|9|34507|707|7411|45666|
+| N1P1 |342|9|33416|613|8216|45460|
+| N1P2 |345|10|34285|615|10816|45247|
+| N2P0 |350|9|34641|676|7174|45651|
+| N2P1 |349|9|34032|614|8112|45428|
+| N2P2 |349|9|34572|639|10724|45156|
+
+Neural-only compensation N2P0 gained 1041 correct and removed 29 unfamiliar and 72 wrong pair errors over control. It reached 75.20% pooled but only 26.33% on pillows. Stool unfamiliar accepts were 4.05%, and the equal-category unfamiliar average was 1.31%. The original galleries had 350 correct and nine unfamiliar accepts, short of 374 and at most eight. The six profile spread bytes can be discarded for this rule, leaving six spare bytes. No independent conclusion.
+
+On pillows, full profile compensation increased zero-valued wrong comparison terms from 0.19% to 13.05%, consistent with losing discriminative detail. No neural comparison saturated there. N2P0 retained 5175/5324 first ranks vs 4679 with N2P2. All settings were evaluated globally.
