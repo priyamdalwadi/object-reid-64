@@ -55,7 +55,7 @@ def fit(data, rule):
         values = (c if rule=='cohort' else g)[(t>=raw)&(g>0)]
         extra = 0 if rule=='raw' else max(0, floor_for(values,len(t)))
         r = counts(data,rule,raw,extra)
-        assert 100*r['unknown'] < r['probes'] and 100*r['false_pairs'] < r['pairs']
+        assert 100*r['unknown'] < len(t) and 100*r['false_pairs'] < r['pairs']
         return -r['correct'],r['unknown'],raw,extra
     return min(map(choose,options))[2:]
 
