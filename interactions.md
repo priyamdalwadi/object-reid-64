@@ -1,0 +1,7 @@
+# Bounded interactions in the physical pair scorer
+
+Feature and protocol reviewers approved seven development arms. Motivated by [match score fusion](https://www.stt.msu.edu/~sdass/papers/nandakumar-likelihood-ratio-fusion.pdf) and [polynomial feature expansion](https://introml.mit.edu/notes/feature_representation.html). The earlier [boosting test](ceilings.md) used catalog features. Here the question is whether smooth interactions under the physical tail-risk loss rescue genuine matches without accepting lookalikes.
+
+Keep the [two-way](two_way.md) 2026 control, 64-byte records, three ALOI development panels and four cross-fitted training blocks. Preserve the twelve standardized pair features z and fit scaler only on eligible fitting rows with original weights. Add a times tanh(z_i) times tanh(z_j) for each unordered pair in one of three sets (diagonal only, distinct only, or both), with a either 0.5 or 1. No additional standardization. Keep ID30 risk and L2 fixed. Smaller a raises the effective penalty for interactions. Use identical transforms for both reference paths, calibration and evaluation. Refit first-gallery thresholds allowing 24 of 6116 nonmatches and two of 236 unknowns with gap weight 0.5.
+
+Check original counts, gradients, convergence, first and rolling panel results, rank, errors, raw hits, shared coefficients and derivative sign changes against the linear term on valid evaluation pairs. Squares may soften outliers but penalize strong agreement. Many interactions could overfit rare training failures. No reserve access.
