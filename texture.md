@@ -6,7 +6,7 @@ Use the canonical 448 RGB canvas, minimum channel below 235 and 5x5 erosion. For
 
 Compare normalized decoded patterns via Hellinger and color via one mean absolute difference per threshold over supported offsets. Use zero for unavailable comparison. Log missing support and quantization. Test every previous panel, the same nested hue.py logistic and gates on original galleries, report original and all correlated shifts. Require 64-byte round trip, padded control parity and no tuning by category. Printed surfaces may be distinctive. Matte edges, side-only fabric and small patterns may make these cues unreliable. No new holdout access.
 
-[Extraction](texture_extract.py), [comparison](texture.py), [summary](texture-summary.csv), [shifts](texture-shifts.csv), [quantization audit](texture-audit.csv). Run the scripts in order from CameraLab after the projected baseline. All 4188 images supported every measurement. Control counts matched, all arms preserved the original eight comparison features exactly, and both packed nibbles matched their separate controls.
+[Extraction](texture_extract.py), [comparison](spatial_texture.py), [summary](texture-summary.csv), [shifts](texture-shifts.csv), [quantization audit](texture-audit.csv). Run the scripts in order from CameraLab after the projected baseline. All 4188 images supported every measurement. Control counts matched, all arms preserved the original eight comparison features exactly, and both packed nibbles matched their separate controls.
 
 | Added cues | First correct /440 | First unfamiliar /827 | Correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Pillow correct /5324 |
 |---|---:|---:|---:|---:|---:|---:|
