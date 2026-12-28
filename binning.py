@@ -4,13 +4,13 @@ from palette import (np,BASE,ROOT,csv,save,masked,gates,gallery,trials,adjust,sp
                      measurements,query_offsets,outcomes,KMeans,cdist,pixels)
 
 
-def generate(old,logs,include=None,splitter=split):
+def generate(old,logs,include=None,splitter=split,widths=(24,16,32,48)):
     data=pixels(old)
     keys=[p[:,1].astype(int)*256+p[:,2] for p in data]
     grid=np.arange(65536)
     colors=np.column_stack([np.zeros(len(grid)),grid//256,grid%256])
     for expanded in (False,True):
-        for bins in (24,16,32,48):
+        for bins in widths:
             mode=('expanded' if expanded else 'setup')+str(bins)
             if include is not None and mode not in include:
                 continue
@@ -47,6 +47,8 @@ def generate(old,logs,include=None,splitter=split):
                         target=hist[frames(test)]
                     else:
                         tables[i,tuple(held)]=target=hist
+                    if logs is None:
+                        continue
                     e=target[::2].reshape(-1,2,bins)
                     ok=e.any(2).all(1)
                     digits=np.rint(((1<<(96//bins))-1)*np.sqrt(e[ok].mean(1)))

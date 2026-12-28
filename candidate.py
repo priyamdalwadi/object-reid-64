@@ -12,7 +12,7 @@ from time import perf_counter
 def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     m,_,_,_,_,r=pack
     _,q,p,v,ok,_=support
-    if values.shape[1] in (16,24,32,48):
+    if values.shape[1] in (16,24,32,48) or m.get('palette_metric','').startswith('twins-'):
         pair,_=histogram((m,q,p,v,ok,r),values,patch)
     else:
         signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)

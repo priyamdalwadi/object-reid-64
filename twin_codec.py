@@ -6,20 +6,23 @@ from record64 import normalize
 TOTAL={24:53,32:36}
 
 
-def rank(row):
+POOLED={24:434,32:201,48:98,64:69,96:48}
+
+
+def rank(row,size=8):
     pos=-1
     value=1
     for j,x in enumerate(row[:-1],1):
         pos+=int(x)+1
         value+=comb(pos,j)
-    return value.to_bytes(8,'little')
+    return value.to_bytes(size,'little')
 
 
 def unrank(word,n):
     value=int.from_bytes(word,'little')-1
     if value<0:
         return [0]*n
-    k=TOTAL[n]
+    k=(TOTAL if len(word)==8 else POOLED)[n]
     pos=k+n-2
     stops=[pos+1]
     for j in range(n-1,0,-1):
@@ -34,40 +37,44 @@ def unrank(word,n):
 
 def encode(e,kind):
     n=e.shape[-1]
+    size=16 if kind in ('plain','pooled') else 8
+    if size==16:
+        e=e.mean(1,keepdims=True)
     x=np.sqrt(e.reshape(-1,n))
-    if kind=='direct':
-        bits=64//n
+    if kind in ('direct','plain'):
+        bits=size*8//n
         d=np.rint(((1<<bits)-1)*x).astype('u1')
         planes=(d[:,:,None]>>np.arange(bits)[::-1])&1
-        code=np.packbits(planes.reshape(len(x),64),axis=1)
+        code=np.packbits(planes.reshape(len(x),size*8),axis=1)
     else:
-        assert kind=='enum'
-        k=TOTAL[n]
-        assert comb(k+n-1,n-1)<2**64<=comb(k+n,n-1)
+        assert kind in ('enum','pooled')
+        k=(TOTAL if size==8 else POOLED)[n]
+        assert comb(k+n-1,n-1)<2**(8*size)<=comb(k+n,n-1)
         d=np.zeros_like(x,dtype=int)
         words=[]
         for j,row in enumerate(x):
             if not row.any():
-                words.append(bytes(8))
+                words.append(bytes(size))
                 continue
             scaled=row*k/row.sum()
             d[j]=np.floor(scaled)
             idx=np.argsort(d[j]-scaled,kind='stable')
             d[j,idx[:k-d[j].sum()]]+=1
             assert d[j].sum()==k
-            words.append(rank(d[j]))
+            words.append(rank(d[j],size))
         code=np.frombuffer(b''.join(words),'u1')
-    return code.reshape(-1,16),d.reshape(-1,2,n)
+    return code.reshape(-1,16),d.reshape(-1,16//size,n)
 
 
 def decode(code,n,kind):
+    size=16 if kind in ('plain','pooled') else 8
     assert code.shape[1]==16 and code.dtype==np.uint8
-    if kind=='direct':
-        bits=64//n
+    if kind in ('direct','plain'):
+        bits=size*8//n
         d=(np.unpackbits(code,axis=1).reshape(-1,n,bits)<<np.arange(bits)[::-1]).sum(2)
     else:
-        d=np.array([unrank(w.tobytes(),n) for w in code.reshape(-1,8)])
-    return d.reshape(-1,2,n)
+        d=np.array([unrank(w.tobytes(),n) for w in code.reshape(-1,size)])
+    return d.reshape(-1,16//size,n)
 
 
 def score(d,query,rule):
