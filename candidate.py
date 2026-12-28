@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz')) if palettes is None else old
@@ -50,6 +50,12 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
         test,learn,cal,refs=split(old,i)
         ref=subset(raw,frames(refs))
         values=centered(pools,frames(refs),tok['count']) if palettes is None else palettes[i]
+        def make_pack(group):
+            packed=build(ref,raw,frames(group),cache,mapping,projections)
+            if palette_metric is not None:
+                assert palettes is not None
+                packed=(dict(packed[0],palette_metric=palette_metric),*packed[1:])
+            return packed
         bank=[]
         packs=[]
         for held in [*np.split(learn,4),None]:
@@ -58,7 +64,7 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
             projections=None if selector is None else selector(i,held,other,ref,raw,cache,mapping,test)
             for g in ([held] if held is not None else [cal,test]):
                 ix=frames(g)
-                pack=build(ref,raw,ix,cache,mapping,projections)
+                pack=make_pack(g)
                 encoder=encode if palettes is None else histogram
                 local=values[ix]
                 if held is not None and isinstance(palettes,dict):
@@ -78,13 +84,13 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
         large=abs(width[:,1::2]-width[:,::2].mean(1,keepdims=True))>=np.log(2)
         eligible=ev[1][np.arange(280),np.arange(280)//2].reshape(140,2)
         flags=(large&eligible)[(np.arange(140)[:,None]+np.arange(22))%140].reshape(140,44)
-        support=build(ref,raw,frames(refs),cache,mapping,projections)
+        support=make_pack(refs)
         patch=values[frames(refs)[1::2]]
         if expand:
             cohorts={'setup':(support,patch)}
             for key,g in [('small',learn[::8]),('all',learn)]:
                 assert not np.intersect1d(g,np.r_[refs,cal,test]).size
-                cohorts[key]=(build(ref,raw,frames(g),cache,mapping,projections),values[frames(g)[1::2]])
+                cohorts[key]=(make_pack(g),values[frames(g)[1::2]])
             if with_gallery:
                 result=i,model,scale,ca,ev,flags,packs,cohorts,values[frames(learn)]
                 yield result+(fit,) if with_fit else result

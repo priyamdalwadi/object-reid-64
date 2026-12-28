@@ -46,7 +46,24 @@ def encode(pack,hist,probe=None):
     assert np.array_equal(decoded[good],digits[good])
     unit=normalize(decoded.astype(float))
     assert np.allclose(np.linalg.norm(unit,axis=1),decoded.any(1))
-    similarity=np.sqrt(hist[1::2] if probe is None else probe)@unit.T
+    query=hist[1::2] if probe is None else probe
+    similarity=np.sqrt(query)@unit.T
+    metric=pack[0].get('palette_metric','bc')
+    if metric in ('hellinger','log'):
+        gap=1-similarity.clip(0,1)
+        similarity=1-(np.sqrt(gap) if metric=='hellinger' else np.log1p(20*gap)/np.log(21))
+        similarity[~query.any(1)]=0
+        similarity[:,~decoded.any(1)]=0
+    elif metric in ('intersection','chi'):
+        p=unit[None,:,:]**2
+        q=query[:,None,:]
+        if metric=='intersection':
+            similarity=np.minimum(p,q).sum(2)
+        else:
+            denom=p+q
+            similarity=np.divide(2*p*q,denom,out=np.zeros_like(denom),where=denom>0).sum(2)
+    else:
+        assert metric=='bc'
     assert np.isfinite(similarity).all()
     return (np.dstack([x,similarity]),valid),decoded
 

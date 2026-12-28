@@ -4,7 +4,7 @@ from palette import (np,BASE,ROOT,csv,save,masked,gates,gallery,trials,adjust,sp
                      measurements,query_offsets,outcomes,KMeans,cdist,pixels)
 
 
-def generate(old,logs):
+def generate(old,logs,include=None):
     data=pixels(old)
     keys=[p[:,1].astype(int)*256+p[:,2] for p in data]
     grid=np.arange(65536)
@@ -12,6 +12,8 @@ def generate(old,logs):
     for expanded in (False,True):
         for bins in (24,16,32,48):
             mode=('expanded' if expanded else 'setup')+str(bins)
+            if include is not None and mode not in include:
+                continue
             tables={}
             for i in range(3):
                 test,learn,cal,refs=split(old,i)
