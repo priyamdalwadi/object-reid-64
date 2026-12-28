@@ -16,6 +16,8 @@ The RGB test uses different objects and calibration. All three hybrids passed po
 
 ## Guided webcam pilot
 
+[Three-way background, YOLO box and YOLO mask comparison](YOLO.md) · [Results](frontends/summary.csv)
+
 [Setup and test steps](WEBCAM.md) · [Printable rotation guide](rotation.pdf) · [Pre-run review](WEBCAM-PLAN.md)
 
 ## Verify the published summary

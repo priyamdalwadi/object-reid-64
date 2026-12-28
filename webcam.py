@@ -16,6 +16,9 @@ MINT='#65e2be'
 WARN='#ffc883'
 
 class App:
+    engine_class=Engine
+    session_class=Session
+    compare=False
     def __init__(self,root,folder='sessions',opener=cv2.VideoCapture):
         self.root=root
         self.folder=Path(folder)
@@ -24,7 +27,7 @@ class App:
         self.last=0
         self.failures=0
         self.messages=queue.Queue()
-        root.title('Object memory   /   Camera lab')
+        root.title('Object memory   /   YOLO comparison' if self.compare else 'Object memory   /   Camera lab')
         root.configure(bg=BG)
         root.resizable(False,False)
         root.protocol('WM_DELETE_WINDOW',self.close)
@@ -42,7 +45,7 @@ class App:
                              activebackground='#92efd5',disabledforeground='#75879a',bd=0,padx=15,pady=8,cursor='hand2')
         top=tk.Frame(root,bg=BG)
         top.pack(fill='x',padx=22,pady=(16,10))
-        label(top,'OBJECT MEMORY   /   LIVE PILOT',11,MINT,True).pack(side='left')
+        label(top,'OBJECT MEMORY   /   THREE METHODS' if self.compare else 'OBJECT MEMORY   /   LIVE PILOT',11,MINT,True).pack(side='left')
         self.state=label(top,'CAMERA OFF',10,MUTED,True)
         self.state.pack(side='right')
         body=tk.Frame(root,bg=BG)
@@ -75,7 +78,7 @@ class App:
         self.capture.pack(side='right')
         self.report=button(controls,'Results',self.results)
         self.report.pack(side='right',padx=10)
-        label(root,'Local only    /    No images saved    /    64 bytes per enrolled object    /    Esc closes the camera and app',10,MUTED).pack(anchor='w',padx=22,pady=(0,14))
+        label(root,'Local only    /    No images saved    /    64 bytes per object per method    /    Esc closes the camera and app',10,MUTED).pack(anchor='w',padx=22,pady=(0,14))
         for w in (root,self.start,self.stop,self.device,self.capture,self.report):
             w.bindtags(("CaptureOnce",*w.bindtags()))
         self.idle()
@@ -101,7 +104,7 @@ class App:
 
     def load(self):
         try:
-            self.messages.put(Engine())
+            self.messages.put(self.engine_class())
         except Exception as e:self.messages.put(e)
 
     def open(self):
@@ -109,13 +112,13 @@ class App:
         if self.engine is None:
             self.start.config(state='disabled')
             self.device.config(state='disabled')
-            self.info.config(text='Loading the two local models. Camera still offâ€¦')
+            self.info.config(text='Loading local models. Camera still off…')
             threading.Thread(target=self.load,daemon=True).start()
             return
         try:
             self.cam=self.opener(int(self.device.get()))
             if not self.cam.isOpened():raise RuntimeError('Cannot open camera. Close other camera apps, check permissions or try a different index.')
-            self.session=Session(self.engine,self.folder/datetime.now().strftime('%Y%m%d-%H%M%S-%f'),random.SystemRandom().randrange(2**32))
+            self.session=self.session_class(self.engine,self.folder/datetime.now().strftime('%Y%m%d-%H%M%S-%f'),random.SystemRandom().randrange(2**32))
             self.failures=0
             self.last_result.config(text='')
             self.buttons(True)
@@ -133,7 +136,7 @@ class App:
                 'Steady flashlight':'Add a stationary flashlight from the side. Keep the beam in place.'}[light]
             helptext+=' Remove all objects and hands. Keep the guide in place. Wait for exposure to settle before capturing.'
         else:
-            title=('Enroll' if stage=='enroll' else 'Test')+f'  {label}   Â·   {angle}Â°'
+            title=('Enroll' if stage=='enroll' else 'Test')+f'  {label}   ·   {angle}°'
             helptext='Rotate the object itself to this mark, measured from its original front. Keep the center fixed. Remove your hands and check the green outline.'
             if label=='C':helptext+=' C is the unfamiliar object.'
         self.title.config(text=title)
