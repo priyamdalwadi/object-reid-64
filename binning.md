@@ -1,0 +1,7 @@
+# More colors or more precise frequencies?
+
+Two reviewers approved a development study following [color clustering for retrieval](https://mcl.usc.edu/wp-content/uploads/2014/01/1998-09-A-new-approach-to-image-retrieval-with-multiresolution-color-clustering.pdf) and our [chromatic palette](palette.md). Use that study's L0 nearest assignment and all three ALOI development panels, seed 2026, two-way ID30 and first-gallery 24 pair allowance and half-gap confidence. No reserve access.
+
+Cross 16, 24, 32, 48 bins with setup only or expanded training. The original setup 24 is the reproduction control. Keep zero L, first center on ties, ten Lloyd starts. Sample 256 pixels per setup view as before. In expanded training append 32 pixels per usable view of 96 training IDs per cross-fit fold excluding all 32 held objects, then 128 training IDs in the final fit. Use the same RNG stream after setup sampling, replacement only for sparse masks. This changes relative mass as well as coverage. Only the final centers serve both reference paths, calibration and evaluation.
+
+Quantize square root of the mean of opposing frequencies to nearest even over 6, 4, 3 or 2 bits respectively. Pack exactly 96 bits, most significant bit first, check decoded digits and normalize. Score an empty decoded vector as zero similarity without removing the trial. Report valid enrollment occupancy and zero counts, skipped views, shared costs, errors and correct accepts. Coarse coding may erase diffuse colors, especially at 48 bins. No model selection on independent data.
