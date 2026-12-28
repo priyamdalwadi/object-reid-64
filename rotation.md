@@ -19,3 +19,13 @@ Two reviewers approved this descriptive check. No case removal, new scoring or r
 [Block-SCL](https://arxiv.org/abs/2207.02008) uses candidate blocking for product matching. Here we test a related idea in a visual verifier. Two agents reviewed this retrospective experiment before fitting. Use all directed nonreference pairs once per sign, three arms. Uniform negatives, triple weight on same brand, or fivefold only for same brand plus matching color or cleaned title Jaccard >= 0.5. No stacking. Use audit preprocessing, dropping brand and category tokens, numeric tokens including mixed digits, common sizes and the stop list in the script. Missing fields never match. Preserve equal class, direction, identity, panel within category and category mass by normalizing per probe. Same six channels, logistic mass 24 and image-only inference in every arm. No metadata in packing, gate fitting or matching.
 
 Exclude outer test category from all fitting. For each other category generate calibration scores excluding it too. Give categories equal weight, panels within categories equal weight and exposures within each panel equal weight over all cyclic shifts. Use the strict 0.2% wrong-pair and 1% unfamiliar top plus half gap cutoffs independently, excluding the crossing tie. Apply unchanged to original and all shifts. Report counts, macro rates, passes and same-brand false outcomes against exposure. Prediction is reduced same-brand errors at risk of lower recognition. This reuses inspected development identities.
+
+[Training code](brand.py), [counts](brand-summary.csv), [shift replay](brand-shifts.csv). Run brand.py from CameraLab with the rotation caches and ABO listings.
+
+| Negative weights | First correct /440 | First unknown /827 | All correct /46068 | Unknown /89509 | Wrong pairs /2936626 | Passing shifts /1047 |
+|---|---:|---:|---:|---:|---:|---:|
+| Uniform |306|4|29864|531|3469|92|
+| Brand |305|4|29775|529|3469|86|
+| Close |304|5|29875|534|3473|85|
+
+All original arms had 25/27434 wrong pairs. Equal-category all-shift rates (correct, unfamiliar, wrong pairs) were 65.36%, 1.159%, 0.208% for uniform, 65.29%, 1.157%, 0.208% for brand and 65.34%, 1.155%, 0.206% for close. Of 504514 same-brand unfamiliar candidate exposures, 485, 483 and 488 won and passed respectively. Of 1464684 remaining exposures, 46 did so in every arm. Uniform ranking was correct 45682/46068 times but 15818 of these correct winners were rejected. Neither training change justifies adoption. The control changed the training population and calibration relative to the earlier rotation study, so comparisons isolating metadata must stay within this table.
