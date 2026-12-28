@@ -33,6 +33,7 @@ def pixels(raw):
 
 
 class RecordingSession(CompareSession):
+    objects = {'A':'Mug', 'B':'White controller', 'C':'Black controller'}
     def __init__(self, engine, folder, seed):
         self.entries = []
         super().__init__(engine, folder, seed)
@@ -40,7 +41,7 @@ class RecordingSession(CompareSession):
 
     def save(self):
         write_json(self.folder/'manifest.json', dict(version=1, seed=self.seed,
-                   frames=self.entries, complete=self.task is None))
+                   objects=self.objects, frames=self.entries, complete=self.task is None))
 
     def take(self, im):
         if self.task is None:

@@ -11,12 +11,13 @@ class PairedApp(CompareApp):
     engine_class = GuardEngine
     session_class = RecordingSession
     storage = 'Captures saved as PNGs'
-    objects = {'A':'Mug', 'B':'White controller', 'C':'Black controller'}
+    direction = 'Face up, power off. Aim the gap between the grips along the arrow.'
 
     def idle(self, msg=''):
         super().idle(msg)
         self.title.config(text='Record and replay')
-        self.help.config(text='Save 20 stills locally. Both algorithms will score the same images after the camera closes.\n\nA   Mug\nB   White controller\nC   Black controller (unseen)')
+        names = '\n'.join(f'{key}   {name}' for key,name in self.session_class.objects.items())
+        self.help.config(text='Save 20 stills locally. Both algorithms will score the same images after the camera closes.\n\n'+names+' (unseen)')
         self.canvas.create_text(256,290,text='Original + brightness guard',fill=MINT,font=('Segoe UI',12,'bold'))
 
     def show_step(self):
@@ -24,9 +25,9 @@ class PairedApp(CompareApp):
         stage, _, label, angle = self.session.task
         if stage == 'empty':
             return
-        name = self.objects[label]
+        name = self.session_class.objects[label]
         self.title.config(text=f'{name}   {angle}°', font=('Segoe UI',15,'bold'))
-        part = 'Point the handle along the arrow.' if label == 'A' else 'Face up, power off. Aim the gap between the grips along the arrow.'
+        part = 'Point the handle along the arrow.' if label == 'A' else self.direction
         self.help.config(text=f'{stage.title()} {label}   /   {part} Center on the cross and remove hands. Hold still until the step changes.')
 
     def finish(self):
@@ -54,19 +55,32 @@ class PairedApp(CompareApp):
                 n = r['unfamiliar_scored']
                 fa = str(r['false_accepts'])+'/'+str(n) if n else 'N/A'
                 label(x,y,str(r['recognized'])+'/6    |    '+fa)
-        label(256,317,'Known hits   |   False accepts / scored black',MUTED,10)
-        label(256,347,'N/A means no scored black trials.',MUTED,10)
+        label(256,317,'Known hits   |   False accepts / scored C',MUTED,10)
+        label(256,347,'N/A means no scored C trials.',MUTED,10)
         self.mode.config(text='COMPLETE   /   LOCAL RESULTS')
         self.title.config(text='Both replays saved')
         self.help.config(text='Results opens the recordings folder. Each session contains the 20 PNGs, manifest, two score logs and paired summary.')
-        self.info.config(text='Missed detections count against known hits. An unscored black controller is inconclusive.')
+        self.info.config(text='Missed detections count against known hits. Unscored trials for C are inconclusive.')
         self.last_result.config(text='Camera off. No images uploaded.')
 
 
+class ShoeSession(RecordingSession):
+    objects = {'A':'Mug', 'B':'Left shoe', 'C':'Right shoe'}
+
+
+class ShoeApp(PairedApp):
+    session_class = ShoeSession
+    direction = 'Use your own left/right. Sole down, toe along the arrow.'
+
+
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--shoes', action='store_true')
+    shoes = parser.parse_args().shoes
     os.chdir(Path(__file__).resolve().parent)
     root = tk.Tk()
-    app = PairedApp(root,'sessions/paired')
-    root.title('Object memory   /   Paired local recording')
+    app = ShoeApp(root,'sessions/shoes') if shoes else PairedApp(root,'sessions/paired')
+    root.title('Object memory   /   Shoe recording' if shoes else 'Object memory   /   Paired local recording')
     with threadpool_limits(1):
         root.mainloop()
