@@ -8,3 +8,20 @@ Two reviewers cleared the four development arms below. Motivated by [viewpoint-a
 4. Refit once using arm 3 scores within fitting sets. Split negative mass equally between all eligible wrong IDs and the five highest scoring wrong IDs per query, ties in gallery order.
 
 Retain total logistic weight 24. Use the same 12 original setup IDs and features per fold. Fit gates separately on the first calibration gallery as in stripes. Report first and all overlapping shifts with both unfamiliar directions and failed inputs included. Expect better coverage of viewpoint variation. Mining can overweight twins and increase genuine rejection. No new identities or independent testing. Only development IDs are decoded.
+
+## Development results
+
+Run native_image.run(30) and native_image.run(60) from [native_image.py](native_image.py) in addition to the original cache, then [angle_fit.py](angle_fit.py). [Counts by panel and direction](angle-fit.csv). The short control reproduced every prior count. Each new start had four unusable views out of 1680 before splitting. Extra views enter fitting only.
+
+| Training | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 |
+|---|---:|---:|---:|---:|---:|
+| Short |96|5|12732|914|5654|
+| Full |99|4|13175|752|6028|
+| Multi |101|6|13251|913|5632|
+| Hard |100|7|13259|984|5170|
+
+Full gained 443 hits over short and reduced unfamiliar accepts by 162. More angles added 76 hits at the cost of 161 additional unfamiliar accepts. Hard mining added eight further hits and 71 unfamiliar accepts. Hard reached 71.75% correct, 0.993% unfamiliar and 0.201% pair errors. Its negative direction alone had 523/49560 unfamiliar accepts. Panel zero exceeded 1% unfamiliar for every arm (338 to 443 of 33040). The full arm offers more pooled safety margin. None meet the recognition target.
+
+## Follow-up protocol for vertical shape
+
+Two agents approved this development comparison. [Silhouette width profiles](https://www.cse.msu.edu/~rossarun/pubs/DeCannGaitSWIR_SPIE2013.pdf) motivate recording how occupied width varies with height. Reproduce full, then use its 12 zero bytes at offsets 44 through 55. Compare Y12, W12, Y6, W6 and Y6+W6. Y is the linear quantile of foreground pixel center y divided by 144 at probabilities (i+0.5)/K. W averages foreground pixel counts per row divided by the maximum row count, in K equal height bands within the mask box, assigning by row center. Missing bands or empty masks give zero. Preserve all validity rules and original geometry. Normalize per view, average opposing enrollment views, round to nearest byte at scale 255, round each query separately. Append log1p of mean and maximum absolute differences for each group (four added terms for mixed, two otherwise). Refit as full. Report both scopes, coverage and errors. Y depends on camera placement and may duplicate existing height cues. W may change with perspective. No additional views or independent validation.

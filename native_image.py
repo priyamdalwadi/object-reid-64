@@ -33,11 +33,18 @@ def process(item):
 
 
 @torch.inference_mode()
-def run():
+def run(start=0):
+    import turn_input
+    assert start in (0,30,60)
+    original=turn_input.ANGLES
     cv2.setNumThreads(1)
     ids=np.load(OUT/'physical.npz')['ids']
     assert set(ids.ravel())==set(development_ids())
-    im,masks=load(ids.ravel())
+    try:
+        turn_input.ANGLES=tuple(range(start,360,90))
+        im,masks=load(ids.ravel())
+    finally:
+        turn_input.ANGLES=original
     with ThreadPoolExecutor(5) as pool:
         frames,p,v=map(np.stack,zip(*pool.map(process,zip(im.reshape(-1,144,192,3),masks.reshape(-1,144,192)))))
     valid=p[:,0,0]>0
@@ -51,7 +58,8 @@ def run():
         b=F.normalize(d(tensor(x,[.485,.456,.406],[.229,.224,.225])).last_hidden_state[:,0])
         parts.append((b.cpu().numpy(),a.cpu().numpy()))
     low,sig=map(np.vstack,zip(*parts))
-    np.savez(OUT/'native-image.npz',low=low,sig=sig,p=p,v=v,valid=valid,ids=ids)
+    name=f'native-image-{start}.npz' if start else 'native-image.npz'
+    np.savez(OUT/name,start=start,low=low,sig=sig,p=p,v=v,valid=valid,ids=ids)
 
 
 if __name__=='__main__':
