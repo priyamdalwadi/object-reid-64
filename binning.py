@@ -4,7 +4,7 @@ from palette import (np,BASE,ROOT,csv,save,masked,gates,gallery,trials,adjust,sp
                      measurements,query_offsets,outcomes,KMeans,cdist,pixels)
 
 
-def generate(old,logs,include=None,splitter=split,widths=(24,16,32,48)):
+def generate(old,logs,include=None,splitter=split,widths=(24,16,32,48),observe=None):
     data=pixels(old)
     keys=[p[:,1].astype(int)*256+p[:,2] for p in data]
     grid=np.arange(65536)
@@ -39,6 +39,8 @@ def generate(old,logs,include=None,splitter=split,widths=(24,16,32,48)):
                     centers=KMeans(bins,random_state=2026,n_init=10,algorithm='lloyd').fit(x).cluster_centers_
                     # Temporary lookup only, equivalent to classifying each pixel separately.
                     lookup=cdist(colors,centers,'sqeuclidean').argmin(1)
+                    if observe is not None:
+                        observe(i,held,lookup,keys)
                     ix=np.arange(len(data)) if held is None else frames(held)
                     hist=np.stack([np.bincount(lookup[keys[j]],minlength=bins)/max(1,len(keys[j])) for j in ix])
                     assert np.allclose(hist.sum(1),[len(keys[j])>0 for j in ix])

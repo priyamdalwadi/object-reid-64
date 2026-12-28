@@ -1,0 +1,10 @@
+mode,panel,valid,occupied,lost,empty_regions
+uniform,0,140,4854,973,0
+uniform,1,138,3696,714,0
+uniform,2,139,5040,1060,0
+linear,0,140,4854,1008,0
+linear,1,138,3696,776,0
+linear,2,139,5040,1109,0
+hard,0,140,4212,681,0
+hard,1,138,3157,483,0
+hard,2,139,4410,807,0
