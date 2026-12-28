@@ -4,11 +4,11 @@ import torch
 from torch.nn import functional as F
 
 
-def schedule(labels,kind,seed):
+def schedule(labels,kind,seed,scope='positive'):
     # Data are grouped by identity with equal images per identity.
     n,m = labels.shape
     rng = np.random.default_rng(seed)
-    for _ in range(100):
+    for step in range(100):
         anchor = rng.integers(m,size=n)
         center = labels[np.arange(n),anchor,None]
         if kind=='chairs':
@@ -19,6 +19,13 @@ def schedule(labels,kind,seed):
         pos = np.argmax(np.where(mask,rng.random((n,m)),-1),axis=1)
         # For each anchor choose candidates at the positive's view/prefix.
         permitted = labels[None,:,:]==labels[np.arange(n),pos,None,None]
+        if scope=='all':
+            permitted[:] = True
+        elif scope=='balanced':
+            anchor_mask = labels[None,:,:]==center[:,:,None]
+            permitted = np.where(((np.arange(n)+step)%2==0)[:,None,None],anchor_mask,permitted)
+        else:
+            assert scope=='positive'
         permitted[np.arange(n),np.arange(n)] = False
         assert (permitted.any(2).sum(1)>=5).all()
         yield (torch.as_tensor(anchor+m*np.arange(n),device='cuda'),
@@ -27,7 +34,7 @@ def schedule(labels,kind,seed):
                torch.as_tensor(rng.random(n),device='cuda'))
 
 
-def train(x,queries,labels,ds,seed,hard):
+def train(x,queries,labels,ds,seed,hard,scope='positive',export=None):
     torch.manual_seed(seed)
     n,m = labels.shape
     assert n*m==len(x)
@@ -39,9 +46,11 @@ def train(x,queries,labels,ds,seed,hard):
     def transform(z):
         return F.normalize(z+u(v(z)),dim=1)
     gaps = []
+    same = []
+    cam = torch.as_tensor(np.unique(labels,return_inverse=True)[1].reshape(-1),device=x.device)
     negatives = []
     idx = torch.arange(n,device='cuda')
-    for a,p,allowed,draw in schedule(labels,ds,seed):
+    for a,p,allowed,draw in schedule(labels,ds,seed,scope):
         z = transform(x)
         with torch.no_grad():
             scores = (z[a]@z.T).view(n,n,m).masked_fill(~allowed,-torch.inf)
@@ -52,6 +61,7 @@ def train(x,queries,labels,ds,seed,hard):
             chosen = m*neg+which[idx,neg]
             assert (neg!=idx).all() and best[idx,neg].isfinite().all()
             negatives.append(neg)
+            same.append(cam[chosen]==cam[a])
         gap = (z[a]*(z[p]-z[chosen])).sum(1)
         loss = F.softplus(-gap/.1).mean()
         optimizer.zero_grad()
@@ -67,7 +77,9 @@ def train(x,queries,labels,ds,seed,hard):
         effective = (-(prob*prob.clamp_min(1e-12).log()).sum()).exp()
         result = transform(queries)
         assert torch.isfinite(result).all() and torch.allclose(result.norm(dim=1),torch.ones(len(result),device='cuda'),atol=1e-5)
-        log = dict(gap_first10=torch.stack(gaps[:10]).mean().item(),
+        if export is not None:
+            np.savez(export,u=u.weight.cpu().numpy(),v=v.weight.cpu().numpy())
+        log = dict(anchor_share=torch.cat(same).float().mean().item(),gap_first10=torch.stack(gaps[:10]).mean().item(),
                    gap_last10=torch.stack(gaps[-10:]).mean().item(),
                    negative_ids=torch.cat(negatives).unique().numel(),
                    mean_negative_ids=float(np.mean([len(set(row)) for row in torch.stack(negatives).T.cpu().tolist()])),

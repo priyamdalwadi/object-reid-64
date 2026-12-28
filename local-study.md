@@ -38,3 +38,23 @@ Means across three matched runs. Both samplers take the nearest eligible photo f
 ## Follow-up locked before scoring
 
 Two agents reviewed the separate nighttime diagnostic. [Single-camera training](https://ojs.aaai.org/index.php/AAAI/article/download/6985/6839) and [camera-aware proxies](https://arxiv.org/abs/2012.10674) motivate testing sampling by camera group. No target metadata enters scoring. Repeat positive-prefix mining, allow all prefixes, or alternate between anchor and positive prefix by step and identity for 50 percent each over 100 steps. One negative per anchor per step. All-prefix has more frames to choose from. Both random and hard ID sampling, same schedules, seeds and fit-only data. Compare centered and whitened global branches with and without unchanged local features, frozen references and all trained heads. Refit the same raw gate per method. Log selected same-prefix share and held-out errors. The prior failure motivated this experiment on previously seen data.
+
+## Camera diagnostic results
+
+[Scores, thresholds and score medians](local-camera-scores.csv) and [training diagnostics](local-camera-training.csv). Four frozen controls and 72 fitted runs. The positive-only control reproduced the earlier centered global and fused results. With hard mining, the share of negatives from the anchor group was 0%, 50% and 35.0% under positive-only, balanced and unrestricted sampling. For centered fusion the average first-choice counts were 77.3, 79.7 and 81.7 of 300. No genuine probe passed the threshold in those nine runs. Only one of 36 hard-training runs accepted any genuine match (one vehicle). No setting in the entire comparison met all targets. All methods use the prior raw calibration rule. These runs reuse vehicles and do not constitute independent trials.
+
+## Interpretation
+
+- Chairs showed the clearest gain from hard selection. With hard training, adding spatial features raised accepted counts from 24.7 to 28.3 of 44 while mean unknown accepts rose from 1 to 1.33. The best rank is not a measure of safe rejection.
+- Sneakers performed better with simple in-domain global whitening than the trained fusion. A catalog index can show a detail, sole or multiple shoes. It is not a measured angle.
+- Night vehicles remained hard even in full precision. Neither patch voting nor changing the camera mix fixed the overlap between genuine and nonmate scores. Fixed grids assume aligned parts and do not infer which sides are visible. A useful next comparison would be a trained vehicle part parser on new identities, with no test masks as input to matching.
+- Three seeds describe optimization variability, not independent sampling. Record sizes for fused heads are 29,184 bytes for products and 26,624 for vehicles. The width-64 residual branch leaves the entire input in its skip path. These are uncompressed experiments. Record and head sizes in the CSV exclude the encoders, training caches and shared preprocessing arrays.
+
+## Reproduction
+
+Use the [earlier feature setup](learned.md) and run from CameraLab. Download each URL from [training manifest](local-training.csv) to its file path relative to the abo folder. The manifest is the fixed input. The optional local_selection.py records selection logic for the original ABO metadata snapshots, candidate downloads and duplicate screens. File order and SHA256 are verified during extraction.
+
+1. Run local_extract.py to prepare the full-resolution embedding and local patch caches in local_cache. It pools 16 by 16 final tokens to 8 by 8 for mutual matching and subsequently to 4 by 4 for spatial matching.
+2. Run local_eval.py for the primary comparison. The local output named local-training.csv contains diagnostics published here as local-fit-log.csv. It is separate from the repository's image manifest.
+3. Run local_camera.py for the vehicle diagnostic and local_export.py to refit and verify product heads against the published metrics. Model matrices and means remain local in local_cache/heads. Reproduce an embedding by applying the stored centering, optional global whitening and square-root weighted fusion, followed by unit normalization of x + U(Vx).
+4. Training is local PyTorch CUDA using the earlier feature environment. All comparisons use float32 descriptors, exhaustive search and a fixed fit schedule. Logs contain aggregate metrics only. Repeated evaluation can vary with hardware or library versions.
