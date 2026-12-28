@@ -1,0 +1,9 @@
+# Score transfer between appearance groups
+
+Two reviewers approved this development diagnostic. [SelectiveNet](https://proceedings.mlr.press/v97/geifman19a.html) motivates examining rejection at fixed coverage. We instead target correctly accepted recognition. This gives no guarantee on unfamiliar objects.
+
+Freeze the four [conditional controls](conditional.md) including the 64-byte records, head and supports. For each of three training panels audit both remaining panels using the same fitted model. Report valid mate and strongest wrong scores per probe and rolling known true-winner and unknown confidence quantiles plus coverage. Compare changes in medians at fixed fit and at fixed scored panel. Training changes include setup, palette and reference bank changes. With six cells we cannot infer causal effects.
+
+Swap calibration and evaluation as separate directions without retraining. In each direction set the original 24/6116 pair floor on the first calibration gallery. Replay the independent first-gallery confidence rule. Alternatively set the highest inclusive top plus half-gap cutoff giving at least 85%, 87.5% or 90% correct accepts on all 6160 rolling calibration known trials. Use integer ceilings, unique correct raw-passing winners only, and keep ties at the cutoff together. With insufficient eligible winners disable the confidence veto and flag infeasibility. Keep invalids in denominators. Check original controls and unchanged raw counts. Report first and rolling results, both directions, both error budgets and wrong known accepts for calibration and evaluation. Do not select by evaluation performance.
+
+Prediction: genuine-score thresholds may stabilize recall but vary with panel difficulty and let too many lookalikes through. Rotations of roles and overlapping galleries reuse the same identities. No independent data.
