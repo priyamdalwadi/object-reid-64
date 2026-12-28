@@ -71,7 +71,12 @@ def compare(m,blob,q,p,mode):
         signs=np.unpackbits(r[:,pos:pos+w],axis=1).astype(float)*2-1
         width=8*w if m.get('codec','full')=='full' else 4*w
         u=normalize(normalize(q[k]-m[k+'_mean'])@m[k+'_proj'][:,:width])
-        if width==8*w:
+        if 'decode_steps' in m:
+            from sign_decode import recover
+            assert width==8*w
+            decoded=recover(signs,m[k+'_span'],m['decode_steps'])
+            terms.append(u.astype(float)@decoded.T)
+        elif width==8*w:
             terms.append(u.astype(float)@signs.T/np.sqrt(width))
         else:
             polarity,magnitude=np.split(signs,2,axis=1)

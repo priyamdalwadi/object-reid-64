@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     if local_detail is not None:
@@ -59,6 +59,12 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
             if palette_metric is not None:
                 assert palettes is not None
                 packed=(dict(packed[0],palette_metric=palette_metric),*packed[1:])
+            if decode_steps is not None:
+                from sign_decode import projector
+                model_data=dict(packed[0],decode_steps=decode_steps)
+                for key,w in [('low',160),('sig',96)]:
+                    model_data[key+'_span']=projector(model_data[key+'_proj'][:,:w])
+                packed=(model_data,*packed[1:])
             return packed
         bank=[]
         packs=[]
