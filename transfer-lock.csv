@@ -1,0 +1,4 @@
+arm,model,cutoff,gap
+primary,log-base,4.254668616680733,0
+conservative,log-base,5.563828122820426,0
+neural,neural512,7.736790006797892,0
