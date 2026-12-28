@@ -14,7 +14,8 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     signs=np.packbits(values[::2].reshape(-1,2,96).mean(1)>=0,axis=1)
     (x,valid),b=compare_panel((m,q,p,v,ok,r),{},-1,False,signs)
     sim=patch.astype(float)@(np.unpackbits(b,axis=1)*2.-1).T/np.sqrt(96)
-    scores=masked(model,remap((np.dstack([x,sim]),valid),'log',scale))
+    data=remap((np.dstack([x,sim]),valid),'log',scale)
+    scores=model(data) if callable(model) else masked(model,data)
     if return_scores:
         return scores,valid
     assert scores.shape==(24,len(r))
@@ -27,7 +28,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz'))
@@ -74,7 +75,8 @@ def load_inputs(expand=False,with_gallery=False,selector=None):
                 assert not np.intersect1d(g,np.r_[refs,cal,test]).size
                 cohorts[key]=(build(ref,raw,frames(g),cache,mapping,projections),values[frames(g)[1::2]])
             if with_gallery:
-                yield i,model,scale,ca,ev,flags,packs,cohorts,values[frames(learn)]
+                result=i,model,scale,ca,ev,flags,packs,cohorts,values[frames(learn)]
+                yield result+(fit,) if with_fit else result
             else:
                 yield i,model,scale,ca,ev,flags,packs,cohorts
         else:
