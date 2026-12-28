@@ -29,7 +29,7 @@ def subset(d,idx):
     return {k:v[idx] for k,v in d.items()}
 
 
-def pairs(fit,d,mode):
+def pairs(fit,d,mode,robust=False):
     a,b,select=LAYOUTS[mode]
     fields=[]
     components=[]
@@ -50,7 +50,14 @@ def pairs(fit,d,mode):
     g=code[:,(a+b)//8:].reshape(n,*v.shape[2:])
     q=v[:,1:].reshape(2*n,*v.shape[2:])
     valid=(q[:,None,:,0]>0)&(g[None,:,:,0]>0)
-    diff=np.log1p(np.abs(q[:,None].astype(float)-g[None,:]))
+    distance=np.abs(q[:,None].astype(float)-g[None,:])
+    if robust:
+        k=len(fit['lab'])
+        u=fit['rich'].reshape(k,3,8,8)[:,:,:,select] if select else fit['lab'].reshape(k,3,4,4)
+        delta=np.abs(u[:,1:].astype(float)-u[:,:1])
+        mask=(u[:,1:,:,0]>0)&(u[:,:1,:,0]>0)
+        distance/=np.maximum(1,np.median(delta[mask],axis=0))
+    diff=np.log1p(distance)
     count=valid.sum(2)
     assert (count>0).all()
     diff[~valid]=np.inf
@@ -63,8 +70,8 @@ def pairs(fit,d,mode):
     return np.stack(components,-1),priority
 
 
-def train(fit,mode,hard):
-    x,h=pairs(fit,fit,mode)
+def train(fit,mode,hard,robust=False):
+    x,h=pairs(fit,fit,mode,robust)
     n=x.shape[1]
     mask=np.arange(n)[:,None].repeat(2,axis=0)==np.arange(n)
     w=np.ones_like(h)
@@ -77,7 +84,7 @@ def train(fit,mode,hard):
     clf=LogisticRegression(C=1,class_weight='balanced',max_iter=2000)
     clf.fit(scale.transform(flat),mask.ravel(),sample_weight=w.ravel())
     def predict(d):
-        v,_=pairs(fit,d,mode)
+        v,_=pairs(fit,d,mode,robust)
         return clf.decision_function(scale.transform(v.reshape(-1,v.shape[-1]))).reshape(v.shape[:2])
     return predict
 
