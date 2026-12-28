@@ -91,7 +91,7 @@ def compare_panel(pack,bands,n,maximum):
     return np.dstack(terms),keep
 
 
-def run():
+def run(observer=None):
     cv2.setNumThreads(1)
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
@@ -128,6 +128,8 @@ def run():
                 t,h=gates([gallery(masked(model,ca),0)[:2]],.5)
                 assert min(t,h)>MASK
                 s=masked(model,ev)
+                if observer is not None:
+                    observer(mode,i,masked(model,ca),s,t,h)
                 for j in range(140):
                     a,b,size,u=gallery(s,j)
                     r=result([(a,b)],.5,t,h)
