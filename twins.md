@@ -1,0 +1,7 @@
+# Two independent eight-byte palettes
+
+Both reviewers approved this ALOI development study. Following [Reznik on quantizing distributions](https://www.reznik.org/papers/CVPR10_ICMV_quantization.pdf) and [multi-view matching](polarity.md), preserve each opposing view separately. Reproduce the higher-similarity proxy control. Keep seed 2026 setup palettes, ID30 two-way scoring, raw allowance 24 and independent half-gap gate. Refit each arm. No reserve access.
+
+Store two 8-byte strings across offsets 44 to 55 and 60 to 63. Compare direct square-root frequencies rounded to nearest even (16 bins at 4 bits or 32 at 2) with enumerated compositions (24 or 32 bins). For the latter scale square-root frequencies to sum to K, floor and distribute remaining units to the largest remainders, lower bin first on ties. Choose the highest K with C(K+n-1,n-1) below 2^64, respectively 53 and 36. Rank separator positions in colex order plus one, unsigned little-endian, zero for missing. Only 32 bins compare both encodings directly.
+
+Normalize decoded counts to unit L2 per endpoint. Compare the higher log BC similarity or log BC against the mean of decoded probability distributions. Skip a zero endpoint in averaging, score zero with neither. Keep all validity masks. Verify byte round trips, swap symmetry, disappearance, distortion, decode time and both error budgets. A second endpoint can increase accidental matches. No extra per-object state.
