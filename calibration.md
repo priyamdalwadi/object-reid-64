@@ -12,3 +12,11 @@ All rules require a unique winner. Use the lowest raw threshold yielding strictl
 4. Joint searches the initial floor and each higher training unknown maximum plus one floating point step, adding a gap.
 
 At each floor use the least nonnegative extra cutoff yielding below 1% training unknown accepts. Maximize training correct accepts, breaking ties by lower training unknown count then lower floor. Test without adjustment. Report singleton wrong pairs above the raw gate independently of gallery filters. Also compute a diagnostic recognition ceiling at a single global raw cutoff satisfying the pooled pair constraint, using test labels for this bound only. Failures are expected from overlapping scores, extreme-value calibration and gallery size shifts.
+
+## Original results
+
+[All counts](calibration-results.csv) and [fold cutoffs](calibration-folds.csv). Run calibration.py ROOT from CameraLab with the ABO assets. Joint gave 28/44 correct, 3/44 unknown accepts and 3/924 false pairs on quarter turns. Raw alone gave 24/44, 1/44 and 1/924. Even the hindsight global cutoff bound was 31/44 under the pair constraint alone. On sneaker single-view enrollment joint gave 55/240 correct, 3/240 unknown accepts and 48/14160 false pairs. No schedule reached all targets.
+
+## Second review and frozen plan
+
+Both agents approved a follow-up on both datasets. Replace all record fields with two 256-bit sign blocks. Use original inputs and separately average original and horizontal mirror embeddings, never select the better flip. Per backbone average unit features over flips then enrollment views. Subtract the mean enrollment vector of training IDs only, equally weighted. Apply fixed QR random projections with seed 2026 independently per block, unit-normalize projected queries (norm floor 1e-12), encode zero as positive. Score via mean cosine against two unpacked sign blocks. No extra record fields. Refit the same four gates per fold and arm. Small training galleries could bias centering and mirroring could lose asymmetric detail. Development evidence only.
