@@ -61,3 +61,22 @@ Four consecutive 32-ID outer folds on the auxiliary 128. Fit each model on 96. I
 - Neural-only control accepted 99/176 with 0/88 unknown accepts and 1/5632 wrong pairs. Fixed cutoff 7.736790006797892, gap zero, unique top required.
 
 Neither rate estimates independent performance. No validation scores were opened before this lock.
+
+## Independent chair outcome
+
+**Missed the unknown-accept target.** The primary model identified and accepted 126/132 (95.45%) at a true quarter turn. It passed 3/9372 (0.032%) wrong pairs. It accepted 3/300 unfamiliar chairs (1.00%). The strict target required two or fewer. [Panel counts](quarter-validation.csv).
+
+| Gallery | Accepted correct | Both turns correct | Unknown accepted | False pairs |
+|---|---:|---:|---:|---:|
+| 1 | 41/44 | 19/22 | 2/100 | 2/3124 |
+| 2 | 43/44 | 21/22 | 0/100 | 0/3124 |
+| 3 | 42/44 | 20/22 | 1/100 | 1/3124 |
+| Pooled | 126/132 | 60/66 | 3/300 | 3/9372 |
+
+All 132 known queries ranked first, 65/66 positive-index and 61/66 reverse-index probes passed, six rejected, none assigned a different identity. Neural-only control accepted 69/132 and 1/300 absent. No segmentation fallbacks. A separate audit reproduced counts from serialized codes. The nominal exact one-sided 95% upper limit for unknown accepts is 2.56% assuming independent probes. Repeat angles and shared galleries limit inference. These are same-category catalog turntables, not identical models or real camera returns.
+
+Each record is 64 bytes. The shared transform and fitted coefficients use 1,186,160 array bytes plus gates and two encoder networks. PC GPU only. Research caches, identifiers and index are outside the descriptor budget. When four bands are valid the two rounded quantile positions both resolve to the third ordered value, so those summaries are redundant.
+
+## Reproduction
+
+Credit [Amazon Berkeley Objects and authors](abo.md), CC BY 4.0. Download each manifest URL to its relative path under CameraLab/abo. Use the existing SigLIP model and [DINOv2 Base](https://huggingface.co/facebook/dinov2-base) under models/dinov2-base. Run from CameraLab in the [earlier environment](vehicle-benchmark.md). Stage one needs the [local descriptor study](local-study.md). Stage two onward use quarter_extract.py with fit dev cal known absent. The setup reads the three quarter panel manifests from abo. Run quarter_final.py calibrate, then pack, then validate as separate processes, then quarter_audit.py. Published SHA checks require byte-identical models. Keep separate reproduction hashes and thresholds on other builds.
