@@ -25,7 +25,7 @@ def samples(groups,scale):
             for k in (False,True)}
 
 
-def loss(v,groups,arms,report=None):
+def loss(v,groups,arms,report=None,by_id=False):
     n=groups[False][0].shape[1]
     b=v[:n]
     grad=np.zeros_like(v)
@@ -39,6 +39,9 @@ def loss(v,groups,arms,report=None):
         if k in arms:
             index=n+list(arms).index(k)
             eta=v[index]
+            if k and by_id:
+                mass=np.bincount(q,weights=w)
+                losses=np.bincount(q,weights=w*losses)[q]/mass[q]
             a=(losses-eta)/.02
             tail=w*expit(a)/arms[k]
             avg=.5*(avg+eta+.02*(w@np.logaddexp(0,a))/arms[k])
@@ -59,12 +62,12 @@ def loss(v,groups,arms,report=None):
     return value,grad
 
 
-def optimize(groups,base,arms,log):
+def optimize(groups,base,arms,log,by_id=False):
     coef,bias,scale=base
     start=np.r_[coef*scale.scale_,bias+coef@scale.mean_]
     v=np.r_[start,[np.quantile(np.logaddexp(0,groups[k][0]@start),1-a) for k,a in arms.items()]]
     def fun(u):
-        return loss(u,groups,arms)
+        return loss(u,groups,arms,by_id=by_id)
     eps=np.eye(len(v))*1e-6
     finite=np.array([(fun(v+d)[0]-fun(v-d)[0])/2e-6 for d in eps])
     check=np.max(abs(finite-fun(v)[1]))
@@ -76,7 +79,7 @@ def optimize(groups,base,arms,log):
     for c in ['pos','neg']:
         for col in ['rows','probes','templates','effective','largest']:
             log[c+'_'+col]=''
-    loss(result.x,groups,arms,log)
+    loss(result.x,groups,arms,log,by_id=by_id)
     beta=result.x[:len(coef)]/scale.scale_
     return beta,result.x[len(coef)]-beta@scale.mean_,scale
 

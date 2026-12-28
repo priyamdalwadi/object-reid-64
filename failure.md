@@ -24,3 +24,17 @@ The 881 unfamiliar accepts came from 46 source and 43 target identities, with 53
 ## Follow-up on consistently hard identities
 
 Two reviewers approved a comparison inspired by [group robustness](https://arxiv.org/abs/1911.08731). Repeat the control and add four training objectives. Keep the same 5% negative tail, regularization, smoothing, solver, gradient checks, splits, scaled log features and calibration as in [tail risk](tail_risk.md). For new arms use equal total positive mass per eligible identity across the four fit groups and equal weights for its available genuine directions. Apply 50% of the positive loss to the smooth worst 15% or 30% of positive rows, or to the worst 15% or 30% of identity-mean positive losses. Only compare row and identity variants at the same fraction to isolate grouping. Retain original positive weighting for exact control parity. Exclude training IDs with neither direction available from the positive loss. Keep every evaluation trial. Record available directions, effective tail identities, both-view hits and errors. A focus on consistently difficult objects may miss one-sided failures or overfit persistent outliers. No reserve access.
+
+### Identity-tail results
+
+[Runner](id_risk.py), [counts](id-risk.csv), [fit diagnostics](id-risk-fit.csv). Original counts reproduced and all analytic gradients passed the checks. The three fitting panels respectively had 124, 127 and 127 IDs with both signs, 2, 0 and 1 with one, and 2, 1 and 0 with neither. Effective positive tail size by inverse squared normalized identity mass was 21.0 to 22.0 for ID15 and 42.7 to 45.7 for ID30.
+
+| Objective | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 | Both signs /9240 | Never correct /420 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original |104|9|13653|881|4114|6215|71|
+| Row 15% |101|8|13439|707|3476|6149|73|
+| ID 15% |101|8|13462|672|3542|6151|72|
+| Row 30% |104|10|13584|810|3564|6202|72|
+| ID 30% |104|10|13564|807|3542|6183|73|
+
+ID15 reduced unfamiliar accepts by 209 relative to the original, with 317, 148 and 207 of 33040 per rolling panel. It rescued 225 prior misses and lost 416 hits. Grouping improved the 15% arm by 23 hits versus row weighting but lost 20 hits at 30%. No arm reduced the number of objects that never matched. None passed the first galleries. These remain repeated development trials.
