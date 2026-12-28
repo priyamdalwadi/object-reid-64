@@ -96,6 +96,13 @@ def compare_panel(pack,bands,n,maximum,extra=None):
         terms.append(np.log1p(delta.sum(2)/common.sum(2).clip(1)[:,:,None]))
         if maximum:
             terms.append(np.log1p(delta.max(2)))
+    if 'suffix_width' in m:
+        from dual_score import split_scores
+        prefix,suffix=split_scores(m,q,decoded)
+        terms[0]=terms[0].copy()
+        terms[0][:,:,0]=prefix
+        if suffix is not None:
+            terms.append(suffix)
     output=np.dstack(terms),keep
     if extra is not None:
         if m.get('palette_metric','').startswith(('views-','twins-')):

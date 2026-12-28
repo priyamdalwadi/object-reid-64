@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     if local_detail is not None:
@@ -54,6 +54,10 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
         pools=moments(tok)['mean']
     raw=dict(low=cache['low'],sig=cache['sig'],lab=cache['p'][:,:,:4].reshape(-1,16))
     variants=[raw]+[dict(raw,low=warp[k+'_low'],sig=warp[k+'_sig']) for k in ['thin','wide']]
+    if dual is not None:
+        branch,suffix_bits,local_source,memo=dual
+        if local_source is not None:
+            alt=[dict(v,low=local_source[k]) for v,k in zip(variants,['native','thin','wide'])]
     for i in range(3):
         test,learn,cal,refs=splitter(old,i)
         ref=subset(raw,frames(refs))
@@ -69,12 +73,27 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 for key,w in [('low',160),('sig',96)]:
                     model_data[key+'_span']=projector(model_data[key+'_proj'][:,:w])
                 packed=(model_data,*packed[1:])
+            if dual is not None and suffix_bits:
+                from dual_score import merge
+                aux=build(alt_ref,alt[0],frames(group),cache,alt_map) if local_source is not None else None
+                packed=merge(packed,aux,suffix_bits,branch)
             return packed
         bank=[]
         packs=[]
         for held in [*np.split(learn,4),None]:
             other=learn if held is None else np.setdiff1d(learn,held)
-            mapping=estimate(ref,[(v,cache) for v in variants],other,i,0,[])['discriminant']
+            def maps(name,setup,inputs):
+                key=(name,i,tuple(refs),tuple(other))
+                if dual is not None and key in memo:
+                    return memo[key]
+                result=estimate(setup,[(v,cache) for v in inputs],other,i,0,[])['discriminant']
+                if dual is not None:
+                    memo[key]=result
+                return result
+            mapping=maps('cls',ref,variants)
+            if dual is not None and local_source is not None:
+                alt_ref=subset(alt[0],frames(refs))
+                alt_map=maps(branch,alt_ref,alt)
             projections=None if selector is None else selector(i,held,other,ref,raw,cache,mapping,test)
             for g in ([held] if held is not None else [cal,test]):
                 ix=frames(g)
