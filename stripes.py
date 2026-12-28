@@ -50,7 +50,7 @@ def build(ref,source,idx,cache):
     return m,subset(a,slice(1,None,2)),p[1::2],v[1::2],use[1::2],r
 
 
-def compare_panel(pack,bands,n,maximum):
+def compare_panel(pack,bands,n,maximum,extra=None):
     m,q,p,v,query_ok,base=pack
     r=base.copy()
     valid=r.any(1)
@@ -63,6 +63,9 @@ def compare_panel(pack,bands,n,maximum):
         start=44 if n==4 else 32
         r[:,start:56]=e.reshape(-1,56-start)
         r[~valid]=0
+    if extra is not None:
+        assert n==-1 and extra.shape==(len(r),12) and not r[:,44:56].any()
+        r[valid,44:56]=extra[valid]
     blob=r.tobytes()
     assert len(blob)==64*len(r)
     decoded=np.frombuffer(blob,'u1').reshape(-1,64)
@@ -88,7 +91,10 @@ def compare_panel(pack,bands,n,maximum):
         terms.append(np.log1p(delta.sum(2)/common.sum(2).clip(1)[:,:,None]))
         if maximum:
             terms.append(np.log1p(delta.max(2)))
-    return np.dstack(terms),keep
+    output=np.dstack(terms),keep
+    if extra is not None:
+        return output,decoded[:,44:56]
+    return output
 
 
 def run(observer=None):

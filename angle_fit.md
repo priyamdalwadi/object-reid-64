@@ -25,3 +25,18 @@ Full gained 443 hits over short and reduced unfamiliar accepts by 162. More angl
 ## Follow-up protocol for vertical shape
 
 Two agents approved this development comparison. [Silhouette width profiles](https://www.cse.msu.edu/~rossarun/pubs/DeCannGaitSWIR_SPIE2013.pdf) motivate recording how occupied width varies with height. Reproduce full, then use its 12 zero bytes at offsets 44 through 55. Compare Y12, W12, Y6, W6 and Y6+W6. Y is the linear quantile of foreground pixel center y divided by 144 at probabilities (i+0.5)/K. W averages foreground pixel counts per row divided by the maximum row count, in K equal height bands within the mask box, assigning by row center. Missing bands or empty masks give zero. Preserve all validity rules and original geometry. Normalize per view, average opposing enrollment views, round to nearest byte at scale 255, round each query separately. Append log1p of mean and maximum absolute differences for each group (four added terms for mixed, two otherwise). Refit as full. Report both scopes, coverage and errors. Y depends on camera placement and may duplicate existing height cues. W may change with perspective. No additional views or independent validation.
+
+### Vertical shape results
+
+[Runner](vertical.py) and [counts](vertical.csv). Reproduced every full control count. All modes retained 198 unavailable known comparisons out of 18480, with the same seven unusable images of 1680. No extra eligibility filters. Records were serialized and decoded at exactly 64 bytes.
+
+| Features | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 |
+|---|---:|---:|---:|---:|---:|
+| Full |99|4|13175|752|6028|
+| Y12 |102|6|13381|994|6490|
+| W12 |100|5|13199|813|5764|
+| Y6 |100|6|13240|1038|6270|
+| W6 |99|4|13191|781|5874|
+| Mixed |98|6|13197|1057|6204|
+
+Y12 added 206 correct acceptances but exceeded the unfamiliar allowance by three. Absolute row measurements move with vertical translation of the object in the frame. The width features are relative to the mask, although the underlying full record still encodes position. W12 gained 24 hits while adding 61 unfamiliar accepts. No variant beat hard mining on pooled recognition while satisfying both pooled error budgets. These comparisons reuse the same development objects.
