@@ -22,3 +22,19 @@ Same single-view ABO and mixed NiVe splits and calibration gates as the [earlier
 - Main ablation. Center global vectors on the domain fit mean and normalize. Evaluate global alone and concatenation with square-root weights for 75% global and 25% spatial cosine. Compare frozen, random-negative and hard-negative heads for each. The residual output is normalized x + U V x, inner width 64, V random, U initially zero, full-dimensional output. No binary or quantized features.
 - Each of seeds 2026, 2027, 2028 uses 100 AdamW steps, learning rate 0.001, weight decay 0.01. All fit identities once per step. Sample two views of each identity with distinct camera prefixes, quarter-turn chair views or different shoe indices. Mine the closest example per other identity at the positive's camera prefix, angle or index. Random control samples uniformly among eligible IDs, hard samples from the five closest IDs. Same initialization and pairs. Mean softplus of (negative cosine minus positive cosine) divided inside the softplus by 0.1. Check training gaps, negative diversity and embedding spread. No seed selection.
 - Primary comparison is the change in accepted correct and unknown counts with hard versus random negatives on fused vectors. Inspect ranking separately. Cross-domain heterogeneity, small identity counts, shoebox or detail images, weak localization, correlated views, repeated use of the test sets and severe nighttime domain shift limit generalization.
+
+## Results before the camera follow-up
+
+[All scores](local-scores.csv), [training diagnostics](local-fit-log.csv), [cutoffs](local-gates.csv), [independent product images by reference](local-training.csv). Two chair families, one sneaker family and one sneaker duplicate candidate were excluded before reaching 128 per domain. All 66 chair, 300 sneaker and 1,800 vehicle evaluation and calibration files matched the earlier hashes in order. Only training identities fit the heads. Credit for [Amazon Berkeley Objects](abo.md), [NiVe1303](vehicle-benchmark.md) and models as in those benchmarks.
+
+| Fused inputs | Random negative IDs, correct | Hard negative IDs, correct | Hard rank hits | Unknown accepts, random to hard |
+|---|---:|---:|---:|---:|
+| Chairs, 44 | 21.0 | 28.3 | 43.0 | 1.33 to 1.33 |
+| Sneakers, 240 | 40.0 | 47.3 | 181.3 | 6.33 to 7.33 |
+| Vehicles, 300 | 0.67 | 0.0 | 77.3 | 0 to 0.33 |
+
+Means across three matched runs. Both samplers take the nearest eligible photo for the chosen negative identity. Random chooses the identity uniformly and hard chooses among the five nearest IDs. Chair hard hits were 25, 31, 29 compared with 21, 22, 20. Shoe whitening alone achieved 63 accepted and six unknown accepts. Vehicle hard training on global descriptors alone reached 83.7 rank hits but no accepted hits. The 8 by 8 mutual match control alone accepted 4, 9 and 0 respectively.
+
+## Follow-up locked before scoring
+
+Two agents reviewed the separate nighttime diagnostic. [Single-camera training](https://ojs.aaai.org/index.php/AAAI/article/download/6985/6839) and [camera-aware proxies](https://arxiv.org/abs/2012.10674) motivate testing sampling by camera group. No target metadata enters scoring. Repeat positive-prefix mining, allow all prefixes, or alternate between anchor and positive prefix by step and identity for 50 percent each over 100 steps. One negative per anchor per step. All-prefix has more frames to choose from. Both random and hard ID sampling, same schedules, seeds and fit-only data. Compare centered and whitened global branches with and without unchanged local features, frozen references and all trained heads. Refit the same raw gate per method. Log selected same-prefix share and held-out errors. The prior failure motivated this experiment on previously seen data.
