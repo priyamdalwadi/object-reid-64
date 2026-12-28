@@ -1,0 +1,7 @@
+# Local gallery density from enrolled bytes
+
+Two reviewers approved nine physical development arms. [Local scaling](https://jmlr2020.csail.mit.edu/papers/v13/schnitzer12a.html) motivates checking whether objects similar to many gallery entries match too easily. Unlike [external calibration probes](gallery_cal.md), this proxy uses only the 22 packed entries and shared model.
+
+Freeze [two-way](two_way.md) 2026. Form a symmetric proxy with the fitted linear head. For each DINO, SigLIP and patch block use signed dot product divided by bit count without agreement compensation. Use absolute differences of height, vertical midpoint, mean four-bin shape distance and six appearance channels averaged over two quantiles, all in byte units with the same scaled logarithms. Exclude invalid and self matches. Use maximum or mean of best four, zero for insufficient neighbors. Subtract weight times proxy from each candidate after both external offsets, before ranking. Compare zero with positive and negative 0.125 and 0.25 per neighborhood. No recursion or persistent scores.
+
+Refit first calibration gates separately (24/6116, independent half-gap confidence allowing 2/236). Report zero parity, first and rolling counts, rank changes, unknown winners above versus below gallery median density, and gallery-conditioned pair errors separately from original rates. Do not use evaluation probes for density or thresholds. A positive penalty may suppress real twins, a negative one may reward impostors. The head learned different query features. No reserve use.
