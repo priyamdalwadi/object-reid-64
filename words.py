@@ -39,7 +39,22 @@ def encode(pack,hist,probe=None):
     planes=(digits[:,:,None]>>shifts)&1
     codes=np.packbits(planes.reshape(len(avg),96),axis=1)
     assert codes.shape==(len(avg),12)
+    metric=pack[0].get('palette_metric','bc')
+    views=metric.startswith('views-')
+    if views:
+        import palette_views
+        assert bins==24
+        base=pack[-1].copy()
+        active=base.any(1)
+        base[active,60:64]=palette_views.code(e[active])
+        pack=(*pack[:-1],base)
     (x,valid),r=compare_panel(pack,{},-1,False,codes)
+    if views:
+        r,field=r
+        assert np.array_equal(field,base[:,60:64])
+        x[:,:,4]=0
+        mode=metric.split('-')[1]
+        metric='log'
     unpacked=np.unpackbits(r,axis=1).reshape(len(r),bins,bits)
     decoded=(unpacked<<shifts).sum(2,dtype='u1')
     good=pack[-1].any(1)
@@ -48,7 +63,6 @@ def encode(pack,hist,probe=None):
     assert np.allclose(np.linalg.norm(unit,axis=1),decoded.any(1))
     query=hist[1::2] if probe is None else probe
     similarity=np.sqrt(query)@unit.T
-    metric=pack[0].get('palette_metric','bc')
     if metric in ('hellinger','log'):
         gap=1-similarity.clip(0,1)
         similarity=1-(np.sqrt(gap) if metric=='hellinger' else np.log1p(20*gap)/np.log(21))
@@ -64,6 +78,8 @@ def encode(pack,hist,probe=None):
             similarity=np.divide(2*p*q,denom,out=np.zeros_like(denom),where=denom>0).sum(2)
     else:
         assert metric=='bc'
+    if views:
+        similarity=palette_views.score(unit,field,query,similarity,mode)
     assert np.isfinite(similarity).all()
     return (np.dstack([x,similarity]),valid),decoded
 
