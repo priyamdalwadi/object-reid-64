@@ -22,3 +22,17 @@ Training only gained 487 and lost 157 hits but exceeded the unfamiliar budget by
 ## Follow-up on hard positive cases
 
 Both agents approved pairing training-only augmentation with the four previously defined [positive tail objectives](failure.md). Repeat training only with negative 5% loss. Compare 15% and 30% positive tails on rows and on identity means using equal positive weight per eligible identity in those four arms. Keep the original cross-fitted scorer inputs native, unique fit ID offsets by group, unchanged scales and gates. Verify parity and convergence. Track both-view hits, never-correct objects and the same width subgroup. Additional pressure on difficult positives might suppress easy matches. No new identities or reserve access.
+
+### Positive tail results
+
+Run [id_risk.py](id_risk.py) with --augmented after warp.py. [Counts](warp-risk.csv) and [fit diagnostics](warp-risk-fit.csv). Training-only control counts reproduced. All 15 fits converged with maximum absolute gradient below 5.7e-7. Enrollment remains 64 bytes and inference uses one native global pass per backbone.
+
+| Training objective | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 | Large change /2420 | Both /9240 | Never /420 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original augmented |103|10|13983|1007|4334|725|6403|68|
+| Row 15% |103|12|13904|862|5016|668|6364|67|
+| ID 15% |104|12|13878|854|4950|659|6333|67|
+| Row 30% |104|11|13920|961|5016|719|6325|66|
+| ID 30% |104|11|13920|954|5016|719|6325|66|
+
+Both 30% arms reached 75.32% and ranked 18107 queries first. ID30 reduced unfamiliar accepts by 53 against the training-only control while losing 63 hits. Panel zero still passed 448/33040 unfamiliar probes (1.36%) and had 14 accepted wrong known decisions. The first galleries missed both recognition and unfamiliar targets. Relative to the unaugmented scaled log control, ID30 gained 267 hits at the cost of 73 additional unfamiliar accepts and 902 additional wrong pairs. This is a comparison on overlapping development shifts. No claim of independent validation.

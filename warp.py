@@ -5,7 +5,7 @@ from extent import (np,ROOT,BASE,save,csv,threadpool_limits,build,frames,subset,
 from record64 import normalize
 
 
-def run():
+def run(review=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz'))
@@ -29,6 +29,8 @@ def run():
         width=np.log(warp['width'][test].clip(1))
         large=abs(width[:,1::2]-width[:,::2].mean(1,keepdims=True))>=np.log(2)
         for mode,(source,aug) in modes.items():
+            if review and mode not in ('original','augment'):
+                continue
             ref=subset(source,frames(refs))
             bank=[]
             groups=[(x,cache) for x in (variants if aug else [source])]
@@ -58,6 +60,8 @@ def run():
                 baseline=hit
             eligible=ev[1][np.arange(280),np.arange(280)//2].reshape(140,2)
             flags=(large&eligible)[(np.arange(140)[:,None]+np.arange(22))%140].reshape(140,44)
+            if review and mode=='augment':
+                review(i,fit,ca,ev,flags)
             for scope,n in [('first',1),('all',140)]:
                 d=audit(block[:n],'sum',t,h)
                 d['ties']=ties(block[:n])
@@ -70,6 +74,8 @@ def run():
                          large_lost=(~hit&baseline&flags)[:n].sum())
                 rows.append(dict(mode=mode,scope=scope,panel=i,t=t,h=h,**d))
         print('done',i,flush=True)
+    if review:
+        return
     for mode in modes:
         for scope in ['first','all']:
             group=[r for r in rows if r['mode']==mode and r['scope']==scope]
