@@ -75,7 +75,7 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 packed=(model_data,*packed[1:])
             if dual is not None and suffix_bits:
                 from dual_score import merge
-                aux=build(alt_ref,alt[0],frames(group),cache,alt_map) if local_source is not None else None
+                aux=build(alt_ref,alt[0],frames(group),cache,alt_map,projections) if local_source is not None else None
                 packed=merge(packed,aux,suffix_bits,branch)
             return packed
         bank=[]
