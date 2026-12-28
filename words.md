@@ -25,3 +25,19 @@ Every variant lost hits and increased unfamiliar accepts across shifts. The 96-b
 ## Follow-up on patch interactions
 
 Two reviewers approved the full control and six comparisons using the same cached patches and folds. Inspired by [compact bilinear pooling](https://www.cv-foundation.org/openaccess/content_cvpr_2016/html/Gao_Compact_Bilinear_Pooling_CVPR_2016_paper.html), draw two successive 768 by 96 Gaussian float32 matrices A and B with NumPy default seed 2026 shared across layers and folds. At each block compare mean(XA) with mean((XA) times (XB)), multiplying elementwise before averaging. Subtract the supported setup role mean in each projected space. Unit normalize each view. Empty or zero queries give zero. Average opposing enrollment vectors and pack 96 signs with zero positive. Retain baseline invalid handling. Assert nondegenerate eligible enrollment vectors. Use continuous query cosine to decoded signs, one extra feature. Refit identically. Record balance, duplicate codes and ties. Interactions might retain texture but 96 products could be noisy.
+
+### Patch pooling results
+
+[Runner](patch_product.py), [counts](patch-product.csv) and [diagnostics](patch-product-cost.csv). Every control count reproduced. Of the 420 records, 417 were valid. Within each panel there were no duplicate valid patch codes, no constant bits across valid records and no ties at an eligible top score. Positive signs ranged from 46.9 to 51.9 percent of active bits by panel and arm. The extra shared float32 projection uses 294912 bytes for mean or 589824 for product, plus 768 bytes for the two role means.
+
+| Block and statistic | First correct /132 | First unfamiliar /708 | Correct /18480 | Unfamiliar /99120 | False pairs /2568720 |
+|---|---:|---:|---:|---:|---:|
+| Control |99|4|13175|752|6028|
+| 6 mean |97|5|13164|810|6666|
+| 6 product |99|7|13268|1017|6754|
+| 9 mean |99|5|13171|859|6930|
+| 9 product |99|3|13044|728|7392|
+| 12 mean |101|6|13264|830|5236|
+| 12 product |99|5|13002|872|5588|
+
+Block 12 mean gained 89 hits over its matched control, with 78 more unfamiliar accepts and 792 fewer false pairs. It ranked 17965 first but rejected 3332 correct leaders on raw score and 1369 on confidence. Panel zero still accepted 363/33040 unfamiliar probes. It gained only five hits over the earlier hard mining arm, which used a different training recipe. Block 6 product exceeded the pooled unfamiliar limit. Overlapping shifts and repeated development comparisons preclude a claim of reliable improvement.
