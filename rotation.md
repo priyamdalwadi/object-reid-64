@@ -35,3 +35,13 @@ All original arms had 25/27434 wrong pairs. Equal-category all-shift rates (corr
 [Open-Set Biometrics](https://www.cvlab.cse.msu.edu/pdfs/Su_Kim_Liu_Jain_Liu_OpenSet.pdf) motivates separating identification from rejection. Two reviewers approved a retrospective comparison of top plus half gap, logistic confidence on top, gap and winning six channels, and that head plus context. Context uses mean and population SD of 21 rival logits (SD floor 1e-6) and maximum and mean 384-bit agreement of the winner with the 21 other records in the current gallery. No persistent context or extra per-object fields. Same uniform pair model. Calibration on all wrong exposures at strict 0.8% and separately on all unfamiliar confidence scores at strict 0.9% using the weighted rule above. No reassignment, reject ties.
 
 For outer category A and inner calibration category B, train winner head from remaining categories C with pair models excluding A,B,C. Score B with pair model excluding A,B. For final fit omit B from these exclusions. Fit-only standardization and L2 logistic mass 24 at each stage. Balance categories then panels, half weight known and half absent, uniform within role and shift. Label wrong known winners negative. Expect context to help when the enrolled gallery contains near duplicates, with risk of overfitting category density. Report original and all correlated shifts.
+
+[Code](context_gate.py), [summary](context-summary.csv), [paired shift rows](context-shifts.csv). Run context_gate.py from CameraLab with rotation caches. All 1047 shifts matched across arms on raw cutoff, denominators, rank, raw errors and raw correct. Raw pair errors were 127/27434 initially and 18167/2936626 across shifts.
+
+| Confidence | First correct /440 | First unfamiliar /827 | All correct /46068 | All unfamiliar /89509 | Passes /1047 |
+|---|---:|---:|---:|---:|---:|
+| Top plus half gap |297|4|28730|430|98|
+| Learned winner |300|5|29305|427|100|
+| With context |292|5|28326|428|94|
+
+Equal-category all-shift rates were respectively 63.49%, 0.996%, 0.790% for the fixed gate, 64.42%, 1.007%, 0.790% for learned and 62.16%, 0.878%, 0.790% with context. Adding context lost 979 accepted hits and added one unfamiliar error. The raw floor retained 42103 correct winners but does not enforce the unfamiliar budget by itself. Learned winner rejected another 12798 of these. No arm qualifies. Different pair and unfamiliar calibration budgets preclude attributing differences from the brand study to training alone. The original rotation baseline still has higher pooled recognition. No independent holdout used.
