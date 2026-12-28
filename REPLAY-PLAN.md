@@ -1,0 +1,5 @@
+# Matched controller replay plan
+
+Two independent reviews before camera-free testing require pixel-identical lossless 192 by 144 BGR inputs, 20 ordered captures including three backgrounds, incomplete and tampered input rejection, one detector pass per object capture and shared features. Expect identical repeated decisions excluding timings. Test original six-bit chroma separately from the guarded variant. Independent galleries each have 64 bytes per object per method. Missing detections cannot count as correct rejections.
+
+For the physical pilot, A is the black mug, B the white controller and C the unfamiliar black controller. Controllers off, face up, arrow through grip gap. Enroll A and B at estimated 0, 20, 50 and 70 degrees. Test at estimated 160 under normal light, changed light and steady side flashlight. Fixed threshold and a single capture per pose even on detector failure. Predict better rejection with masks than boxes. Background and glare can defeat the brightness check. Report known hits out of six, false accepts over scored C trials and coverage. Three C tests cannot establish a sub-1% rate. Keep images and raw logs local.
