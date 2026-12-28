@@ -27,7 +27,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False):
+def load_inputs(expand=False,with_gallery=False,selector=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     tok=dict(np.load(ROOT/'words-12.npz'))
@@ -47,9 +47,10 @@ def load_inputs(expand=False,with_gallery=False):
         for held in [*np.split(learn,4),None]:
             other=learn if held is None else np.setdiff1d(learn,held)
             mapping=estimate(ref,[(v,cache) for v in variants],other,i,0,[])['discriminant']
+            projections=None if selector is None else selector(i,held,other,ref,raw,cache,mapping,test)
             for g in ([held] if held is not None else [cal,test]):
                 ix=frames(g)
-                pack=build(ref,raw,ix,cache,mapping)
+                pack=build(ref,raw,ix,cache,mapping,projections)
                 bank.append(encode(pack,values[ix])[0])
                 if held is None:
                     packs.append((pack,values[ix]))
@@ -65,13 +66,13 @@ def load_inputs(expand=False,with_gallery=False):
         large=abs(width[:,1::2]-width[:,::2].mean(1,keepdims=True))>=np.log(2)
         eligible=ev[1][np.arange(280),np.arange(280)//2].reshape(140,2)
         flags=(large&eligible)[(np.arange(140)[:,None]+np.arange(22))%140].reshape(140,44)
-        support=build(ref,raw,frames(refs),cache,mapping)
+        support=build(ref,raw,frames(refs),cache,mapping,projections)
         patch=values[frames(refs)[1::2]]
         if expand:
             cohorts={'setup':(support,patch)}
             for key,g in [('small',learn[::8]),('all',learn)]:
                 assert not np.intersect1d(g,np.r_[refs,cal,test]).size
-                cohorts[key]=(build(ref,raw,frames(g),cache,mapping),values[frames(g)[1::2]])
+                cohorts[key]=(build(ref,raw,frames(g),cache,mapping,projections),values[frames(g)[1::2]])
             if with_gallery:
                 yield i,model,scale,ca,ev,flags,packs,cohorts,values[frames(learn)]
             else:

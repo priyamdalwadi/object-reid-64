@@ -37,7 +37,7 @@ def band_pair(v):
     return code(mu),code(v[1::2])
 
 
-def build(ref,source,idx,cache,maps=None):
+def build(ref,source,idx,cache,maps=None,projections=None):
     a,_=transform(ref,subset(source,idx),4,.5)
     if maps is not None:
         for key,matrix in maps.items():
@@ -49,7 +49,7 @@ def build(ref,source,idx,cache,maps=None):
     use=cache['valid'][idx]
     p[~use]=1
     valid=use.reshape(-1,4)[:,::2].all(1)
-    m,blob,_=enroll(ref,subset(a,slice(0,None,2)),p[::2])
+    m,blob,_=enroll(ref,subset(a,slice(0,None,2)),p[::2],projections)
     r=np.frombuffer(record(blob,v[::2],'combined'),'u1').reshape(-1,64).copy()
     r[~valid]=0
     return m,subset(a,slice(1,None,2)),p[1::2],v[1::2],use[1::2],r

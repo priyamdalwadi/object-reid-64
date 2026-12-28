@@ -11,8 +11,13 @@ def profiles(z,v):
     return np.concatenate([z.reshape(-1,4,4),v.reshape(-1,4,4)[:,:,:2]],axis=2)
 
 
-def enroll(ref,d,p):
+def enroll(ref,d,p,projections=None):
     m=center(subset(ref,slice(0,None,4)),.5)
+    if projections is not None:
+        for key,projection in projections.items():
+            name=key+'_proj'
+            m[name]=m[name].copy()
+            m[name][:,:projection.shape[1]]=projection
     cos=[]
     for k in WIDTHS:
         mu=ref[k][::2].mean(0)
