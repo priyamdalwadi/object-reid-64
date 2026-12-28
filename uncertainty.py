@@ -13,6 +13,15 @@ def profiles(z,v):
 
 def enroll(ref,d,p,projections=None):
     m=center(subset(ref,slice(0,None,4)),.5)
+    if isinstance(projections,tuple):
+        seed,codec=projections
+        m=dict(m,codec=codec)
+        projections={}
+        for k in WIDTHS:
+            prev=m[k+'_proj']
+            projections[k]=np.random.default_rng(seed).normal(size=prev.shape).astype('f')
+            if seed==2026:
+                assert np.array_equal(prev,projections[k])
     if projections is not None:
         for key,projection in projections.items():
             name=key+'_proj'
@@ -32,6 +41,20 @@ def enroll(ref,d,p,projections=None):
     detail=np.hstack([128+np.rint(127*np.stack(cos,axis=1)),1+np.rint(dev)]).clip(1,255)
     r=np.hstack([code[:,:20],code[:,32:44],mean[:,:,:4].reshape(-1,16),
                  mean[:,:,4:].reshape(-1,8),detail]).astype('u1')
+    if m.get('codec','full')!='full':
+        pos=0
+        for k,w in WIDTHS.items():
+            mu=m[k+'_mean']
+            e=normalize(d[k]-mu).reshape(len(r),2,-1).mean(1)
+            y=normalize((e+mu)-mu)@m[k+'_proj']
+            assert np.array_equal(r[:,pos:pos+w],np.packbits(y[:,:8*w]>=0,axis=1))
+            y=y[:,:4*w].astype(float)
+            rms=np.sqrt((y*y).mean(1,keepdims=True))
+            high=(abs(y)>=rms)&(rms>0)&(m['codec']=='two')
+            bits=np.hstack([y>=0,high])
+            r[:,pos:pos+w]=np.packbits(bits,axis=1)
+            assert np.array_equal(bits,np.unpackbits(r[:,pos:pos+w],axis=1))
+            pos+=w
     assert r.shape==(len(p)//2,64)
     for k in WIDTHS:
         m[k+'_mean']=ref[k][1::2].mean(0)
@@ -46,8 +69,14 @@ def compare(m,blob,q,p,mode):
     terms=[]
     for k,w in WIDTHS.items():
         signs=np.unpackbits(r[:,pos:pos+w],axis=1).astype(float)*2-1
-        u=normalize(normalize(q[k]-m[k+'_mean'])@m[k+'_proj'][:,:8*w])
-        terms.append(u.astype(float)@signs.T/np.sqrt(8*w))
+        width=8*w if m.get('codec','full')=='full' else 4*w
+        u=normalize(normalize(q[k]-m[k+'_mean'])@m[k+'_proj'][:,:width])
+        if width==8*w:
+            terms.append(u.astype(float)@signs.T/np.sqrt(width))
+        else:
+            polarity,magnitude=np.split(signs,2,axis=1)
+            assert m['codec']=='two' or (magnitude==-1).all()
+            terms.append(u.astype(float)@normalize(polarity*(1+.5*magnitude)).T)
         pos+=w
     neural=np.dstack(terms)
     target=np.concatenate([r[:,32:48].reshape(-1,4,4),r[:,48:56].reshape(-1,4,2)],axis=2)
