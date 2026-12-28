@@ -21,3 +21,15 @@ The half-strength four-direction arm gained 414 correct trials but admitted 78 m
 ## Profile variability
 
 Two reviewers approved this follow-up before fitting. Motivated by [cross-view metric learning](https://openaccess.thecvf.com/content_cvpr_2015/papers/Liao_Person_Re-Identification_by_2015_CVPR_paper.pdf) and [covariance shrinkage](https://scikit-learn.org/stable/modules/covariance.html). Return to N2P0. Add one distance channel learned on each panel's twelve setup IDs, with no change to the 64 bytes. Use the same 24 profile components in query minus decoded enrollment order, with opposing enrollment codes averaged then rounded. Assert valid masks. Weight both sides and every setup ID equally. Fit population mean and covariance on these 24 residuals only. Use raw or signed log1p of absolute residuals. Keep diagonal only or shrink 75% toward diagonal. Add one squared input unit to the diagonal for raw, log(2) squared for transformed. Add log1p of squared Mahalanobis distance divided by 24, using a Cholesky solve. Same score training, folds, nested gates, correlated shifts and control parity. Report shared parameter bytes and category risks. Twelve independent IDs may poorly estimate rare deviations.
+
+[Code](profile_metric.py), [panel counts](profile-metric-summary.csv) and [all shifts](profile-metric-shifts.csv). Run profile_metric.py --extract from CameraLab after reference_quantiles.py and signed_extract.py. The 480 setup photos yielded complete profiles. The 22 control summaries matched. The additional mean and dense Cholesky factor are 4800 bytes per panel in float64. The diagonal version could use 384 bytes with vector storage. These exclude temporary arrays and the extra shared score coefficient. No per-object increase.
+
+| Profile metric | Original correct /440 | Original unfamiliar /827 | Correct /46068 | Unfamiliar /89509 | Wrong pairs /2936626 | Worst unfamiliar | Worst false pairs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Control |350|9|34641|676|7174|4.05%|0.81%|
+| Raw diagonal |349|10|34410|790|7563|4.05%|0.52%|
+| Raw shrinkage |347|10|34095|775|7573|4.31%|0.52%|
+| Log diagonal |346|10|34535|755|7586|3.91%|0.62%|
+| Log shrinkage |343|10|34141|718|7615|3.91%|0.57%|
+
+All four added distances lost correct trials and increased both pooled error counts. Stools had the highest unfamiliar rate in all settings. Planters had the highest pair error for the control and stools for the four alternatives. Neither experiment establishes a deployment gain. All results reuse prior development objects.
