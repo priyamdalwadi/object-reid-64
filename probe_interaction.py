@@ -30,10 +30,10 @@ def fit(source,target):
     return {arm:solve(arm) for arm in ['cyclic','square','product','both']}
 
 
-def evaluate(build,prefix,prior='probe-gallery',control='cyclic'):
+def evaluate(build,prefix,prior='probe-gallery',control='cyclic',extra_inputs=None):
     gs.rows,gs.audit=[],[]
     logs=[]
-    for fold,source,target,cal,panels in samples([.5],enrich):
+    for fold,source,target,cal,panels in samples([.5],enrich,extra_inputs):
         configs=build(source,target)
         before={}
         for arm,predict in configs.items():
@@ -54,13 +54,16 @@ def evaluate(build,prefix,prior='probe-gallery',control='cyclic'):
             for k,(s,m,c,right,probe) in tests.items():
                 idx=2*probe+np.arange(probe.shape[1])%2
                 thin=panels[k][1][idx,0]<np.log(.5)
+                if extra_inputs is not None:
+                    thin=np.rint(4*panels[k][1][idx,-1]).astype(int)
+                    assert thin.min()>=0 and thin.max()<=4
                 accepted=(s.max(2)>=gate['t'])&(c>=gate['h'])
                 hit=accepted[:,:44]&right
                 err=accepted[:,44:]
                 if arm==control:
                     before[k]=hit,err
                 oldhit,olderr=before[k]
-                for h in (0,1):
+                for h in np.unique(thin) if extra_inputs is not None else (0,1):
                     a=thin[:,:44]==h
                     b=thin[:,44:]==h
                     logs.append(dict(fold=fold,arm=arm,category=k[0],start=k[1],thin=h,
@@ -80,6 +83,9 @@ def evaluate(build,prefix,prior='probe-gallery',control='cyclic'):
             assert all(total(k)==a[k] for k in ['known','absent','pairs'])
             if total('unknown')<=a['budget'] and total('false_pairs')<=a['cap']:
                 assert total('correct')<=a['correct']
+    if extra_inputs is not None:
+        for row in logs:
+            row['support']=row.pop('thin')
     save(ROOT/f'{prefix}.csv',gs.rows)
     save(ROOT/f'{prefix}-audit.csv',gs.audit)
     save(ROOT/f'{prefix}-paired.csv',logs)

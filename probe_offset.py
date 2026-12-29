@@ -42,8 +42,10 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios,enrich=None):
+def samples(ratios,enrich=None,extra_inputs=None):
     wh=np.load(ROOT/'probe-wh.npy')
+    if extra_inputs is not None:
+        wh=np.column_stack([wh,extra_inputs])
     codes=np.load(ROOT/'side-delta.npy')
     original=[]
     def attach(d,i):
@@ -77,6 +79,8 @@ def samples(ratios,enrich=None):
                                for k,_,_ in FIELDS])/np.sqrt(2)
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
             entry=combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
+            if extra_inputs is not None:
+                entry=entry[0],np.column_stack([x,size[:,2:]]),entry[2]
             return enrich(entry,z,u) if enrich else entry
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
