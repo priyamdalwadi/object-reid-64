@@ -37,6 +37,8 @@ def crop(im,rich=False,regions=False):
     lab=cv2.cvtColor(obj,cv2.COLOR_BGR2LAB)
     gray=cv2.cvtColor(obj,cv2.COLOR_BGR2GRAY).astype('f')
     edge=np.abs(cv2.Sobel(gray,cv2.CV_32F,1,0,ksize=3))/4
+    if regions==2:
+        return gray,edge,mask
     if regions:
         return lab,edge,mask
     if rich:
