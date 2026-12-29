@@ -32,7 +32,7 @@ def truth(z):
     return z[np.arange(len(z)),np.arange(len(z))//2].reshape(-1,2).mean(1)
 
 
-def run():
+def run(observer=None):
     cv2.setNumThreads(1)
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
@@ -123,6 +123,12 @@ def run():
         t=np.nextafter(np.sort(p)[-824],np.inf)
         h=np.nextafter(max(z[:,44:].max() for _,_,z,_,_ in blocks),np.inf)
         assert len(p)==411840 and (p>=t).sum()<=823 and np.isfinite(h)
+        if observer is not None:
+            def score_reference(d):
+                mat,units,_=features(d,arm=='base',pred)
+                z=design(mat)@weights
+                return z-factor*step*units if k else z
+            observer(arm,panels,t,h,y.mean(),score_reference)
         for key in test:
             group,cat,a=key
             z=panels[key]
