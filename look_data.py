@@ -84,6 +84,7 @@ def split():
 
 def features():
     order,families,digest=split()
+    assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     data=read('opposite')
     assert all(len(data[k])==2928 for k in ('low','sig','lab'))
     def fetch(idx):

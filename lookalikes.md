@@ -15,3 +15,16 @@ For each arm calibrate pooled over 40 cyclic galleries per panel with 22 enrollm
 The metadata audit over the complete catalog connected 732 different spins into 682 conservative components. All 2928 image hashes are distinct. Seven repeated components involve chair listings. Global joins can chain unrelated products via other categories even when original category-only screening kept them separate. Empty fields are ignored and brand alone is not a key. Component membership is not proof of physical identity.
 
 Both reviewers checked the correction before scoring. Place each repeated family in the original role of its globally lowest-hash member. Fill residual roles in train, calibration, evaluation order with remaining singletons sorted by hash per panel. Keep hash order within roles. All capacities fit. 92 assignments changed. The 240/240/252 spins now cover 192/239/251 families with zero shared families across roles. Report any evaluation within-family nonmates separately while keeping them in the main results. SHA256 of space-separated panel-major ordered spins is bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03.
+
+## Results
+
+[Training and evaluation](lookalikes.py) after [input audit](look_data.py), run from CameraLab with opposite.npz, ABO metadata and source images. [Per-panel counts](lookalikes.csv) and [fit diagnostics](lookalikes-fit.csv). All four heads converged, maximum gradient below 2.3e-8 and finite difference error below 1e-10. No within-family nonmate comparisons occurred inside evaluation galleries. The two related evaluation listings occur in separate panels.
+
+| Training negatives | First hits /264 | First unknown /240 | Rolling hits /11088 | Unknown /10080 | False pairs /454608 |
+|---|---:|---:|---:|---:|---:|
+| Mixed |257|7|10722|206|2332|
+| Within |259|7|10789|214|2398|
+| Four hard |260|5|10830|207|2574|
+| Smooth |261|6|10886|215|2464|
+
+Both hard and smooth ranked every enrolled rolling query first. None accepted an incorrect known ID. Smooth gained 164 net correct accepts versus mixed but added nine unfamiliar accepts. Its worst recognition panel was sofas (1715/1848), and tables had 73/1680 unfamiliar accepts. Every method exceeded 1% unfamiliar accepts in first and rolling galleries. These are same-category catalog results on previously examined objects, not a new independent pass.
