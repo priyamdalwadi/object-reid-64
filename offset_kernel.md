@@ -1,0 +1,5 @@
+# Nonlinear estimates of query difficulty
+
+[Kernel ridge regression](https://scikit-learn.org/stable/modules/kernel_ridge.html) allows nonlinear offsets without changing the fingerprint. Both reviewers approved and favor a wider kernel. Follow [within_offset](within_offset.md) controls, freezing both pair and spread models, same cyclic training inputs and targets, source weighting and ridge .1. Keep standardized aspect linear. Compare unit dual neural dot product to Gaussian exp((dot-1)/tau), or their sum, at tau 1 (primary all96 sum) and .25. Also scale the sum to the training-weighted centered trace of the original neural component. Center every kernel with training weights only and check the linear dual against original coefficients.
+
+Check rank, gap, bytes, calibrated and hindsight gates, trace, fit error, memory and prediction cost. Kernels can be expensive and narrow neighborhoods may overfit. Shared references are training products only. No evaluation gallery items added to the kernel. Same 387 development products, 64 bytes per enrollment, measured +/-90, first and rolling 22-entry galleries, >=85% accepted and <1% both errors. No new validation.
