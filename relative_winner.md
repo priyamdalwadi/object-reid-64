@@ -1,0 +1,5 @@
+# How do the nearest alternatives affect confidence?
+
+Two agents reviewed this development experiment. Motivated by [pairwise preference learning](https://www.cs.cornell.edu/people/tj/publications/joachims_02c.pdf), use differences of visual comparison vectors to predict confidence without changing the retrieval order. Repeat the [same training and evaluation](winner_trust.md) with the original rule and the 19-feature winner model. To the latter append 15 inputs comparing the winner with the raw runner-up, 15 comparing it with the mean of all 21 losers, or both sets. Subtract alternatives from winner before fitting any scaler. Require all 22 comparisons valid. Use stable sort, breaking runner ties by later gallery position. Reject winner ties. No target-dependent choice of rival.
+
+Keep the same category exclusions, weighting, L2, global pair floor and one-ID gate procedure. Verify both controls and unchanged pair errors and rank. Report paired changes and distinct offender shifts. Redundant channels may change effective regularization. No holdouts or extra per-object storage.

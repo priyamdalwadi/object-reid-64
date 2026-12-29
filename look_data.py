@@ -90,6 +90,14 @@ def features(with_encoder=False,with_groups=False):
     def fetch(idx):
         return subset(data,(idx.reshape(-1,1)*4+np.arange(4)).ravel())
     train=fetch(order[:,:40])
+    inputs=encoder(train)
+    result=inputs(train),[inputs(fetch(p[40:80])) for p in order],[inputs(fetch(p[80:])) for p in order],families
+    if with_groups:
+        return *result,lambda ix: inputs(fetch(ix)),order
+    return (*result,inputs) if with_encoder else result
+
+
+def encoder(train):
     m=dict(mean=np.zeros(15),scale=np.ones(15),weights=np.zeros(15),offset=0.)
     for k,w in [('low',256),('sig',128)]:
         x=train[k]
@@ -102,7 +110,4 @@ def features(with_encoder=False,with_groups=False):
         _,x=compare(m,blob,q)
         assert np.isfinite(x).all() and (x[:,:,-1]>0).all()
         return x
-    result=inputs(train),[inputs(fetch(p[40:80])) for p in order],[inputs(fetch(p[80:])) for p in order],families
-    if with_groups:
-        return *result,lambda ix: inputs(fetch(ix)),order
-    return (*result,inputs) if with_encoder else result
+    return inputs
