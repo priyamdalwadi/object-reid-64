@@ -26,7 +26,7 @@ def source_check():
     assert len(ids)==732 and ids==seen
 
 
-def run(omit,expand,fam,results,audit):
+def run(omit,expand,fam,results,audit,observe=None):
     short=True
     checks=[]
     print('exclude',omit,flush=True)
@@ -79,6 +79,9 @@ def run(omit,expand,fam,results,audit):
                         return s,m,confidence,right,probe
                     tests={k:predict(v,panels[k]) for k,v in data.items()}
                     cb=[predict(v,e) for v,e in zip(training,cal)]
+                    if observe:
+                        observe(fold,omit,cb,tests,cal,panels)
+                        continue
                     arm={0:'margin_add_id2',1:'margin_add_id2_x0.5'}.get(mix,'mix'+str(mix))
                     hits,neg,raw,t,h=grouped(cb)[2]
                     check=count(((i%6,v) for i,v in enumerate(cb)),t,h)
