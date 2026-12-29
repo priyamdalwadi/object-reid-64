@@ -21,7 +21,7 @@ def combine(z,u):
     return out,(orig,second,gap,lead)
 
 
-def prepare(attach=lambda d,i:d):
+def prepare(attach=lambda d,i:d,reference_output=None):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -57,6 +57,8 @@ def prepare(attach=lambda d,i:d):
         audit=list(csv.DictReader(f))
     assert len(audit)==8 and all(r['single']==r['n'] for r in audit)
     assert len(refs)==4 and all(len(v['low'])==48 for v in refs)
+    if reference_output is not None:
+        reference_output.extend(refs)
     model=dict(mean=np.zeros(15),scale=np.ones(15),weights=np.zeros(15),offset=0.)
     logs=[]
     transforms={}
