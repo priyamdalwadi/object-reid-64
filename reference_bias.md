@@ -1,0 +1,7 @@
+# Can twelve separate products correct a category offset?
+
+Both agents reviewed this development diagnostic. [Score calibration under domain mismatch](https://www.vut.cz/www_base/vav_priloha.php?prilohaID=279314&vavID=146391) motivates estimating a category shift. We use labeled setup examples. The [prediction audit](expected_view.md) found a large bias on pillows. Correcting genuine scores could also raise the impostor tail.
+
+Freeze base, padded, full agreement and full joint models and thresholds. Use the [existing reference products](richer_training.md), 12 per extra category in separate metadata families. For each record use the mean of both perpendicular genuine logits after any stored adjustment, minus the training genuine mean for that model. Average over starts 0 and 90 and then the twelve products. For every evaluation start subtract zero, half or all of that single category residual from all pair scores. Use the gallery category at setup only. No query-based selection. Retain numeric gates and verify identical ranking, gap and tie decisions. One shared float64 offset per category and model. No extra record bytes.
+
+Verify original gallery counts, reference roles, hashes and family separation. Report variation across reference products, first and rolling results by category and angle and separate cardinal and oblique totals. All 387 products are previously studied development objects. Require 85% accepted at labeled +/-90 degrees and below 1% each for false pairs and unfamiliar accepts. No new validation or exclusions.
