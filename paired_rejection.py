@@ -88,6 +88,8 @@ class Paired:
             sizes=np.bincount(owners,minlength=240)
             wd=1/sizes[owners]
             d=good[valid]-bad[valid]
+            if hasattr(self,'mine') and arm.startswith(('type','pooled')):
+                d,wd=self.mine(arm,group,peak,valid,good,bad,wd)
             if arm.startswith('double'):
                 w=w*(1+(sizes[i]>0).astype(int))
                 wd=np.zeros_like(wd)
@@ -95,7 +97,7 @@ class Paired:
             p=solve(norm,b,w,d,wd)
             logs.append(dict(category=self.cat,fold=self.fold,arm=arm,excluded=group,
                 spins=len(np.unique(i)),no_pair=len(np.unique(i))-len(np.unique(owners)),
-                images=len(np.unique(image)),paired=len(d),tied=((m>1)&valid).sum(),
+                images=len(np.unique(image)),paired=valid.sum(),tied=((m>1)&valid).sum(),
                 mass=w.sum()+wd.sum(),norm=np.linalg.norm(p[:-1])))
             return lambda q:scale.transform(q[:,:width])@p[:-1]+p[-1]
         pred=np.full(len(y),np.nan)
