@@ -1,0 +1,7 @@
+# Multiple starting angles during training and calibration
+
+[Viewpoint-aware ReID](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhou_Viewpoint-Aware_Attentive_Multi-View_CVPR_2018_paper.pdf) motivates studying viewpoint variation. Here use actual [ABO spin frames](azimuth.md) for data augmentation with no extra views at inference. Two reviewers approved four development arms. Cross original versus all four starting angles for smooth training with original versus all four for calibration.
+
+Only retrieve new views for the 240 original training and 240 calibration spins. Verify family separation, image hashes and angle order. Stop on missing files or cross-ID collisions. Keep training means and scaler at their original values. Average the smooth loss over equally weighted starting angles and probes. Use 39 same-panel, same-start nonmates per probe and unchanged squared penalty over 960. Allow 823 or 3294 pair passes on 411840 or 1647360 calibration comparisons. Require confidence above every unique unfamiliar calibration winner across included starts. Keep 64 bytes per enrollment and both individual 90-degree probes.
+
+Verify original fixed and azimuth decisions, then report all arms on identical 387 development spins at all four starting angles. Report matched gains and losses, worst starts, and original 252 at zero separately. Do not select the best orientation per object. The repeated angles are dependent. Extra training might help viewpoint transfer while more calibration extremes could make rejection too strict.
