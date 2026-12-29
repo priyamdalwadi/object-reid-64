@@ -1,0 +1,5 @@
+# Learning when to trust the leading score
+
+[Quality-dependent fusion](https://www.sciencedirect.com/science/article/pii/S0031320309003495) motivates conditioning the verifier on the lead or top score. Reproduce [cue_rivals](cue_rivals.md) four-start margin and rank controls. Add standardized 34 base and 56 rival fields times tanh of the training-standardized primary gap (primary rank), top score, or both. Keep existing spread terms. Original winners, deleted offsets and training-only scaling for fitting. Apply to reranked winners. Use the original joint calibration with 17 unfamiliar accepts per 34560 and 8236 pair passes per 1647360.
+
+Both reviewers favor gap alone and flag overfitting. Verify zero interaction parity, check score drift and local sensitivity to increasing the gap with other fields fixed. Report switched-winner changes. Same 387 development products, measured +/-90, first and rolling 22-entry galleries, 64 bytes, >=85% correct accepted and both error rates <1%. No independent claims.
