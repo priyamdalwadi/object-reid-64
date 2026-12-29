@@ -7,7 +7,7 @@ def scores(z,k):
     n=z.shape[1]
     ids=(np.arange(n)[:,None]+np.arange(n))%n
     probe=np.repeat(ids,2,axis=1)
-    s=z[2*probe+np.arange(2*n)%2,ids[:,None,:22]]
+    s=z[(2*probe+np.arange(2*n)%2)[:,:,None],ids[:,None,:22]]
     assert s.shape==(n,2*n,22) and np.isfinite(s).all()
     mask=probe[:,:,None]!=ids[:,None,:22]
     assert mask.sum()==n*(2*n*22-44)
