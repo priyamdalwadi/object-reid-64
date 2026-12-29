@@ -1,0 +1,3 @@
+# Complete quarter turn eligibility
+
+Two agents reviewed this pose-only extension of the [T-LESS audit](tless_inventory.md). Retain mode 0 for full object coverage. Test all 18 distinct quartets per object and elevation. In each 72-frame block require all four directed adjacent rotations (including wraparound) within one degree of 90 and their signed axes within one degree of the block axis. Require both opposite pairs within one degree of 180. Require at most one degree of camera center elevation variation over the quartet in object coordinates. List every eligible within-block start, overlapping failure counts and coverage by elevation. No images, no recognition test. Do not remove difficult objects to qualify a setting.
