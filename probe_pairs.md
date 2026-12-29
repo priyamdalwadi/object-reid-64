@@ -1,0 +1,5 @@
+# Which unfamiliar searches drive errors?
+
+Two reviewers approved a frozen [cyclic](probe_gallery.md) audit. As in [Doddington et al.](https://www.isca-archive.org/icslp_1998/doddington98_icslp.pdf), check concentration rather than assuming interchangeable searches. Verify original counts at stored thresholds. Count directed pairs, reciprocal pairs, distinct query hashes, multi-start pairs and exposure counts when source is absent and destination enrolled. Report top-five share and pooled rate within affected pairs, which is selection biased.
+
+For unfamiliar accepts compare the winner's corrected raw score to the absent mate hypothetically available at the same start. Separate ties. Keep observed winners and thresholds fixed, and count correct known and unfamiliar accepts relying on the half-gap bonus. Break results down by category, fold and crop width below half height. No refit of cutoffs, exclusions or independent data. The gallery does not see absent mates. Same 64-byte records and +/-90 probes.
