@@ -28,7 +28,7 @@ def raw_offsets(pack,values,model,scale,banks,side,means):
     return offsets,scores,use,perf_counter()-start
 
 
-def run():
+def run(observer=None):
     rows=[]
     logs=[]
     memo={'level_logs':[]}
@@ -38,6 +38,8 @@ def run():
     bounds,details,_=extract(old)
     prior={(r['mode'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'nested-levels.csv').open())}
     for mode in ['PP16-native','GP16-native','PP16-nested-relative']:
+        if observer and mode.startswith('GP'):
+            continue
         nested='nested' in mode
         banks=[]
         ids=[]
@@ -61,60 +63,65 @@ def run():
                            dual=('original',0,None,memo))
         for i,model,scale,ca,ev,flags,packs,cohorts,values in source:
             assert np.array_equal(ids,split(old,i)[1]) and len(banks)==4
-            extra=0
-            for bank,hist,mapping in banks:
-                m=bank[0]
-                extra+=sum(a.nbytes for a in mapping.values())
-                extra+=sum(b.nbytes for b,w in m['pyramid'].values() if b is not None)
-                if nested:
-                    extra+=m['levels'].nbytes
-            results={w:[] for w in [0.,.5,1.]}
-            for stage,data,(pack,hist),side in zip(['cal','eval'],[ca,ev],packs,queries):
-                off,_=candidate_scores(pack,hist,*cohorts['setup'],model,scale)
-                s=adjust(masked(model,data),.25*off['maximum'])
-                offsets=[]
-                for label,parts in [('final',[(cohorts['all'][0],values,None)]),('cross',banks)]:
-                    q,z,use,elapsed=raw_offsets(pack,hist,model,scale,parts,side,means)
-                    if offsets:
-                        assert np.array_equal(z>MASK,mask)
-                    mask=z>MASK
-                    offsets.append(q)
-                    # Stable ties for diagnostic membership only.
-                    winners=np.argsort(-z[use],axis=1,kind='stable')[:,:4]//32
-                    for j,v in enumerate(np.split(z,4,axis=1)):
-                        valid=v[v>MASK]
-                        logs.append(dict(mode=mode,panel=i,stage=stage,bank=label,group=j,
-                                         pairs=len(valid),mean=valid.mean(),sd=valid.std(),
-                                         p99=np.percentile(valid,99),top4_share=(winners==j).mean(),
-                                         fallback=(pack[4]&~use).sum(),offset=q[use].mean(),
-                                         extra_bytes=extra if label=='cross' else 0,seconds=elapsed))
-                a,b=offsets
-                for w,pair in results.items():
-                    adjusted=np.where(data[1],s-.25*((1-w)*a+w*b)[:,None],s)
-                    verify(s,adjusted)
-                    pair.append(adjusted)
-            for w,(c,e) in results.items():
-                cal=[gallery(c,0)[:2]]
-                t=np.nextafter(np.sort(measurements(cal)[2])[-25],np.inf)
-                h=gates(cal,.5)[1]
-                block=trials(e,140)
-                hit,err,detail=outcomes(block,t,h)
-                if w==0:
-                    ref,base,previous=hit,err,detail
-                assert np.array_equal(previous[1],detail[1])
-                assert np.array_equal(previous[2]==previous[3],detail[2]==detail[3])
-                for scope,n in [('first',1),('all',140)]:
-                    d=audit(block[:n],'sum',t,h)
+            if observer:
+                observer(mode,i,model,scale,ca,ev,packs,cohorts,banks,queries,means)
+            else:
+                extra=0
+                for bank,hist,mapping in banks:
+                    m=bank[0]
+                    extra+=sum(a.nbytes for a in mapping.values())
+                    extra+=sum(b.nbytes for b,w in m['pyramid'].values() if b is not None)
+                    if nested:
+                        extra+=m['levels'].nbytes
+                results={w:[] for w in [0.,.5,1.]}
+                for stage,data,(pack,hist),side in zip(['cal','eval'],[ca,ev],packs,queries):
+                    off,_=candidate_scores(pack,hist,*cohorts['setup'],model,scale)
+                    s=adjust(masked(model,data),.25*off['maximum'])
+                    offsets=[]
+                    for label,parts in [('final',[(cohorts['all'][0],values,None)]),('cross',banks)]:
+                        q,z,use,elapsed=raw_offsets(pack,hist,model,scale,parts,side,means)
+                        if offsets:
+                            assert np.array_equal(z>MASK,mask)
+                        mask=z>MASK
+                        offsets.append(q)
+                        # Stable ties for diagnostic membership only.
+                        winners=np.argsort(-z[use],axis=1,kind='stable')[:,:4]//32
+                        for j,v in enumerate(np.split(z,4,axis=1)):
+                            valid=v[v>MASK]
+                            logs.append(dict(mode=mode,panel=i,stage=stage,bank=label,group=j,
+                                             pairs=len(valid),mean=valid.mean(),sd=valid.std(),
+                                             p99=np.percentile(valid,99),top4_share=(winners==j).mean(),
+                                             fallback=(pack[4]&~use).sum(),offset=q[use].mean(),
+                                             extra_bytes=extra if label=='cross' else 0,seconds=elapsed))
+                    a,b=offsets
+                    for w,pair in results.items():
+                        adjusted=np.where(data[1],s-.25*((1-w)*a+w*b)[:,None],s)
+                        verify(s,adjusted)
+                        pair.append(adjusted)
+                for w,(c,e) in results.items():
+                    cal=[gallery(c,0)[:2]]
+                    t=np.nextafter(np.sort(measurements(cal)[2])[-25],np.inf)
+                    h=gates(cal,.5)[1]
+                    block=trials(e,140)
+                    hit,err,detail=outcomes(block,t,h)
                     if w==0:
-                        assert all(d[k]==int(prior[mode,scope,str(i)][k]) for k in d)
-                    d.update(gain=(hit&~ref)[:n].sum(),loss=(~hit&ref)[:n].sum(),
-                             added=(err&~base)[:n].sum(),removed=(~err&base)[:n].sum())
-                    rows.append(dict(mode=mode,weight=w,scope=scope,panel=i,t=t,h=h,**d))
+                        ref,base,previous=hit,err,detail
+                    assert np.array_equal(previous[1],detail[1])
+                    assert np.array_equal(previous[2]==previous[3],detail[2]==detail[3])
+                    for scope,n in [('first',1),('all',140)]:
+                        d=audit(block[:n],'sum',t,h)
+                        if w==0:
+                            assert all(d[k]==int(prior[mode,scope,str(i)][k]) for k in d)
+                        d.update(gain=(hit&~ref)[:n].sum(),loss=(~hit&ref)[:n].sum(),
+                                 added=(err&~base)[:n].sum(),removed=(~err&base)[:n].sum())
+                        rows.append(dict(mode=mode,weight=w,scope=scope,panel=i,t=t,h=h,**d))
             banks.clear()
             ids.clear()
             queries.clear()
             means.clear()
             print(mode,i,flush=True)
+    if observer:
+        return
     assert len(rows)==54 and len(logs)==144
     save(ROOT/'bank-shift.csv',rows)
     save(ROOT/'bank-shift-cost.csv',logs)

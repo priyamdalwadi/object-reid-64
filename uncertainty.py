@@ -93,7 +93,10 @@ def compare(m,blob,q,p,mode):
             from pyramid_codec import decode
             basis,w=m['pyramid'][k]
             if basis is not None:
-                u=normalize(normalize(q[k]-m[k+'_mean'])@basis)
+                if m.get('bank_projected'):
+                    u=normalize(q[k])
+                else:
+                    u=normalize(normalize(q[k]-m[k+'_mean'])@basis)
                 terms.append(u.astype(float)@normalize(decode(r[:,pos:pos+w]).astype(float)).T)
                 pos+=w
                 continue
