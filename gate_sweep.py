@@ -57,12 +57,12 @@ def collect(blocks,first=False):
     return np.concatenate(p),events,known,absent
 
 
-def observe(fold,arm,cal,test):
+def observe(fold,arm,cal,test,starts=1,divisor=500):
     def optimize(blocks,role):
         p,e,k,u=collect(blocks)
         if role=='cal':
-            cap,budget=len(p)//200,u//500
-            assert (len(p),u,cap,budget)==(411840,8640,2059,17)
+            cap,budget=len(p)//200,u//divisor
+            assert (len(p),u,cap,budget)==(411840*starts,8640*starts,411840*starts//200,8640*starts//divisor)
         else:
             cap,budget=(len(p)-1)//100,(u-1)//100
         target=(85*k+99)//100

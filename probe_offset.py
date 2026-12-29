@@ -43,7 +43,7 @@ def regression(source,target,ridge=1,combined_only=False):
 
 
 def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None,
-            pair_hook=None):
+            pair_hook=None,cal_views=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -111,7 +111,7 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
         target=list(map(sample,halves[1-fold].values()))
         if target_hook is not None:
             target_hook(fold,halves[1-fold],target,model,bank,make,primary,secondary)
-        yield fold,source,target,list(map(sample,cal)),{k:sample(d) for k,d in halves[fold].items()}
+        yield fold,source,target,list(map(sample,cal if cal_views is None else cal_views(cal))),{k:sample(d) for k,d in halves[fold].items()}
 
 
 def run(tail=False,genuine=False):
