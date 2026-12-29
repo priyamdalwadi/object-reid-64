@@ -1,0 +1,5 @@
+# Can a side view predict the enrolled signs?
+
+[Asymmetric deep supervised hashing](https://arxiv.org/abs/1707.08325) learns different representations for database and query. Here database codes remain fixed. Both reviewers approved this development study. Using [cyclic](probe_gallery.md) splits, fit weighted centered ridge from unit DINO + SigLIP (primary) or UNICOM to the 320 signed neural bits, equal total mass 126 per source, paired side views, penalties .1 (primary) and 1. Use continuous predictions without intercept against stored signs, cosine zero at zero norm. Add 2 (primary) or 5 times cosine to confidence only. Reviewers expect smaller weights to reduce duplication of existing evidence.
+
+Check training vs held-out alignment because opposite-half fitting IDs participate in their own reference bank. Verify rank, raw scores, records, control, first and rolling counts and paired changes. Report fixed control cutoffs alongside recalibration which may change both thresholds. No evaluation families in fitting. Same 64 bytes, >=85% accepted at +/-90, <1% each false-pair and unfamiliar accepts. No independent validation.
