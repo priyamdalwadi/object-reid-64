@@ -72,6 +72,8 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
             raw=np.vstack([d[k] for (_,angle),d in halves[1-fold].items() if angle==0])
             bank[k]=normalize(project(model,k,raw)[:,:width]).astype(float)
         res=residuals(bank)
+        if hasattr(pair_hook,'bind'):
+            pair_hook.bind(fold,model,bank,halves[1-fold])
         def make(d,export=None,directions=None):
             clean=dict(d,lab=d['lab'][:,:16].astype('u1'))
             if hasattr(adapter,'comparison'):
