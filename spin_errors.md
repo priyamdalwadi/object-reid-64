@@ -1,0 +1,7 @@
+# Which unfamiliar products repeatedly pass the matcher?
+
+Two reviewers approved a descriptive audit. [Doddington et al.](https://www.isca-archive.org/icslp_1998/doddington98_icslp.pdf) motivated checking identity-specific error concentration. Replay the unchanged [azimuth](azimuth.md) smooth scorer on all 387 extra development products. Verify first and rolling parity. Keep both 90-degree directions, four starts, 64 bytes per ID, unique leader, original gates and every case. No fitting, exclusions or relabeling.
+
+Count a directed pair opportunity only when the source is absent and destination present. Check total opportunities equal 22 times absent searches. Report source, destination, directed pair, query hash, distinct starts, exposure and recurrence counts. Group repeats by actual query photo and winning ID. Compare width below half height against [all absent exposures](row_warp.md). For each error compute the same-start true record score outside the gallery. Break its lead over the accepted winner into six signed feature groups, verify their sum and retain actual mean runner score and gap separately. Never change the gallery decision.
+
+Inspect locally the top five directed pairs by accepted count (ties by ascending source then destination), using the most repeated query view (ties by ascending query degrees). Compare probe, mate and wrong enrollment. These selected examples and dependent shifts cannot establish physical duplicates or prevalence.
