@@ -67,7 +67,7 @@ def distance(q,g):
     return np.where(n[:,:,None]>0,np.dstack([avg,stat(.5),stat(.75)]),np.log(17)),n
 
 
-def run():
+def run(observer=None):
     cv2.setNumThreads(1)
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
@@ -133,6 +133,8 @@ def run():
         for key,d in test.items():
             group,cat,angle=key
             z=design(matrix(d,j))@w
+            if observer is not None:
+                observer(arm,key,z,t,h)
             s,_,c,right,_=scores(z,0)
             eligible=(s[:,:44].max(2)>=t)&right
             hit=eligible&(c[:,:44]>=h)
