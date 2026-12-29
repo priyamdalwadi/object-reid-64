@@ -1,0 +1,7 @@
+# Do the last sign decisions discard quarter-turn information?
+
+[Iterative quantization](https://pubmed.ncbi.nlm.nih.gov/24136430/) alternates binary codes and an orthogonal map. Test this step after [centroid subtraction](gate_sweep.md), without further centering. Both reviewers approved. They expect shared targets could preserve cross-view agreement but lose individual detail or overfit cardinal views.
+
+Keep every bank weight, .5 residual update and channel width fixed. Normalize both neural residuals. For each branch compare unchanged sign, seeded 2026 Gaussian QR (positive R diagonal), and two 30-update ITQ adaptations from that same QR. Fit using only 240 original training objects at starts 0 and 90. Use either unit enrollment residual or its sum with the average of its two unit perpendicular query residuals (primary). Check near cancellation. Apply the same final rotation to enrollment and query, sign only the enrolled direction, zero positive. No query angles at inference. Serialize 192 and 128 bits plus unchanged 24 appearance bytes. Separately compare continuous float32 enrollment (1304 bytes) as a diagnostic, with identical pre-subtraction signs for bank attention.
+
+Verify parity, orthogonality and cosine preservation. Report bit balance and distortion on genuine and nonmate pairs. Repeat both smooth fits and original calibration, rolling and first counts, strict retrospective gates separately. Targets >=85% correct accepted at measured +/-90 and <1% each unfamiliar accepts and pair errors, 64 bytes. Reused development products only.
