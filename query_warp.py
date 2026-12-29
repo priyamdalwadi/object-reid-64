@@ -78,10 +78,14 @@ def calibrate(scores):
     return block,t,h
 
 
-def run(observer=None,external=None):
+def run(observer=None,external=None,dino=None,inspect=None):
     old=np.load(ROOT/'physical.npz')
     warp=dict(np.load(ROOT/'warp.npz'))
     assert np.array_equal(old['ids'],warp['ids'])
+    if dino is not None:
+        assert observer is not None and external is None
+        for key in ('thin','wide'):
+            warp[key+'_low']=dino[key]
     observe=None if external is None else external.palette
     tables=dict(generate(old,None,{'setup32'},observe=observe))['setup32']
     bounds,details,_=extract(old)
@@ -93,12 +97,14 @@ def run(observer=None,external=None):
         parts.append((pack,local,mapping,held))
     source=load_inputs(True,True,branch('PP16',{}),palettes=tables,
                        palette_metric='twins-enum-mean',row_bounds=(bounds,True),
-                       fold_hook=collect,local_detail=details['native'],dual=('original',0,None,memo))
+                       fold_hook=collect,dino=dino,local_detail=details['native'],dual=('original',0,None,memo))
     prior={(r['scope'],r['panel']):r for r in csv.DictReader((BASE/'compact-bank.csv').open())
            if r['kind']=='int8' and r['mode']=='PP16-native' and r['rule']=='1'}
     rows=[]
     logs=[]
     for i,model,scale,ca,ev,flags,packs,cohorts,values in source:
+        if inspect is not None:
+            inspect(i,packs)
         test,learn,cal,refs=split(old,i)
         final=memo['cls',i,tuple(refs),tuple(learn)]
         def views(group):
