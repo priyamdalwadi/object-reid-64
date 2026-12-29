@@ -1,0 +1,7 @@
+# Reference-assisted sign encoding
+
+[Exemplar SVM encoders](https://www.cv-foundation.org/openaccess/content_cvpr_2015/papers/Zepeda_Exemplar_SVMs_as_2015_CVPR_paper.pdf) use negative examples to emphasize distinctive features. Test a single analytic update before packing the dual_gate record. Both reviewers approved. Expect modest subtraction to help but strong subtraction to remove stable detail.
+
+Use each fold's opposite development half only, four cardinal views per product. It already supplies metric training and is disjoint from all scored training, calibration and evaluation families. Freeze this bank before encoding. Pool original centered unit front and back features as in turn.pack, project and L2 normalize the pooled direction in each retained branch. Compare original normalized sign vectors against projected unit bank rows. Subtract lambda times the unnormalized weighted mean bank direction using softmax cosine / .05. Repack signs. Test zero, .25 (primary), .5 and 1. Preserve original ties at zero. Verify face reversal, byte parity at zero and unchanged Lab, difference and query inputs.
+
+Refit both heads and both cutoffs exactly as dual_gate for each variant. Same rolling and first galleries, four starts, paired opposite enrollment and individual +/-90 queries. Report effective bank size, flips, minimum residual norm, enrollment overhead and both false match rates. Same targets >=85%, <1% each and 64 bytes per enrolled object. Bank is additional shared enrollment memory. No independent claims.
