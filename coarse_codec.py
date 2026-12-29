@@ -46,7 +46,8 @@ def diagnostics(mode,panel,ev,r,levels=None,errors=False):
         values=ev[0][:,:,j][ev[1]]
         info={}
         if errors:
-            info=dict(mse=((x[:,j]-y[:,j])**2).mean(),
+            info=dict(floor=(x[:,j]==.5).sum(),mean=x[:,j].mean(),sd=x[:,j].std(),
+                      mse=((x[:,j]-y[:,j])**2).mean(),
                       inverse_mse=((1/x[:,j]-1/y[:,j])**2).mean(),
                       **{f'center{k}':levels[j,k] if levels is not None else '' for k in range(4)})
         yield dict(**info,mode=mode,panel=panel,branch=key,pairs=len(values),

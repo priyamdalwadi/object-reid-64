@@ -71,7 +71,7 @@ def compare_panel(pack,bands,n,maximum,extra=None,widths=None):
     if extra is not None:
         assert n==-1 and extra.shape==(len(r),12) and not r[:,44:56].any()
         r[valid,44:56]=extra[valid]
-    coarse=m.get('breadth') in ('coarse','learned')
+    coarse=m.get('breadth') in ('coarse','learned','nested')
     if coarse:
         from coarse_codec import encode_pair,decode_pair
         assert widths is not None and extra is not None and n==-1

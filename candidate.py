@@ -113,13 +113,26 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 alt_map=maps(branch,alt_ref,alt)
             projections=None if selector is None else selector(i,held,other,ref,raw,cache,mapping,test)
             levels=None
-            if breadth=='learned':
+            if breadth in ('learned','nested'):
                 from levels import fit as fit_levels
                 excluded=np.r_[refs,test,cal] if held is None else np.r_[refs,test,cal,held]
                 assert not np.intersect1d(other,excluded).size
                 assert len(other)==(128 if held is None else 96)
-                records=build(ref,raw,frames(other),cache,mapping,projections)[-1]
-                levels=fit_levels(records)
+                if dual is not None and 'level_logs' in memo:
+                    from nested_levels import gather,learn as learn_levels
+                    lookup=(breadth,i,tuple(other),tuple(refs))
+                    if lookup not in memo:
+                        if breadth=='nested':
+                            records,rank=gather(ref,raw,cache,variants,other,i)
+                        else:
+                            records=build(ref,raw,frames(other),cache,mapping,projections)[-1]
+                            rank=''
+                        memo[lookup]=learn_levels(lookup,records,rank,memo['level_logs'])
+                    levels=memo[lookup]
+                else:
+                    assert breadth=='learned'
+                    records=build(ref,raw,frames(other),cache,mapping,projections)[-1]
+                    levels=fit_levels(records)
             for g in ([held] if held is not None else [cal,test]):
                 ix=frames(g)
                 pack=make_pack(g)

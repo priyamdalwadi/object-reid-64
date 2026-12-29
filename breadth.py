@@ -50,11 +50,15 @@ def extract(old):
     return np.stack(bounds),banks,logs
 
 
-def run(coarse=False,learned=False):
+def run(coarse=False,learned=False,nested=False):
     diag=[]
     prefix="levels" if learned else ("coarse" if coarse else "breadth")
     rows=[]
     memo={}
+    if nested:
+        prefix='nested-levels'
+        memo['level_logs']=[]
+        fitted={(r['mode'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'levels.csv').open())}
     bases={}
     old=np.load(ROOT/'physical.npz')
     tables=dict(generate(old,None,{'setup32'}))['setup32']
@@ -68,17 +72,21 @@ def run(coarse=False,learned=False):
             flag[int(r['panel']),int(r['source']),int(r['target']),int(int(r['angle'])==270)]=True
     for neural in ['PP16','GP16']:
         reference={}
-        cases=[(k,False) for k in banks]
+        methods=['coarse' if coarse else True]
         if learned:
-            cases.extend((k,True) for k in banks if k!='native')
+            methods.append('learned')
+        if nested:
+            methods=['learned','nested']
+        cases=[('native',False)]+[(k,method) for method in methods for k in banks if k!='native']
         masks={}
-        for key,use_levels in cases:
+        for key,layout in cases:
+            use_levels=layout in ('learned','nested')
             detail_input=banks[key]
-            mode=neural+('-fit-' if use_levels else '-')+key
-            layout='learned' if use_levels else ('coarse' if coarse else True)
+            suffix={'learned':'-fit-','nested':'-nested-'}.get(layout,'-')
+            mode=neural+suffix+key
             selector=branch(neural,bases)
             source=load_inputs(True,True,selector,palettes=tables,palette_metric='twins-enum-mean',
-                               local_detail=detail_input,breadth=layout if key!='native' else False,
+                               local_detail=detail_input,breadth=layout,
                                dual=('original',0,None,memo),row_bounds=(bounds,True))
             for i,model,scale,ca,ev,flags,packs,cohorts,fit_values in source:
                 if coarse:
@@ -126,6 +134,8 @@ def run(coarse=False,learned=False):
                              added=(err&~old_err)[:n].sum(),removed=(~err&old_err)[:n].sum())
                     if learned and not use_levels:
                         assert all(d[k]==int(uniform[mode,scope,str(i)][k]) for k in d)
+                    if nested and layout!='nested':
+                        assert all(d[k]==int(fitted[mode,scope,str(i)][k]) for k in d)
                     rows.append(dict(mode=mode,scope=scope,panel=i,t=t,h=h,**d))
             for scope in ['first','all']:
                 group=[r for r in rows if r['mode']==mode and r['scope']==scope]
@@ -133,6 +143,9 @@ def run(coarse=False,learned=False):
                 d={key:sum(r[key] for r in group) for key in list(rows[0])[5:]}
                 rows.append(dict(mode=mode,scope=scope,panel='pooled',t='',h='',**d))
                 print(mode,scope,d['correct'],d['unknown'],d['false_pairs'],d['rank'],flush=True)
+    if nested:
+        assert len(memo['level_logs'])==60
+        save(ROOT/'nested-levels-fit.csv',memo['level_logs'])
     save(ROOT/(prefix+'.csv'),rows)
     save(ROOT/(prefix+'-quality.csv'),diag if coarse else logs)
 
