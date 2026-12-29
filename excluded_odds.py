@@ -47,16 +47,17 @@ def fit(cat,fold,rows):
     print(cat,fold,'verified',flush=True)
 
 
-def audit():
+def audit(outputs=None,prefix="excluded-odds",arms=(0,.5,1)):
     check()
     fronts=defaultdict(list)
     rows=[]
     for cat in CATS:
         for fold in range(2):
             _,tests=read(cat,fold)
-            for w in [0,.5,1]:
+            for w in arms:
                 for scope,budget in [('first',16),('all',916)]:
-                    p,e,k,u=collect([adjust(v,w) for v in tests],scope=='first')
+                    blocks=[adjust(v,w) for v in tests] if outputs is None else outputs[cat,fold,w]
+                    p,e,k,u=collect(blocks,scope=='first')
                     r,c,y=map(np.array,zip(*e))
                     y=y.astype(bool)
                     assert (~y).sum()==u
@@ -81,7 +82,7 @@ def audit():
         rows.append(dict(scope=scope,w=w,category='pooled',fold='both',known=k,absent=u,
                          budget=budget,local=local,relaxed=relaxed))
         print(rows[-1],flush=True)
-    save(ROOT/'excluded-odds-bounds.csv',rows)
+    save(ROOT/(prefix+'-bounds.csv'),rows)
 
 
 if __name__=='__main__':

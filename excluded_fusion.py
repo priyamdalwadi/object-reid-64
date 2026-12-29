@@ -36,21 +36,27 @@ def training(x,y,ids,width):
     return pred,fit(np.ones(len(y),bool))
 
 
-def study(cat,fold):
+def study(cat,fold,extra=None,outputs=None):
     cb,tests=read(cat,fold)
     p=np.concatenate([s[m] for s,m,*_ in cb])
     assert len(p)==1647360
     limit=len(p)//1000
     t=np.nextafter(np.partition(p,-limit-1)[-limit-1],np.inf)
     assert (p>=t).sum()<=limit
-    x=np.vstack([fields(v).reshape(-1,8) for v in cb])
+    def packed(i,v):
+        a=fields(v)
+        if extra is not None:
+            a=np.dstack([a,extra[i]])
+        return a.reshape(-1,a.shape[2])
+    x=np.vstack([packed(i,v) for i,v in enumerate(cb)])
     ids=np.concatenate([40*(j%6)+v[-1].ravel() for j,v in enumerate(cb)])
     y=np.concatenate([np.pad(v[3],((0,0),(0,36))).ravel() for v in cb]).astype(int)
     absent=np.tile(np.arange(80)>=44,24*40)
     assert not y[absent].any() and (np.bincount(ids[absent])==144).all()
     mask=absent&(x[:,0]>=t)
     base={}
-    for width in (0,2,8):
+    widths=(0,2,8) if extra is None else (8,x.shape[1])
+    for width in widths:
         if width:
             pred,model=training(x,y,ids,width)
         else:
@@ -68,13 +74,15 @@ def study(cat,fold):
                  positive_median=np.median(z[y==1]),raw=(p>=t).sum()))
         for a,v in zip(ANGLES,tests):
             s,m,c,right,_=v
-            z=model(fields(v).reshape(-1,8)).reshape(c.shape)
+            z=model(packed(24+ANGLES.index(a),v)).reshape(c.shape)
+            if outputs is not None:
+                outputs[cat,fold,width].append((s,m,z,right,v[-1]))
             if not width:
                 assert np.array_equal(z,c)
             ok=(s.max(2)>=t)&(z>h)
             hit=ok[:,:44]&right
             err=ok[:,44:]
-            if not width:
+            if width==widths[0]:
                 base[a]=hit,err
             old,bad=base[a]
             for scope,n in [('first',1),('all',len(s))]:
