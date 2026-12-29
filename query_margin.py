@@ -50,7 +50,7 @@ def batch(model,bank,res,d,logs):
     return out
 
 
-def run():
+def run(observer=None):
     model,transforms,train,cal,halves=prepare()
     prior=[r for r in table('bit-margin') if r['arm']=='0.5']
     rows,summary=[],[]
@@ -85,6 +85,8 @@ def run():
             t=np.nextafter(np.sort(p)[-824],np.inf)
             h=np.nextafter(max(c[:,44:].max() for _,_,c,_,_ in blocks),np.inf)
             assert len(p)==411840 and (p>=t).sum()<=823 and np.isfinite(h)
+            if observer is not None:
+                observer(fold,arm,blocks,{k:score(v) for k,v in panels.items()})
             for (cat,angle),panel in panels.items():
                 s,m,c,right,probe=score(panel)
                 accept=(s.max(2)>=t)&(c>=h)
