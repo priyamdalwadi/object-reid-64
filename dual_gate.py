@@ -21,7 +21,7 @@ def combine(z,u):
     return out,(orig,second,gap,lead)
 
 
-def prepare(attach=lambda d,i:d,reference_output=None,ref_map=None):
+def prepare(attach=lambda d,i:d,reference_output=None,ref_map=None,omit=None):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -39,7 +39,8 @@ def prepare(attach=lambda d,i:d,reference_output=None,ref_map=None):
     for i,cat,ref,d,_ in datasets():
         if i<6:
             continue
-        refs.append(ref if ref_map is None else ref_map(ref,cat))
+        if cat!=omit:
+            refs.append(ref if ref_map is None else ref_map(ref,cat))
         ix=np.array([j for j,r in enumerate(manifest) if r['category']==cat])
         d=attach(d,2928+ix)
         names=[manifest[j]['spin'] for j in ix[::4]]
@@ -56,7 +57,7 @@ def prepare(attach=lambda d,i:d,reference_output=None,ref_map=None):
     with (ROOT/'fixed-coverage.csv').open() as f:
         audit=list(csv.DictReader(f))
     assert len(audit)==8 and all(r['single']==r['n'] for r in audit)
-    assert len(refs)==4 and all(len(v['low'])==48 for v in refs)
+    assert (omit is None or omit in clean) and len(refs)==4-int(omit is not None) and all(len(v['low'])==48 for v in refs)
     if reference_output is not None:
         reference_output.extend(refs)
     model=dict(mean=np.zeros(15),scale=np.ones(15),weights=np.zeros(15),offset=0.)
@@ -71,8 +72,8 @@ def prepare(attach=lambda d,i:d,reference_output=None,ref_map=None):
                               axis=0,weights=list(map(len,views)))
         source=pool(list(np.split(train[key],6))+[r[key] for r in refs])
         for fold in range(2):
-            views=[d[key] for d in halves[1-fold].values()]
-            n=len(ids[1-fold])
+            views=[d[key] for (cat,_),d in halves[1-fold].items() if cat!=omit]
+            n=len(ids[1-fold])-(len(halves[1-fold][omit,0][key])//4 if omit else 0)
             assert sum(map(len,views))==16*n
             target=pool(views)
             for arm,c in [('blend',(source+target)/2)]:

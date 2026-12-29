@@ -22,7 +22,7 @@ def regression(source,target,ridge=1,combined_only=False):
         return np.vstack([v[1] for v in panels]),np.vstack([v[2] for v in panels])
     x0,y0=stack(source)
     x1,y1=stack(target)
-    assert len(x0)==504 and len(x1) in (1536,1560)
+    assert len(x0)==504 and len(x1) in tuple(8*n for n in (131,132,134,154,156,159,161,192,195))
     w=np.r_[np.full(len(x0),126/len(x0)),np.full(len(x1),126/len(x1))]
     x,y=np.vstack([x0,x1]),np.vstack([y0,y1])
     mu,center=np.average(x,axis=0,weights=w),np.average(y,axis=0,weights=w)
@@ -43,7 +43,7 @@ def regression(source,target,ridge=1,combined_only=False):
 
 
 def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None,
-            pair_hook=None,cal_views=None,expose=False):
+            pair_hook=None,cal_views=None,expose=False,omit=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -58,7 +58,7 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
             original.append(result)
         return result
     refs=[]
-    model,transforms,train,cal,halves=prepare(attach,refs,None if adapter is None else adapter.reference)
+    model,transforms,train,cal,halves=prepare(attach,refs,None if adapter is None else adapter.reference,omit=omit)
     if hasattr(target_hook,'initialize'):
         target_hook.initialize(train,refs)
     order,fam,_=split()
@@ -66,14 +66,15 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
     assert sum(map(len,roles))==len(set.union(*roles)) and len(roles[-1])==251
     extra=[subset(original[0],(ix[80:,None]*4+np.arange(4)).ravel()) for ix in order]
     for fold in range(2):
+        fit_views={k:d for k,d in halves[1-fold].items() if k[0]!=omit}
         bank={}
         for k,_,width in FIELDS:
             model[k+'_proj']=transforms[fold,'blend',k]
-            raw=np.vstack([d[k] for (_,angle),d in halves[1-fold].items() if angle==0])
+            raw=np.vstack([d[k] for (_,angle),d in fit_views.items() if angle==0])
             bank[k]=normalize(project(model,k,raw)[:,:width]).astype(float)
         res=residuals(bank)
         if hasattr(pair_hook,'bind'):
-            pair_hook.bind(fold,model,bank,halves[1-fold])
+            pair_hook.bind(fold,model,bank,fit_views)
         def make(d,export=None,directions=None):
             clean=dict(d,lab=d['lab'][:,:16].astype('u1'))
             if hasattr(adapter,'comparison'):
@@ -111,9 +112,9 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
                 hook.add(entry,d,make,secondary)
             return enrich(entry,z,u) if enrich and not blind else entry
         source=list(map(sample,extra))
-        target=list(map(sample,halves[1-fold].values()))
+        target=list(map(sample,fit_views.values()))
         if target_hook is not None:
-            target_hook(fold,halves[1-fold],target,model,bank,make,primary,secondary)
+            target_hook(fold,fit_views,target,model,bank,make,primary,secondary)
         result=fold,source,target,list(map(sample,cal if cal_views is None else cal_views(cal))),{k:sample(d) for k,d in halves[fold].items()}
         yield (*result,sample) if expose else result
 

@@ -58,11 +58,11 @@ def design(x,mu,sd,interact):
     return np.concatenate([base,extra],axis=-1)
 
 
-def train(source,target,ids,center,mu,coef,fold,checks,products=False):
+def train(source,target,ids,center,mu,coef,fold,checks,products=False,scaled_only=False):
     out,full=deletion(source,target,ids,center)
     assert np.allclose(full,(np.vstack([v[1] for v in source+target])-mu)@coef,atol=1e-8)
     configs={'cyclic':None}
-    for hard in [False,True]:
+    for hard in ([False] if scaled_only else [False,True]):
         start=0
         data=[]
         for j,v in enumerate(source+target):
@@ -79,6 +79,8 @@ def train(source,target,ids,center,mu,coef,fold,checks,products=False):
         sd=np.sqrt(np.average((x-mean)**2,axis=0,weights=w))
         sd[sd<1e-12]=1
         for interact in ([True,'scaled','full','square'] if products else [False,True]):
+            if scaled_only and interact not in [True,'scaled']:
+                continue
             a=design(x,mean,sd,interact)
             params,grad,nit=solve(a,t,w,z)
             name=('mine' if hard else 'all')+str(a.shape[1])

@@ -6,7 +6,7 @@ def training(source,target):
     x=np.vstack([v[1] for v in source+target])
     n=sum(len(v[1]) for v in source)
     weights=np.r_[np.full(n,126/n),np.full(len(x)-n,126/(len(x)-n))]
-    assert n==504 and len(x)-n in (1536,1560)
+    assert n==504 and len(x)-n in tuple(8*n for n in (131,132,134,154,156,159,161,192,195))
     mu=np.average(x,axis=0,weights=weights)
     sd=np.sqrt(np.average((x[:,0]-mu[0])**2,weights=weights)) or 1.
     return x,weights,mu,sd
