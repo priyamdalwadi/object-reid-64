@@ -1,0 +1,7 @@
+# One fixed matcher across ten development galleries
+
+Two reviewers approved this retrospective study. Following the [group study](panel_tilt.md), smooth is primary, within and tilted smooth are controls. Each model fits once on all six original [training groups](lookalikes.md), using their training means and the same 64-byte pooled DINO, SigLIP and Lab records. Freeze both gates from all six calibration groups using the [raw rule](gallery_center.md), allowing 823 calibration nonmates and zero unfamiliar winners. Reproduce existing within and smooth weights and check original evaluation counts at their original gates before transfer.
+
+Evaluate original evaluation roles and separately the four additional [rotation development panels](rotation.md) with all nonreference spins, both directions, 22 enrollments, first and all cyclic starts. Use only the cached inputs to the original encoder, no reference adjustments. Abort for invalid comparisons or reused spins or image hashes. Verify all image hashes and transitive metadata family overlap across roles including unused references before scoring. Keep primary membership even if families overlap. For sensitivity remove all extra-panel objects whose family appears more than once across the full manifest, retain order and regenerate shifts without replacements. Flag groups with fewer than 23 survivors.
+
+Report counts, distinct unfamiliar IDs accepted, worst categories and direction. These panels were previously examined. Repeated shifts are dependent, and even a pass would require new independent validation.

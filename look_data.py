@@ -7,11 +7,13 @@ from quarter_final import read,subset,compare
 from turn import pack
 
 
-def audit_source(ids):
+def audit_source(ids,extra=()):
     rows={}
     for name in ['quarter-known','quarter-absent','transfer-sample','opposite']:
         for r in csv.DictReader((BASE/(name+'.csv')).open()):
             rows[r['spin'],int(r['degrees'])]=r
+    for r in extra:
+        rows[r['spin'],int(r['degrees'])]=r
     digest=set()
     for i in ids:
         for a in [0,90,180,270]:
@@ -19,7 +21,7 @@ def audit_source(ids):
             sha=hashlib.sha256((Path('abo')/r['file']).read_bytes()).hexdigest()
             assert sha==r['sha256'] and sha not in digest
             digest.add(sha)
-    assert len(digest)==2928
+    assert len(digest)==4*len(ids)
     parent={}
     labels={}
     def root(x):
