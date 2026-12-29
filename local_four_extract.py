@@ -43,4 +43,3 @@ if __name__=='__main__':
         codes,rough=map(np.array,zip(*pool.map(extract,records)))
     print(codes.shape,(codes==0).sum(0),(codes==255).sum(0),(rough>=.1).sum())
     np.savez(ROOT/'local-four.npz',codes=codes,rough=rough,sha=[r['sha256'] for r in records])
-
