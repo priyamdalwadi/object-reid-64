@@ -1,0 +1,7 @@
+# Do a few strong sign contradictions identify lookalikes?
+
+Two reviewers approved this development comparison. [Li's sign-full projections](https://arxiv.org/abs/1805.00533) motivate using the continuous query together with stored signs. Keep [KISS assisted full](kiss_metric.md) records identical for every arm. Use one unit projected query y per branch, width m, enrollment signs b. Zero is positive.
+
+Keep the original 15 features in all arms. Append per branch either the fraction of sign disagreements, the sum of squared query entries with disagreeing signs, two smooth score features, or all four inputs. For each smooth feature average log Phi(b_i y_i sqrt(m) r/sqrt(1-r squared)) with r fixed at 0.5 and 0.9, using stable log_ndtr. This conditional Gaussian expression with unit normalization is a heuristic score. Strong contradictions may matter more than total mismatch count. Large r risks overpenalizing genuine changes. Check direct computation, unit norms, zero convention, packed identity and coefficient changes under redundant features.
+
+Repeat smooth training, calibration (823 raw passes and above all absent confidence scores), first and rolling galleries and all development starts. Reproduce full baseline. Report the [same diagnostic](mask_energy.md) using hindsight strict raw then absent limits, separately from calibrated decisions. Require 85% accepted correct at +/-90 degrees and below 1% each unfamiliar and pair errors at 64 bytes. The same 48 extra references contributed to metric learning. No new validation.
