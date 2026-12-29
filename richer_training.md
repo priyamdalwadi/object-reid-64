@@ -1,0 +1,7 @@
+# Adding 12 training products per target category
+
+Two reviewers approved this development comparison. [Few-shot adaptation](https://proceedings.neurips.cc/paper_files/paper/2017/file/21c5bba1dd6aed9ab48c2b34c1a0adde-Paper.pdf) motivates testing a small amount of labeled data from each target category. Here the shared logistic verifier alone is adapted. No adversarial training. These categories are now represented in training.
+
+Verify [original smooth transfer](fixed_transfer.md) and 48 reference spins in disjoint transitive product families. Keep all 387 extra evaluation objects, the original evaluation groups, training means, scaler, projections, 64-byte packing, and L2 penalty of squared non-intercept weights divided by 960. Add reference training groups with 12 objects each. Keep each side query and take log-mean-exp over its 11 within-group nonmates versus 39 for original groups. Average positive and negative losses equally. Compare baseline, equal weight per query (one sixth reference mass), and equal per panel (40 percent reference mass). Verify gradients and baseline.
+
+Recalibrate both gates on only the six original calibration groups. Report original and extra counts, per-category behavior and [separate hindsight bounds](gate_limit.md). A smaller pool can underrepresent difficult negatives even after normalization. Calibration omits the new categories. No independent validation or category-specific threshold fitting.
