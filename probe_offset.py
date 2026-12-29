@@ -42,7 +42,7 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios):
+def samples(ratios,enrich=None):
     wh=np.load(ROOT/'probe-wh.npy')
     codes=np.load(ROOT/'side-delta.npy')
     original=[]
@@ -76,7 +76,8 @@ def samples(ratios):
             vectors=np.hstack([normalize((d[k][1::2]-model[k+'_mean']).astype(float))
                                for k,_,_ in FIELDS])/np.sqrt(2)
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
-            return combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
+            entry=combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
+            return enrich(entry,z,u) if enrich else entry
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
         yield fold,source,target,list(map(sample,cal)),{k:sample(d) for k,d in halves[fold].items()}
