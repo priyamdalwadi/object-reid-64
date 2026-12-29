@@ -27,3 +27,17 @@ Control reproduced and Lab bytes stayed identical. Both neural branches retained
 ## Follow-up protocol
 
 Two agents reviewed an equal-budget diagnostic. Replay all five arms and verify all counts and thresholds. Apply [the same retrospective limits](risk_limits.md) to both groups with unique winners, intact ties and denominators. Report raw and confidence separately, pooled monotone upper bounds with both constraints and separate panel/start relaxations. Check feasible outcomes are covered. Stronger ranking may coexist with poor discrimination of unknowns. No tuning or validation.
+
+## Equal-budget audit
+
+[Replay](kiss_limits.py) reproduced all 220 rows and both archived control bounds. [Full counts](kiss-limits.csv). Percentages of 68112 extra known searches, using development labels in hindsight only.
+
+|Metric|Rank|Raw only|Confidence only|Shared upper bound, both constraints|Separate raw bound|Separate monotone bound|
+|---|---:|---:|---:|---:|---:|---:|
+|Control|95.48|84.54|62.88|65.17|88.24|71.31|
+|Original full|96.73|85.85|63.46|67.48|91.06|72.92|
+|Original blend|96.57|85.50|63.81|66.84|90.34|72.45|
+|Assisted full|96.97|88.86|62.26|67.21|91.20|72.63|
+|Assisted blend|96.33|87.59|62.84|67.22|90.50|72.34|
+
+With the pair budget alone the assisted full metric retains 60521 correct winners versus 57581 for the control, clearing 57896 required. This is an oracle diagnostic with no unknown constraint. Under both budgets a shared monotone rule in top score and gap with a global raw floor is bounded above by 45965 correct for the best of the five bounds. Even separate panel/start monotone rules ignoring the pair constraint cannot reach 85%. Investigate information outside these two statistics for deciding if a winner is genuinely present. Do not deploy oracle cutoffs.
