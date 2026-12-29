@@ -14,7 +14,7 @@ BASE=Path(__file__).parent
 HASH='d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841'
 
 
-def crop(im,rich=False):
+def crop(im,rich=False,regions=False):
     support=(im.min(2)<235).astype('uint8')
     support=cv2.morphologyEx(support,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
     count,marks,stats,_=cv2.connectedComponentsWithStats(support,8)
@@ -37,6 +37,8 @@ def crop(im,rich=False):
     lab=cv2.cvtColor(obj,cv2.COLOR_BGR2LAB)
     gray=cv2.cvtColor(obj,cv2.COLOR_BGR2GRAY).astype('f')
     edge=np.abs(cv2.Sobel(gray,cv2.CV_32F,1,0,ksize=3))/4
+    if regions:
+        return lab,edge,mask
     if rich:
         local=[]
         residual=np.abs(gray-cv2.GaussianBlur(gray,(0,0),1))
