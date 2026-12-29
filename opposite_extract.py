@@ -8,7 +8,7 @@ from quarter_extract import HASH,crop,Dinov2Model,SiglipVisionModel,F
 
 
 @torch.inference_mode()
-def extract(records,name):
+def extract(records,name,allow_same_spin=False):
     cv2.setNumThreads(1)
     folder=Path('models/dinov2-base')
     assert digest(folder/'model.safetensors')==HASH
@@ -18,7 +18,12 @@ def extract(records,name):
     std=torch.tensor([.229,.224,.225],device='cuda')[None,:,None,None]
     parts=[]
     fallback=0
-    assert len(set(r['sha256'] for r in records))==len(records)
+    if allow_same_spin:
+        owner={}
+        for r in records:
+            assert owner.setdefault(r['sha256'],r['spin'])==r['spin']
+    else:
+        assert len(set(r['sha256'] for r in records))==len(records)
     for start in range(0,len(records),16):
         batch=[]
         for r in records[start:start+16]:

@@ -13,7 +13,7 @@ OUT=ROOT/'family-new'
 sha=lambda x:hashlib.sha256(x).hexdigest()
 
 
-def pool():
+def pool(manifest='family-manifest.csv'):
     parent={}
     labels={}
     cats=defaultdict(set)
@@ -45,7 +45,7 @@ def pool():
     paths=sorted(p for p in ROOT.rglob('*.jpg') if OUT not in p.parents)
     seen={p.stem.split('_')[0] for p in paths}
     for p in [*ROOT.glob('*.csv'),*BASE.glob('*.csv')]:
-        if p.name=='family-manifest.csv':
+        if p.name==manifest:
             continue
         with p.open(encoding='utf-8-sig') as f:
             table=csv.DictReader(f)
@@ -96,9 +96,9 @@ def fetch(pair):
     return None
 
 
-def build():
+def build(count=42,manifest='family-manifest.csv',strict=True):
     cv2.setNumThreads(1)
-    paths,choices=pool()
+    paths,choices=pool(manifest)
     if '--check' in sys.argv:
         return
     OUT.mkdir(exist_ok=True)
@@ -129,14 +129,17 @@ def build():
                     exact.update(keys)
                     rows.extend(dict(category=cat,**r) for r in batch)
                     n+=1
-                    if n==42:
+                    if n==count:
                         break
                 print(cat,start,n,dict(reasons),flush=True)
-                if n==42:
+                if n==count:
                     break
-            assert n==42,cat
-    assert len(rows)==672
-    with (OUT/'family-manifest.csv').open('w',newline='') as f:
+            if strict:
+                assert n==count,cat
+            print('selected',cat,n,dict(reasons),flush=True)
+    if strict:
+        assert len(rows)==4*count*len(CATS)
+    with (OUT/manifest).open('w',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
