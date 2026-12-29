@@ -5,7 +5,7 @@ from query_margin import (prepare,combine,normalize,np,ROOT,table,save,threadpoo
 from dual_gate import split,subset
 
 
-def labels(z,u):
+def labels(z,u,rival=.5):
     i=np.arange(len(z))
     mate=i//2
     masked=z.copy()
@@ -14,10 +14,10 @@ def labels(z,u):
     assert ((a!=mate)&(b!=mate)).all()
     pos=u[i,mate]+.5*(z[i,mate]-z[i,a])
     neg=u[i,a]+.5*(z[i,a]-z[i,b])
-    return np.column_stack([z[i,mate]+z[i,a],pos+neg])*.5
+    return (1-rival)*np.column_stack([z[i,mate],pos])+rival*np.column_stack([z[i,a],neg])
 
 
-def regression(source,target):
+def regression(source,target,ridge=1,combined_only=False):
     def stack(panels):
         return np.vstack([v[1] for v in panels]),np.vstack([v[2] for v in panels])
     x0,y0=stack(source)
@@ -31,9 +31,10 @@ def regression(source,target):
     scale[0]=sd
     x=(x-mu)/scale
     out={'full':np.zeros((len(mu),2))}
-    for arm,sl in [('aspect',slice(1)),('neural',slice(1,None)),('both',slice(None))]:
+    choices=[('aspect',slice(1)),('neural',slice(1,None)),('both',slice(None))]
+    for arm,sl in choices[-1:] if combined_only else choices:
         a=x[:,sl]
-        coef=np.linalg.solve((a.T*w)@a+np.eye(a.shape[1]),(a.T*w)@(y-center))
+        coef=np.linalg.solve((a.T*w)@a+ridge*np.eye(a.shape[1]),(a.T*w)@(y-center))
         padded=np.zeros_like(out['full'])
         padded[sl]=coef
         assert np.allclose(a@coef,x@padded)
@@ -41,7 +42,7 @@ def regression(source,target):
     return out,mu,center
 
 
-def run():
+def run(tail=False):
     wh=np.load(ROOT/'probe-wh.npy')
     codes=np.load(ROOT/'side-delta.npy')
     original=[]
@@ -77,13 +78,25 @@ def run():
             vectors=np.hstack([normalize((d[k][1::2]-model[k+'_mean']).astype(float))
                                for k,_,_ in FIELDS])/np.sqrt(2)
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
-            return combine(z,u)[0]['scaled_score'],x,labels(z,u)
-        maps,mu,center=regression(list(map(sample,extra)),list(map(sample,halves[1-fold].values())))
+            return combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
+        ratios=[.5,.75,1.] if tail else [.5]
+        source=list(map(sample,extra))
+        target=list(map(sample,halves[1-fold].values()))
+        configs={}
+        for rival in ratios:
+            def select(panels):
+                return [(block,x,y[rival]) for block,x,y in panels]
+            for penalty in [1.,.1] if tail else [1.]:
+                maps,mu,center=regression(select(source),select(target),penalty,tail)
+                for key in ['both'] if tail else maps:
+                    name=f'r{round(100*rival)}p{round(10*penalty)}' if tail else key
+                    configs[name]=maps[key],mu,center,rival
         calibration=list(map(sample,cal))
         panels={k:sample(d) for k,d in halves[fold].items()}
-        for arm,w in maps.items():
+        for arm,(w,mu,center,rival) in configs.items():
             def adjust(v,cat,angle,role):
                 (s,m,c,right,probe),x,y=v
+                y=y[rival]
                 shift=(x-mu)@w
                 idx=2*probe+np.arange(len(x))%2
                 raw=s-shift[idx,0,None]
@@ -97,17 +110,30 @@ def run():
                 return raw,m,conf,right,probe
             gs.observe(fold,arm,[adjust(v,str(i),0,'cal') for i,v in enumerate(calibration)],
                        {k:adjust(v,*k,'development') for k,v in panels.items()})
-    old=[r for r in table('gate-sweep') if r['arm']=='centroid']
-    new=[r for r in gs.rows if r['arm']=='full']
+    old=[r for r in table('probe-offset' if tail else 'gate-sweep')
+         if r['arm']==('both' if tail else 'centroid')]
+    new=[r for r in gs.rows if r['arm']==('r50p10' if tail else 'full')]
     assert len(old)==len(new)==64
     for a,b in zip(old,new):
         assert all(str(v)==a[k] for k,v in b.items() if k!='arm')
-    assert len(gs.rows)==256 and len(gs.audit)==16
-    save(ROOT/'probe-offset.csv',gs.rows)
-    save(ROOT/'probe-offset-audit.csv',gs.audit)
-    save(ROOT/'probe-offset-fit.csv',logs)
+    assert len(gs.rows)==(384 if tail else 256) and len(gs.audit)==(24 if tail else 16)
+    for audit in gs.audit:
+        if audit['role']!='hindsight':
+            continue
+        rows=[r for r in gs.rows if r['scope']=='all' and r['fold']==audit['fold']
+              and r['arm']==audit['arm']]
+        def total(field):
+            return sum(r[field] for r in rows)
+        assert all(total(k)==audit[k] for k in ['known','absent','pairs'])
+        if total('unknown')<=audit['budget'] and total('false_pairs')<=audit['cap']:
+            assert total('correct')<=audit['correct']
+    prefix='probe-tail' if tail else 'probe-offset'
+    save(ROOT/(prefix+'.csv'),gs.rows)
+    save(ROOT/(prefix+'-audit.csv'),gs.audit)
+    save(ROOT/(prefix+'-fit.csv'),logs)
 
 
 if __name__=='__main__':
+    import sys
     with threadpool_limits(1):
-        run()
+        run('--tail' in sys.argv)
