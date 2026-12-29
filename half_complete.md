@@ -1,0 +1,7 @@
+# Reflecting each visible half before encoding
+
+[Symmetry completion](https://www.nature.com/articles/s41598-021-04501-3) motivates this heuristic. Our [flip study](mirror.md) transformed the whole image. Here fill the opposite side from each visible half of the centered foreground canvas separately. Two reviewers approved. Expect averaging with original descriptors to preserve more distinguishing asymmetry than completion alone. A reflected logo may create misleading evidence.
+
+Use the original centered 448 crop (box center within half a pixel of the canvas center), pooled to 224. Split at column 112. For each half keep it and reflect into the other half. Count foreground pixels with minimum channel <235, flag smaller side below 10% of total or empty. Retain all. Average the two unit vectors per encoder and normalize. Verify swapping halves exchanges the two completions and preserves the mean. Never treat a transformation as a measured rotation or as an independent example.
+
+Run [cyclic](probe_gallery.md) control, both DINO and SigLIP completed throughout, or unit-normalized equal fusion with original throughout (primary), including references. Also fuse for comparison queries only, preserving original bank, query offset inputs and enrollment. Refit smooth scores, offsets and gates as usual. Check 64 bytes, fixed appearance fields and paired changes by thinness, cost, calibration and hindsight. Same >=85% correct at measured +/-90 and <1% both raw and unfamiliar accepts. First and rolling, four starts, 387 development products, no fresh validation.
