@@ -1,0 +1,7 @@
+# Reallocating eight bytes to SigLIP
+
+[Multi-feature hashing](https://www.sciencedirect.com/science/article/pii/S1047320322000220) combines different feature sources. Our [view audit](view_cues.md) found a stronger SigLIP preference for the missing mate on thin pillow enrollments. This motivates a fixed change of allocation across every category. Both reviewers approved prior to training.
+
+Reproduce [excluded](category_drop.md) cached counts. Compare its 184/128 DINO/SigLIP bits with 120/128 plus 64 zero bits and 120/192, all using 64 bytes including unchanged color, edge and aspect. Keep original corrected prefixes. Generate 64 additional Gaussian directions (2027) from the same learned SigLIP metric, separate bank correction using the same admitted training images, unit query and normalized signs per block, 2:1 original to extra SigLIP score. This tests the added block with its correction. Verify metric reconstruction, record sizes, prefix parity and opposing order. Refit heads and original grouped gates per arm. No threshold selection on evaluation.
+
+Report all eight category exclusions, first and rolling 22-record galleries, measured catalog +/-90 from two opposing views, 85% correct accepted and below 1% each pair and absent errors. Compare ranks, acceptance and rejections by thinness as in view_cues. Prediction is better thin enrollment rankings over padding with possible loss of fine distinctions versus original. Development only.
