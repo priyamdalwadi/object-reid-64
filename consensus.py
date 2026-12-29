@@ -60,7 +60,7 @@ def train_confidence(samples,fold,logs):
     return predict
 
 
-def run():
+def run(features=features,train_confidence=train_confidence,prefix='consensus'):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -194,9 +194,9 @@ def run():
                           known=sum(r['known'] for r in rows if r['fold']==fold and r['arm']==arm
                                     and r['scope']=='all'),unknown=(np.array(bad)>cut).sum(),absent=len(bad)))
     assert len(rows)==320
-    save(ROOT/'consensus.csv',rows)
-    save(ROOT/'consensus-fit.csv',fits)
-    save(ROOT/'consensus-budget.csv',budget)
+    save(ROOT/f'{prefix}.csv',rows)
+    save(ROOT/f'{prefix}-fit.csv',fits)
+    save(ROOT/f'{prefix}-budget.csv',budget)
 
 
 if __name__=='__main__':
