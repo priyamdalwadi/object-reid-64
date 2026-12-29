@@ -1,0 +1,5 @@
+# Does the winner have distinctive cues?
+
+[Lowe's nearest-neighbor ratio](https://www.robots.ox.ac.uk/~vgg/research/affine/det_eval_files/lowe_ijcv2004.pdf) uses a rival to assess local match ambiguity. Here compare each of 30 similarity fields of the winning object against the mean for its closest 3 rivals (primary), closest 1 or all 21. This differs from [peer correlations](peer_check.md) and [external cohorts](tail_cohort.md).
+
+Both reviewers favor three to reduce noise. Rank all 22 entries by primary score, stable gallery order for ties, exclude winner. Train spread logistic with these added standardized terms on original training winners only using winner_quality weights and deleted offsets. Apply to reranked all96_scaled winners and their new rivals. Risk of distribution shift. Check [cue_products](cue_products.md) control, identical bytes, raw scores and rank, paired errors by reranking switch. Independently recalibrate gates as before. Same 387 development products, first and rolling 22-item galleries, +/-90 degrees, >=85% accepted correct, both errors <1%, 64 bytes per record. No fresh test.
