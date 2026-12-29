@@ -9,7 +9,7 @@ from record64 import encode
 from collections import defaultdict
 
 
-def head(train,refs):
+def head(train,refs,with_blob=False):
     model=dict(mean=np.zeros(15),scale=np.ones(15),weights=np.zeros(15),offset=0.)
     for key,width in [('low',256),('sig',128)]:
         mu=train[key].mean(0)
@@ -46,7 +46,8 @@ def head(train,refs):
         assert len(blob)==64*n
         features=np.dstack([best,gap,raw[q,win]])
         assert np.isfinite(features).all()
-        return features,s,mask,right,probe,win
+        result=features,s,mask,right,probe,win
+        return result+(blob,) if with_blob else result
     return run
 
 
