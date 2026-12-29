@@ -78,7 +78,10 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
             clean=dict(d,lab=d['lab'][:,:16].astype('u1'))
             if hasattr(adapter,'comparison'):
                 clean=adapter.comparison(clean,d)
-            return batch(model,bank,res,clean,[],export,directions)['centroid']
+            pair=batch(model,bank,res,clean,[],export,directions)['centroid']
+            if hasattr(pair_hook,'repack'):
+                pair_hook.repack(d,pair,export,directions)
+            return pair
         if pair_hook is None:
             x,y=make(train)
         else:

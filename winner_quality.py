@@ -63,7 +63,7 @@ def train(source,target,ids,center,mu,coef,fold,checks,spins,extras=None,extend=
         a=design(x,m,sd,name)
         if extras:
             for key,data in extras.items():
-                assert data.shape[0]==len(x) and data.shape[1] in (30,56,72)
+                assert data.shape[0]==len(x) and data.shape[1] in (30,56,64,72)
                 avg=np.average(data,axis=0,weights=w)
                 scale=np.sqrt(np.average((data-avg)**2,axis=0,weights=w))
                 scale[scale<1e-12]=1
