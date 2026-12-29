@@ -27,7 +27,7 @@ def extract(r):
     return out
 
 
-def load():
+def manifest():
     index={(r['spin'],int(r['degrees'])):r for name in
            ['quarter-known','quarter-absent','transfer-sample','opposite'] for r in table(name)}
     records=[index[k,j] for g in groups() for k in g for j in (0,90,180,270)]
@@ -37,6 +37,11 @@ def load():
         if deg%90==45:
             records.append(dict(r,file="reserve/%s_%02d.jpg"%(r['spin'],deg//5)))
     assert len(records)==6024
+    return records
+
+
+def load():
+    records=manifest()
     with ThreadPoolExecutor(6) as pool:
         fields=np.stack(list(pool.map(extract,records)))
     assert np.array_equal(fields==0,np.broadcast_to(fields[:,:1]==0,fields.shape))
