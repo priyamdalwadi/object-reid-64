@@ -13,7 +13,7 @@ OUT=ROOT/'family-new'
 sha=lambda x:hashlib.sha256(x).hexdigest()
 
 
-def pool(manifest='family-manifest.csv'):
+def pool(manifest='family-manifest.csv',extra_seen=()):
     parent={}
     labels={}
     cats=defaultdict(set)
@@ -51,6 +51,7 @@ def pool(manifest='family-manifest.csv'):
             table=csv.DictReader(f)
             if 'spin' in (table.fieldnames or []):
                 seen.update(r['spin'] for r in table)
+    seen.update(extra_seen)
     used={root(k) for k in seen if k in parent}
     families=defaultdict(set)
     for k in parent:

@@ -43,7 +43,7 @@ def regression(source,target,ridge=1,combined_only=False):
 
 
 def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None,
-            pair_hook=None,cal_views=None):
+            pair_hook=None,cal_views=None,expose=False):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -91,7 +91,7 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
         primary,secondary=head(x),head(y)
         if hook is not None:
             hook.setup(train)
-        def sample(d):
+        def sample(d,blind=False):
             export=[] if records else None
             directions=[] if records else None
             a,b=make(d,export,directions)
@@ -100,7 +100,7 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
             vectors=np.hstack([normalize((d[k][1::2]-model[k+'_mean']).astype(float))
                                for k,_,_ in FIELDS])/np.sqrt(2)
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
-            entry=combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
+            entry=combine(z,u)[0]['scaled_score'],x,({} if blind else {r:labels(z,u,r) for r in ratios})
             if records:
                 entry[2].update(query=np.hstack([v for _,v in directions[-2:]]),blob=export[0][0],raw=z,secondary=u)
             if pair_hook is not None:
@@ -109,12 +109,13 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
                 entry=entry[0],np.column_stack([x,size[:,2:]]),entry[2]
             if hook is not None:
                 hook.add(entry,d,make,secondary)
-            return enrich(entry,z,u) if enrich else entry
+            return enrich(entry,z,u) if enrich and not blind else entry
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
         if target_hook is not None:
             target_hook(fold,halves[1-fold],target,model,bank,make,primary,secondary)
-        yield fold,source,target,list(map(sample,cal if cal_views is None else cal_views(cal))),{k:sample(d) for k,d in halves[fold].items()}
+        result=fold,source,target,list(map(sample,cal if cal_views is None else cal_views(cal))),{k:sample(d) for k,d in halves[fold].items()}
+        yield (*result,sample) if expose else result
 
 
 def run(tail=False,genuine=False):
