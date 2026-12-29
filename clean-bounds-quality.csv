@@ -1,0 +1,6 @@
+method,valid,valid_probes,injected,fallback,stress_fallback,clean_change,stress_change,byte_change,mean_top_pixels,max_top_pixels
+raw,1673,836,806,0,0,0,806,806,54.63895781637717,115.0
+area8,1673,836,806,0,0,1,0,0,0.0,0.0
+largest,1673,836,806,0,0,122,0,0,0.0,0.0
+opening,1673,836,806,0,0,449,0,0,0.0,0.0
+majority,1673,836,806,0,0,192,0,0,0.0,0.0
