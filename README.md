@@ -8,6 +8,20 @@
 
 **The 64-byte method has not met all three targets on independent lookalikes.** We require at least 85% correctly accepted quarter-turn queries, fewer than 1% of unfamiliar queries accepted by the gallery and fewer than 1% of wrong individual pairs above the verification threshold. Rejections count against recognition.
 
+### Two-view fingerprint with learned matching
+
+The latest independently tested model enrolls opposing views in one 64-byte record. A query uses one image at a catalog quarter turn from both views. Each gallery contains 22 objects of one product type. The two models use different training folds and their results are pooled below.
+
+| Rolling searches | Correct accepted | Unfamiliar accepted | False pairs |
+|---|---:|---:|---:|
+| [Development, same types in training](margin_blend.md) | 58179/68112 (85.42%) | 902/91672 (0.98%) | 2838/3447136 (0.08%) |
+| [Independent, 185 new families](blend_transfer.md) | 19085/32560 (58.61%) | 321/15160 (2.12%) | 4114/1017280 (0.40%) |
+| [Development, tested type omitted](category_drop.md) | 56141/68112 (82.42%) | 2987/91672 (3.26%) | 7876/3447136 (0.23%) |
+
+The independent trial failed. Rolling searches reuse images and objects. The 64 bytes exclude the shared encoders, training bank and working memory. [Transfer checks on earlier chairs, sneakers and vehicles](blend_domains.md) include unmeasured angles for sneakers and vehicles.
+
+### Earlier reference-based method
+
 | 22-object galleries | Correct accepted | Unfamiliar accepted | False pairs |
 |---|---:|---:|---:|
 | [Development](reference.csv) | 246/264 (93.18%) | 5/528 (0.95%) | 54/17160 (0.31%) |
