@@ -43,7 +43,7 @@ def regression(source,target,ridge=1,combined_only=False):
 
 
 def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None,
-            pair_hook=None,cal_views=None,expose=False,omit=None):
+            pair_hook=None,cal_views=None,expose=False,omit=None,projection=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -58,7 +58,11 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
             original.append(result)
         return result
     refs=[]
-    model,transforms,train,cal,halves=prepare(attach,refs,None if adapter is None else adapter.reference,omit=omit)
+    categories=[]
+    def tag(ref,cat):
+        categories.append(cat)
+        return ref
+    model,transforms,train,cal,halves=prepare(attach,refs,tag if adapter is None else adapter.reference,omit=omit)
     if hasattr(target_hook,'initialize'):
         target_hook.initialize(train,refs)
     order,fam,_=split()
@@ -67,6 +71,9 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
     extra=[subset(original[0],(ix[80:,None]*4+np.arange(4)).ravel()) for ix in order]
     for fold in range(2):
         fit_views={k:d for k,d in halves[1-fold].items() if k[0]!=omit}
+        if projection is not None:
+            assert adapter is None and len(categories)==len(refs)
+            projection(fold,omit,transforms,model,train,dict(zip(categories,refs)),fit_views)
         bank={}
         for k,_,width in FIELDS:
             model[k+'_proj']=transforms[fold,'blend',k]

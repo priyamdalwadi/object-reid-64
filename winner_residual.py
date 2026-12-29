@@ -36,6 +36,10 @@ def solve(x,truth,w,offset):
         assert abs(fd-loss(initial)[1]@direction)<1e-5
     result=minimize(loss,initial,jac=True,method='L-BFGS-B',
                     options=dict(maxiter=500,gtol=1e-9,ftol=1e-14))
+    if not result.success and str(result.message).startswith('ABNORMAL'):
+        # Repeat from the same initialization with more line search trials.
+        result=minimize(loss,initial,jac=True,method='L-BFGS-B',
+                        options=dict(maxiter=500,gtol=1e-9,ftol=1e-14,maxls=100))
     grad=abs(result.jac).max()
     assert result.success and grad<1e-5,(result.message,grad)
     return result.x,grad,result.nit
