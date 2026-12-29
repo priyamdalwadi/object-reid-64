@@ -1,0 +1,7 @@
+# Does disagreement between enrollment views change which evidence to trust?
+
+[Quality-dependent fusion](https://www.cse.msu.edu/~rossarun/pubs/RossPohMultibioChapter_2009.pdf) motivates a conditional correction. Both reviewers approved with a main-effect control and expect noisy interactions in thin views. Use the unmined [all33](winner_residual.md) training, grouped shifts, source mass, ridge and intercept throughout. No confidence input beyond the fixed offset. Other inputs may still proxy confidence.
+
+Compute winner disagreement as log1p of the mean absolute decoded step over four channels in supported stored bands, zero if none. Unsupported opposing differences are stored as zero and cannot be distinguished from agreement. Test all33, adding disagreement, then the latter with interactions on log aspect, disagreement or both (primary). Multiply the 33 standardized inputs by tanh of each chosen training-standardized scalar. Do not rescale the products. Aspect is already among the original 33. Keep the linear correction on uncentered inputs for calibration as before, with training-centered interactions.
+
+Verify control decisions, raw parity and gradients. Report paired changes by query width/height below .5 and winner mean absolute step >=2. Same 387 development products, first and rolling, 64 bytes per record, measured +/-90, >=85% and both errors <1%. No independent validation.
