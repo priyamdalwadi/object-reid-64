@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None,breadth=False):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     if row_bounds is not None:
@@ -76,6 +76,11 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 good=r.any(1)
                 codes=np.rint(255*bounds[frames(group)[::2]].reshape(-1,2,2).mean(1))
                 assert np.array_equal(r[good,58:60],codes[good])
+            if breadth:
+                assert row_bounds is not None and extra_rows and local_detail is not None
+                digits=np.rint(15*local_detail[frames(group)[::2],:3].reshape(-1,2,3).mean(1))
+                r[good,60:63]=digits[good]
+                packed=(dict(packed[0],breadth=True),*packed[1:])
             if palette_metric is not None:
                 assert palettes is not None
                 packed=(dict(packed[0],palette_metric=palette_metric),*packed[1:])

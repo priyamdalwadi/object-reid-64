@@ -55,7 +55,7 @@ def build(ref,source,idx,cache,maps=None,projections=None):
     return m,subset(a,slice(1,None,2)),p[1::2],v[1::2],use[1::2],r
 
 
-def compare_panel(pack,bands,n,maximum,extra=None):
+def compare_panel(pack,bands,n,maximum,extra=None,widths=None):
     m,q,p,v,query_ok,base=pack
     r=base.copy()
     valid=r.any(1)
@@ -71,6 +71,10 @@ def compare_panel(pack,bands,n,maximum,extra=None):
     if extra is not None:
         assert n==-1 and extra.shape==(len(r),12) and not r[:,44:56].any()
         r[valid,44:56]=extra[valid]
+    if widths is not None:
+        from breadth_codec import compress,expand
+        assert n==-1 and extra is not None
+        r[:,32:44]=compress(r[:,32:44],widths,valid)
     blob=r.tobytes()
     assert len(blob)==64*len(r)
     decoded=np.frombuffer(blob,'u1').reshape(-1,64)
@@ -87,7 +91,12 @@ def compare_panel(pack,bands,n,maximum,extra=None):
     terms=[x[:,:,:2],x[:,:,8:]]
     if n in [-1,4]:
         a=decoded[:,32:44].reshape(-1,2,6)
+        if widths is not None:
+            photo,shape=expand(decoded[:,32:44])
+            a=photo.reshape(-1,2,6)
         terms.append(np.log1p(abs(p[:,None,[0,3]].astype(float)-a[None]).mean(2)))
+        if widths is not None:
+            terms.append(np.log1p(abs(15*v[:,None,2:5]-shape[None])))
     if n>0:
         a=decoded[:,start:56].reshape(e.shape)
         common=(a[None,:,:,0]>0)&(b[:,None,:,0]>0)

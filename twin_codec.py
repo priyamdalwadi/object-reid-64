@@ -94,7 +94,8 @@ def pair(pack,e,query,kind,rule):
     base=pack[-1].copy()
     good=base.any(1)
     base[good,60:64]=code[good,12:]
-    (x,valid),(part,last)=compare_panel((*pack[:-1],base),{},-1,False,code[:,:12])
+    widths=pack[-1][:,60:63] if pack[0].get('breadth') else None
+    (x,valid),(part,last)=compare_panel((*pack[:-1],base),{},-1,False,code[:,:12],widths)
     decoded=decode(np.hstack([part,last]),e.shape[-1],kind)
     assert np.array_equal(decoded[good],d[good]) and not decoded[~good].any()
     x[:,:,4]=0
