@@ -5,7 +5,7 @@ from lookalikes import (features,fit,np,StandardScaler,trials,audit,outcomes,
                         save,ROOT,threadpool_limits)
 
 
-def build(x,scale,w):
+def build(x,scale,w,extra=False):
     n=x.shape[1]
     z=np.dstack([(x-scale.mean_)/scale.scale_,np.ones(x.shape[:2])])@w
     block=trials(z,n)
@@ -20,10 +20,20 @@ def build(x,scale,w):
     y=np.zeros_like(top,bool)
     y[:,:44]=right
     assert design.shape==(n,2*n,19) and np.isfinite(design).all()
+    if extra:
+        ranks=np.argsort(scores,axis=2,kind='stable')
+        cols=np.take_along_axis(ids,ranks[:,:,-1],axis=1)
+        runner=np.take_along_axis(ids,ranks[:,:,-2],axis=1)
+        assert np.array_equal(z[rows,runner],second)
+        all_features=x[rows[:,:,None],ids[:,None,:22]]
+        assert (all_features[:,:,:,-1]>0).all()
+        leader=x[rows,cols]
+        mean=(all_features.sum(2)-leader)/21
+        design=np.dstack([design[:,:,:4],leader,leader-x[rows,runner],leader-mean])
     return block,design,y,rows//2
 
 
-def crossfit(order,families):
+def crossfit(order,families,extra=False):
     d=read('opposite')
     def fetch(ix):
         return subset(d,(4*order[ix,:40].reshape(-1,1)+np.arange(4)).ravel())
@@ -38,9 +48,9 @@ def crossfit(order,families):
         z=np.dstack([(x-scale.mean_)/scale.scale_,np.ones(x.shape[:2])])
         w,_=fit(z,'within',None)
         for i in omitted:
-            _,design,y,ids=build(inputs(fetch([i])),scale,w)
+            _,design,y,ids=build(inputs(fetch([i])),scale,w,extra)
             assert (np.bincount(ids.ravel())==80).all()
-            held[i]=design.reshape(-1,19),y.ravel()
+            held[i]=design.reshape(-1,design.shape[2]),y.ravel()
     return tuple(map(np.concatenate,zip(*(held[i] for i in range(6)))))
 
 
@@ -72,15 +82,15 @@ def gate(cal,predict):
     return h
 
 
-def setup():
+def setup(extra=False):
     train,cal,test,fam,_,order=features(with_groups=True)
-    x,y=crossfit(order,fam)
+    x,y=crossfit(order,fam,extra)
     assert len(x)==19200
     print('correct training leaders',y.sum(),'of',len(x))
     model,=[r for r in csv.DictReader((BASE/'lookalikes-fit.csv').open()) if r['arm']=='within']
     scale=StandardScaler().fit(train.reshape(-1,15))
     w=np.array([float(model['w'+str(i)]) for i in range(16)])
-    panels=lambda group:[build(v,scale,w) for v in group]
+    panels=lambda group:[build(v,scale,w,extra) for v in group]
     return x,y,float(model['t']),panels(cal),panels(test)
 
 
