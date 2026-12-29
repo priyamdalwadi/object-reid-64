@@ -66,3 +66,7 @@ The matched replay checks against archived counts and uses gray-controls.csv for
 ## Credit and licensing
 
 Code is [MIT](LICENSE). The preprint and result tables are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No images, pretrained weights or third-party model source are distributed. Credit goes to the COIL and ALOI creators, DINO, SigLIP 2 and CLIP teams and the researchers behind the compression and matching methods cited in the paper. OpenAI Codex and AI agents assisted with design, implementation, checks and drafting.
+
+## Independent turntable validation
+
+[Locked 420-object ALOI test](validation_lock.md) missed the 85% recognition target. At 64 bytes per enrollment the primary galleries achieved 81.06% correct accepted, 0.56% unfamiliar accepts and 0.37% false pairs. See the plan for setup assumptions, panel variation and uncertainty.

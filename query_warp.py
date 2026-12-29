@@ -161,7 +161,7 @@ def run(observer=None,external=None):
                 rows.append(dict(panel=i,rule=label,scope=scope,t=t,h=h,**d))
             print(i,label,d['correct'],d['unknown'],flush=True)
         parts.clear()
-    if observer is not None:
+    if observer is not None or external is not None:
         return
     save(ROOT/'query-warp.csv',rows)
     save(ROOT/'query-warp-quality.csv',logs)

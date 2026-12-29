@@ -15,3 +15,16 @@ SHA256 of selected IDs as little-endian int32 in pre-cluster order is 12c0949cd5
     physical cdee07344c42bfbbebaaafea4bc58185b58ecb029a22edf5daa2f598a0ccf4f0
     native-image fe2872936029a70315a060d43d9ebbb092790203d53b3f829c1bb1ea2ed5e3a6
     warp 5f52c702e94293a95279d20de5d49711fe71dac8c76d2116cb490e0613409b84
+
+## Locked result - missed recognition
+
+Run validation_audit.py, validation_extract.py and validation_score.py in order from CameraLab. The first scorer invocation exited before reporting because the shared driver tried to export an empty development table. Restored that local CSV from the tracked copy, skipped that export in external mode and repeated unchanged scoring. No gate or model changes. [Panel and direction counts](validation-counts.csv) and [paired identity intervals](validation-intervals.csv).
+
+| Pooled check | Correct accepted | Unfamiliar accepted | False pairs | Wrong known |
+|---|---:|---:|---:|---:|
+| First |107/132 (81.06%)|4/708 (0.56%)|68/18348 (0.37%)|0|
+| Rolling |15156/18480 (82.01%)|947/99120 (0.96%)|10164/2568720 (0.40%)|0|
+
+First-gallery 95% intervals are 72.73-88.64% recognition, 0-1.27% unfamiliar and 0.26-0.50% false pairs. The sample does not establish a population unfamiliar rate below 1%. First ranks were correct on 126 of 132, but 10 lost the raw check and 9 the confidence check. Six were misranked. 49 of 66 enrolled objects were accepted from both directions, 8 from neither. Panel 1 accounted for 15 of the 25 misses. Its rolling recognition was 3912/6160 (63.51%). Panels 0 and 2 exceeded 1% rolling unfamiliar accepts. Repeated galleries reuse the same objects.
+
+No tuning or alternative candidate on this holdout. The remaining 158 are excluded from retries. A future independent claim needs fresh evidence. This tests 64 bytes of persistent enrollment per identity, separate from shared bank, encoders and temporary tensors, using two enrollment views and a curated panel. No Jetson claim.
