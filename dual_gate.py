@@ -21,7 +21,7 @@ def combine(z,u):
     return out,(orig,second,gap,lead)
 
 
-def run(observer=None):
+def prepare():
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -57,7 +57,7 @@ def run(observer=None):
     assert len(audit)==8 and all(r['single']==r['n'] for r in audit)
     assert len(refs)==4 and all(len(v['low'])==48 for v in refs)
     model=dict(mean=np.zeros(15),scale=np.ones(15),weights=np.zeros(15),offset=0.)
-    rows,logs,budget=[],[],[]
+    logs=[]
     transforms={}
     for key,width in [('low',256),('sig',128)]:
         mu=train[key].mean(0)
@@ -77,6 +77,12 @@ def run(observer=None):
                 transforms[fold,arm,key]=(((u*np.sqrt(lam))@u.T)@p).astype('f')
                 logs.append(dict(fold=fold,arm=arm,key=key,extra=0 if arm=='full' else n,
                     ridge=ridge,rank=(lam>1e-8).sum(),effective=lam.sum()**2/(lam@lam)))
+    return model,transforms,train,cal,halves
+
+
+def run(observer=None):
+    model,transforms,train,cal,halves=prepare()
+    rows,budget=[],[]
     prior=[r for r in table('segment') if r['arm']=='replace']
     stats,control={},{}
     strata=[]
