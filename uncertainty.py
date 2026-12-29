@@ -51,7 +51,15 @@ def enroll(ref,d,p,projections=None):
             basis,w=m['pyramid'][k]
             mu=m[k+'_mean']
             e=normalize(d[k]-mu).reshape(len(r),2,-1).mean(1)
-            r[:,pos:pos+w]=encode(normalize(normalize((e+mu)-mu)@basis),w)
+            if basis is None:
+                start=0 if k=='low' else 32
+                parent=m[k+'_proj']
+                assert parent.shape[1]==(256 if k=='low' else 128)
+                r[:,pos:pos+w]=code[:,start:start+w]
+                signs=(normalize((e+mu)-mu)@parent)[:,:8*w]>=0
+                assert np.array_equal(np.unpackbits(r[:,pos:pos+w],axis=1),signs)
+            else:
+                r[:,pos:pos+w]=encode(normalize(normalize((e+mu)-mu)@basis),w)
             pos+=w
         assert pos==32
     if m.get('codec','full')!='full':
@@ -84,10 +92,11 @@ def compare(m,blob,q,p,mode):
         if 'pyramid' in m:
             from pyramid_codec import decode
             basis,w=m['pyramid'][k]
-            u=normalize(normalize(q[k]-m[k+'_mean'])@basis)
-            terms.append(u.astype(float)@normalize(decode(r[:,pos:pos+w]).astype(float)).T)
-            pos+=w
-            continue
+            if basis is not None:
+                u=normalize(normalize(q[k]-m[k+'_mean'])@basis)
+                terms.append(u.astype(float)@normalize(decode(r[:,pos:pos+w]).astype(float)).T)
+                pos+=w
+                continue
         signs=np.unpackbits(r[:,pos:pos+w],axis=1).astype(float)*2-1
         width=8*w if m.get('codec','full')=='full' else 4*w
         u=normalize(normalize(q[k]-m[k+'_mean'])@m[k+'_proj'][:,:width])
