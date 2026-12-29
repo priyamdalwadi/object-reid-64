@@ -26,8 +26,10 @@ def source_check():
     assert len(ids)==732 and ids==seen
 
 
-def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None,adapter=None):
+def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None,adapter=None,variants=None):
     short=True
+    modes=('margin',) if variants is None else variants.modes
+    describe=features if variants is None else variants.features
     checks=[]
     print('exclude',omit,flush=True)
     original=np.unique(fam,return_inverse=True)[1].repeat(2)
@@ -49,17 +51,17 @@ def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None,
         ids=np.r_[original,251+np.unique(labels,return_inverse=True)[1]]
         primary=train(source,target,ids,center,mu,maps['both'],fold,[],products=True,scaled_only=True)
         spins=np.r_[np.arange(252).repeat(2),252+np.unique(labels,return_inverse=True)[1]]
-        blocks=[features(v,short) for v in source+target]
-        extra={key:np.vstack([b[key].reshape(-1,b[key].shape[-1]) for b in blocks]) for key in blocks[0] if key=='margin_shape'}
+        blocks=[describe(v,short) for v in source+target]
+        extra={key:np.vstack([b[key].reshape(-1,b[key].shape[-1]) for b in blocks]) for key in blocks[0] if key in [mode+'_shape' for mode in modes]}
         secondary,mn,sd=verify(source,target,ids,center,mu,maps['both'],fold,checks,spins,extra,fit_extra)
         gap,origin,_=regression(list(map(separation,source)),list(map(separation,target)),.1,True)
         assert np.array_equal(mu,origin)
         for name in ['all96_scaled_secondary']:
             def prepare(v):
-                return (*update(v,primary[name],mu,maps['both']),features(rerank(v,primary[name])[0],short))
+                return (*update(v,primary[name],mu,maps['both']),describe(rerank(v,primary[name])[0],short))
             data={k:prepare(v) for k,v in panels.items()}
             training=list(map(prepare,cal))
-            for mode in ['margin']:
+            for mode in modes:
                 for mix in [.25]:
                     key=mode+'_shape'
                     _,mean,std=secondary[key]
@@ -80,7 +82,10 @@ def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None,
                     tests={k:predict(v,panels[k]) for k,v in data.items()}
                     cb=[predict(v,e) for v,e in zip(training,cal)]
                     if observe:
-                        observe(fold,omit,cb,tests,cal,panels)
+                        if variants is None:
+                            observe(fold,omit,cb,tests,cal,panels)
+                        else:
+                            observe(fold,omit,cb,tests,cal,panels,mode)
                         continue
                     arm={0:'margin_add_id2',1:'margin_add_id2_x0.5'}.get(mix,'mix'+str(mix))
                     hits,neg,raw,t,h=grouped(cb)[2]

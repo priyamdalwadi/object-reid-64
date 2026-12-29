@@ -60,7 +60,7 @@ def design(a,kind):
     if kind=='base':
         return base
     z=a[...,123:]
-    assert z.shape[-1]==8
+    assert z.shape[-1] in (8,16)
     if kind=='interact':
         z=np.concatenate([z,z*np.tanh(a[...,1:2])],-1)
     return np.concatenate([base,z],-1)
