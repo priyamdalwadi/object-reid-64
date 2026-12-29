@@ -1,0 +1,8 @@
+# Could separate confidence rules for each view solve the problem?
+
+Two reviewers approved this retrospective diagnostic. Reproduce [both four-distance models](lag_profile.md) on the 387 extra development products and compare two upper bounds. Use the [same price grid and closure solver](monotone_bound.md) motivated by [Hochbaum's closure formulation](https://hochbaum.ieor.berkeley.edu/files/ieor266-2012.pdf#page=55). In both cases fix ranking and reject ties. Reward correct unique leaders and penalize unfamiliar accepts. Keep wrong leaders in the denominator. Acceptance can only stay constant or increase when either the top score or lead over second increases holding the other fixed.
+
+1. Shared rule and best possible global raw threshold satisfying the pooled pair limit.
+2. Relax both the shared-rule constraint and the pair limit. Give each category and starting angle its own rule with knowledge of the true group. Remove raw filtering altogether. For each common integer price p sum the 16 separate maxima of 16 hits minus p times unfamiliar accepts. Add p times the pooled unfamiliar allowance once and floor-divide by 16. Minimize over prices, including zero. This covers any allocation of unfamiliar errors among groups. Check against brute force on tiny pooled problems and verify ordering at every price.
+
+Verify first and rolling frozen decisions. Only the rolling searches enter the bounds. A bound below 85% excludes this rule class on these scores. A higher bound does not demonstrate feasibility. No test of other evidence, new rankings or independent data. Never combine fingerprints by group.
