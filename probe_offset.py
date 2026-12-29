@@ -42,7 +42,9 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def run(tail=False):
+def run(tail=False,genuine=False):
+    tail=tail or genuine
+    changes=[]
     wh=np.load(ROOT/'probe-wh.npy')
     codes=np.load(ROOT/'side-delta.npy')
     original=[]
@@ -80,6 +82,8 @@ def run(tail=False):
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
             return combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
         ratios=[.5,.75,1.] if tail else [.5]
+        if genuine:
+            ratios=[.5,.25,0.]
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
         configs={}
@@ -93,6 +97,7 @@ def run(tail=False):
                     configs[name]=maps[key],mu,center,rival
         calibration=list(map(sample,cal))
         panels={k:sample(d) for k,d in halves[fold].items()}
+        controls={}
         for arm,(w,mu,center,rival) in configs.items():
             def adjust(v,cat,angle,role):
                 (s,m,c,right,probe),x,y=v
@@ -108,8 +113,22 @@ def run(tail=False):
                         panel=len(s),field=label,n=len(x),lo=shift[:,i].min(),hi=shift[:,i].max(),
                         sse=((y[:,i]-center[i]-shift[:,i])**2).sum()))
                 return raw,m,conf,right,probe
-            gs.observe(fold,arm,[adjust(v,str(i),0,'cal') for i,v in enumerate(calibration)],
-                       {k:adjust(v,*k,'development') for k,v in panels.items()})
+            tests={k:adjust(v,*k,'development') for k,v in panels.items()}
+            gs.observe(fold,arm,[adjust(v,str(i),0,'cal') for i,v in enumerate(calibration)],tests)
+            if genuine:
+                gate=gs.audit[-2]
+                for key,(s,m,c,right,_) in tests.items():
+                    ok=(s.max(2)>=gate['t'])&(c>=gate['h'])
+                    hit=ok[:,:44]&right
+                    err=ok[:,44:]
+                    idx=(arm.split('p')[-1],key)
+                    if rival==.5:
+                        controls[idx]=hit,err
+                    else:
+                        oldhit,olderr=controls[idx]
+                        changes.append(dict(fold=fold,arm=arm,category=key[0],start=key[1],
+                            gained=(hit&~oldhit).sum(),lost=(~hit&oldhit).sum(),
+                            added=(err&~olderr).sum(),prevented=(~err&olderr).sum()))
     old=[r for r in table('probe-offset' if tail else 'gate-sweep')
          if r['arm']==('both' if tail else 'centroid')]
     new=[r for r in gs.rows if r['arm']==('r50p10' if tail else 'full')]
@@ -128,6 +147,15 @@ def run(tail=False):
         if total('unknown')<=audit['budget'] and total('false_pairs')<=audit['cap']:
             assert total('correct')<=audit['correct']
     prefix='probe-tail' if tail else 'probe-offset'
+    if genuine:
+        prefix='probe-genuine'
+        for key in ['r50p1','r50p10']:
+            old=[r for r in table('probe-tail') if r['arm']==key]
+            new=[r for r in gs.rows if r['arm']==key]
+            assert len(old)==len(new)==64
+            assert all(str(v)==a[k] for a,b in zip(old,new) for k,v in b.items())
+        assert len(changes)==128
+        save(ROOT/'probe-genuine-changes.csv',changes)
     save(ROOT/(prefix+'.csv'),gs.rows)
     save(ROOT/(prefix+'-audit.csv'),gs.audit)
     save(ROOT/(prefix+'-fit.csv'),logs)
@@ -136,4 +164,4 @@ def run(tail=False):
 if __name__=='__main__':
     import sys
     with threadpool_limits(1):
-        run('--tail' in sys.argv)
+        run('--tail' in sys.argv,'--genuine' in sys.argv)
