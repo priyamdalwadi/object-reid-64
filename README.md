@@ -78,3 +78,7 @@ Code is [MIT](LICENSE). The preprint and result tables are [CC BY 4.0](https://c
 ## Same-category training and independent transfer
 
 [Four training losses](lookalikes.md) and [identity-level calibration](identity_gate.md) achieved a pooled development pass with the within-panel head. The [new-family validation](family_transfer.md) met the point targets for tables but failed pooled recognition and raw pair verification across four categories. The same fixed 64-byte method scored 65.91% correct accepted, 0.625% unfamiliar accepts and 1.22% false pairs in the primary galleries.
+
+## Learned open-set confidence
+
+[Development selection](confidence_floor.md) met the pooled point targets. [Independent transfer](confidence_transfer.md) missed all three accuracy targets on the six evaluable categories, despite table and rug passes. Only nine mirrors and seven wall art objects survived the duplicate filter, so the planned eight-category validation is incomplete. The first six galleries yielded 59.09% accepted recognition, 1.67% unfamiliar accepts and 2.75% false pairs at 64 bytes per enrollment.
