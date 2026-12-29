@@ -1,0 +1,9 @@
+# Could personalized thresholds or perfect rejection on a few IDs suffice?
+
+Two reviewers approved this hindsight diagnostic. [User-specific biometric thresholds](https://cse.msu.edu/~rossarun/pubs/RossUserSpecific_ICIP02.pdf) motivate a test of whether some winning templates consistently require stronger evidence. No per-ID parameters or test thresholds will be exported.
+
+Replay [assisted full](kiss_metric.md) on the same 387 extra development products, four starts and rolling 22-entry searches with single +/-90 degree probes, ranking and 64-byte codes fixed. Compare the 1441/411840 calibration floor from [visibility](visibility.md) and separately the least restrictive global raw floor permitted by the strict pair budget using evaluation labels. Preserve full denominators and reject tied winners.
+
+Hold confidence at top plus half gap. Compute minimum unfamiliar accepts at ceil(0.85 times known) correct hits, or mark infeasible. Also maximize hits at the strict unfamiliar budget. Compare pooled threshold with an independent cutoff per winning object and then per object and starting orientation. Exact integer dynamic programming over counts, whole ties and reject-all, checked against brute force on small tied examples and nested feasibility. Wrong known accepts cannot earn hits. This is an optimistic limit, not a proposed system. Angle-specific cutoffs have privileged information.
+
+At the tightest pooled confidence cutoff retaining 85%, order winning IDs by unfamiliar error count (first manifest position breaks ties). Report the minimum number needing a perfect unfamiliar-only veto to meet budget and how many correct hits are lost by simply blocking the same IDs without reassignment. Repeated galleries and retrospective selection preclude inference about new objects. A concentrated tail at strict calibration may become widespread at high recall.
