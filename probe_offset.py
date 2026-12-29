@@ -74,6 +74,8 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
         res=residuals(bank)
         def make(d,export=None,directions=None):
             clean=dict(d,lab=d['lab'][:,:16].astype('u1'))
+            if hasattr(adapter,'comparison'):
+                clean=adapter.comparison(clean,d)
             return batch(model,bank,res,clean,[],export,directions)['centroid']
         if pair_hook is None:
             x,y=make(train)

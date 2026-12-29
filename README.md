@@ -82,3 +82,11 @@ Code is [MIT](LICENSE). The preprint and result tables are [CC BY 4.0](https://c
 ## Learned open-set confidence
 
 [Development selection](confidence_floor.md) met the pooled point targets. [Independent transfer](confidence_transfer.md) missed all three accuracy targets on the six evaluable categories, despite table and rug passes. Only nine mirrors and seven wall art objects survived the duplicate filter, so the planned eight-category validation is incomplete. The first six galleries yielded 59.09% accepted recognition, 1.67% unfamiliar accepts and 2.75% false pairs at 64 bytes per enrollment.
+
+## Four starting angles on similar products
+
+The [cyclic comparison](probe_gallery.md) reuses 387 ABO products across lights, pillows, planters and stools. Each search uses a 22-product gallery. Enroll opposite views and query separately at +90 and -90 degrees relative to the first enrollment. Both enrollment views are a quarter turn from each query. We repeat at four starting angles and rotate gallery membership. These are correlated development searches on product listings. The 64 bytes comprise 24 DINO sign bytes, 16 SigLIP sign bytes, 16 appearance means and 8 packed appearance differences. Shared encoders, projections, references, working memory and ID mapping are additional.
+
+The right product ranked first in 67104/68112 known searches. The matcher accepted 58224/68112 correctly (85.48%) and accepted 46 wrong identities. Only 6666/3447136 wrong pairs cleared the raw cutoff (0.19%), yet 1627/91672 searches for an absent product returned a match (1.77%). The latter must stay below 1%. [Repeated errors](probe_pairs.md) involved 57 directed pairs.
+
+[Product encoders](probe_encoder.md), [sign prediction](predict_bits.md), [texture and width](local_four.md), [impostor references](tail_cohort.md), [rejection training](cross_gate.md) and [reflecting each half](half_complete.md) have yet to meet all targets. The earlier [chair, shoe and vehicle comparisons](learned.md) and [hard-negative experiments](local-study.md) use different protocols. Only the chair views among those three have measured quarter turns. No new independent pass or edge hardware result is claimed.
