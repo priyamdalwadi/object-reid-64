@@ -42,7 +42,8 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None):
+def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None,
+            pair_hook=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -74,7 +75,12 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
         def make(d,export=None,directions=None):
             clean=dict(d,lab=d['lab'][:,:16].astype('u1'))
             return batch(model,bank,res,clean,[],export,directions)['centroid']
-        x,y=make(train)
+        if pair_hook is None:
+            x,y=make(train)
+        else:
+            export,directions=[],[]
+            x,y=make(train,export,directions)
+            pair_hook.fit(train,x,y,export,directions)
         primary,secondary=head(x),head(y)
         if hook is not None:
             hook.setup(train)
@@ -90,6 +96,8 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
             entry=combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
             if records:
                 entry[2].update(query=np.hstack([v for _,v in directions[-2:]]),blob=export[0][0],raw=z,secondary=u)
+            if pair_hook is not None:
+                pair_hook.add(entry,d,a,b,export,directions)
             if extra_inputs is not None:
                 entry=entry[0],np.column_stack([x,size[:,2:]]),entry[2]
             if hook is not None:
