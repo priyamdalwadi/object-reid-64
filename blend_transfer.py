@@ -50,9 +50,10 @@ def decisions(s,m,c,right,probe,t,h,n):
     return (s.max(2)>=t)&(c>=h)
 
 
-def run():
+def run(observer=None):
     short=True
-    records,d=load_inputs()
+    if observer is None:
+        records,d=load_inputs()
     logs=[]
     affected={}
     expand=calibration()
@@ -102,6 +103,9 @@ def run():
                             wrong=(ok[:n,:44]&~right[:n]).sum(),false_pairs=(s[:n][m[:n]]>=t).sum()).items():
                     assert int(prior[col])==v
         print('Reproduced fold',fold,flush=True)
+        if observer is not None:
+            observer(fold,sample,infer,t,h)
+            continue
         for cat in CATS:
             if FOLD[cat]!=fold:
                 continue
@@ -129,6 +133,8 @@ def run():
                             absent=b.sum(),false_pairs=(s[:end][pair]>=t).sum(),pairs=pair.sum(),
                             wrong=(ok[:end,:44]&~right[:end]&a).sum(),plus=hit[:,::2].sum(),
                             minus=hit[:,1::2].sum(),offenders=len(set(probe[:end,44:][err]))))
+    if observer is not None:
+        return
     for row in logs:
         row['panel_offenders']=len(affected[row['category'],row['scope'],row['exclude_near']])
     assert len(logs)==16*sum(sum(r['category']==cat for r in records)>=23*8 for cat in CATS)
