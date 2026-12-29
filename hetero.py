@@ -5,7 +5,7 @@ from segment import (hashlib,diagnostic,split,coverage,table,read,subset,dataset
 from scipy.special import softmax,entr
 
 
-def match(model,d,info,stats):
+def match(model,d,info,stats,update=None):
     blob=pack(model,d,2)
     rec=np.frombuffer(blob,'u1').reshape(-1,64)
     assert len(blob)==16*len(d['lab'])
@@ -28,6 +28,16 @@ def match(model,d,info,stats):
     stored=coded.tobytes()
     base=shortened(stored)
     assert np.array_equal(base,pad)
+    if update is not None:
+        changed=update(d,stored)
+        assert changed==update(rev,stored)
+        check=np.frombuffer(changed,'u1').reshape(-1,64)
+        assert np.array_equal(check[:,24:32],coded[:,24:32]) and np.array_equal(check[:,48:],coded[:,48:])
+        rec=check
+        stored=changed
+        prev=base
+        base=shortened(stored)
+        assert np.array_equal(prev[:,:,2:],base[:,:,2:])
     buf=np.frombuffer(stored,'u1').reshape(-1,64)
     step=decode(buf[:,24:32]).reshape(-1,4,4)
     g=buf[:,48:].reshape(-1,4,4)
