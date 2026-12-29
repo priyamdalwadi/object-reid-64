@@ -34,7 +34,7 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None,breadth=False):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None,breadth=False,fold_hook=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
     if row_bounds is not None:
@@ -140,6 +140,9 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 local=values[ix]
                 if held is not None and isinstance(palettes,dict):
                     local=palettes[i,tuple(held)]
+                if fold_hook is not None and held is not None:
+                    assert not np.intersect1d(held,np.r_[other,refs,cal,test]).size
+                    fold_hook(i,held,ref,raw,mapping,pack,local)
                 bank.append(encoder(pack,local)[0])
                 if held is None:
                     packs.append((pack,values[ix]))
