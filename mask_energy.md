@@ -1,0 +1,7 @@
+# How much of the discarded signal is specific to a pair?
+
+Two reviewers approved this development test. [Ternary quantization](https://arxiv.org/abs/1612.01064) motivates studying sparsity separately. Our application compresses object representations. Repeat the [strongest-magnitude ternary records](trit.md) with unchanged 64 bytes. Keep the assisted metric, all angles, training and calibration roles, original and extra galleries, and the same first and rolling reporting. Fit each smooth score and 823-pair and zero-unfamiliar calibration gates separately.
+
+For each neural branch use d = omitted count / width, E = sum of squares on omitted coordinates of a unit projected query. Verify query norms and zero E with no omissions. Repeat no additional features and E, then compare d only, E-d, E and d together, or E/(d+1/width). Also compare fixed omissions of exactly 10%, 25% or 50% per branch with and without E. Keep strongest absolute enrollment means, lower indices first for ties. No query access for masking. Track true and wrong E-d, low-density ratios and identical records across matched variants.
+
+Report retrospective limits at strict <1% raw pair error alone and with the fixed top plus half gap formula at strict <1% absent accepts after that raw floor. Keep ties and denominators. Do not use hindsight thresholds for deployment. Reviewers expect moderate masking to beat 50% and ratios to amplify sparse-mask noise. Require >=85% accepted correct at catalog +/-90 degrees and both errors under 1%. No independent validation.
