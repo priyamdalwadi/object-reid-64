@@ -8,8 +8,7 @@ from fixed_transfer import table,BASE
 import csv
 
 
-@torch.inference_mode()
-def inputs():
+def source_bytes():
     def rows(name):
         with (BASE/(name+'.csv')).open(encoding='utf-8-sig') as f:
             return list(csv.DictReader(f))
@@ -43,6 +42,12 @@ def inputs():
         product.append(raw)
     raw=product+images
     assert len(raw)==1288
+    return raw
+
+
+@torch.inference_mode()
+def inputs():
+    raw=source_bytes()
     folder=Path('models/dinov2-base')
     assert digest(folder/'model.safetensors')==HASH
     d=Dinov2Model.from_pretrained(folder,local_files_only=True).cuda().eval()
