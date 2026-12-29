@@ -73,7 +73,7 @@ def fit_extra(key,aug,t,w,offset,sd,configs,checks,fold):
         configs[key,kind]=p[:-1]
 
 
-def evaluate(short,logs,prior):
+def evaluate(short,logs,prior,observer=None):
     expand=calibration()
     checks=[]
     fam=split()[1][:,80:].ravel()
@@ -103,6 +103,8 @@ def evaluate(short,logs,prior):
             training=list(map(prepare,cal))
             for mode in ('margin','rank'):
                 for kind in (['base','add','interact'] if short else ['base']):
+                    if observer and kind!='add':
+                        continue
                     key=mode if kind=='base' else mode+'_shape'
                     _,mean,std=secondary[key]
                     slopes=secondary[key,kind]
@@ -118,6 +120,9 @@ def evaluate(short,logs,prior):
                     tests={k:predict(v,panels[k]) for k,v in data.items()}
                     cb=[predict(v,e) for v,e in zip(training,cal)]
                     arm=mode+'_'+(kind if short else 'conf0.5')
+                    if observer:
+                        observer(fold,arm,cb,tests)
+                        continue
                     gs.observe(fold,arm,cb,tests,4,2000)
                     gate=gs.audit[-2]
                     for k,(s,m,c,right,probe) in tests.items():
