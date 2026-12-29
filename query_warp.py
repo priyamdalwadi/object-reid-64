@@ -78,7 +78,7 @@ def calibrate(scores):
     return block,t,h
 
 
-def run(observer=None,external=None,dino=None,inspect=None):
+def run(observer=None,external=None,dino=None,inspect=None,bound_transform=None):
     old=np.load(ROOT/'physical.npz')
     warp=dict(np.load(ROOT/'warp.npz'))
     assert np.array_equal(old['ids'],warp['ids'])
@@ -89,6 +89,9 @@ def run(observer=None,external=None,dino=None,inspect=None):
     observe=None if external is None else external.palette
     tables=dict(generate(old,None,{'setup32'},observe=observe))['setup32']
     bounds,details,_=extract(old)
+    if bound_transform is not None:
+        assert observer is not None and external is None
+        bounds=bound_transform(bounds)
     memo={}
     parts=[]
     context={}
