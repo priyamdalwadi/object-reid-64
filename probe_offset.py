@@ -54,7 +54,10 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
         if len(i)==2928:
             original.append(result)
         return result
-    model,transforms,train,cal,halves=prepare(attach)
+    refs=[]
+    model,transforms,train,cal,halves=prepare(attach,refs)
+    if hasattr(target_hook,'initialize'):
+        target_hook.initialize(train,refs)
     order,fam,_=split()
     roles=[set(v.ravel()) for v in np.split(fam,[40,80],axis=1)]
     assert sum(map(len,roles))==len(set.union(*roles)) and len(roles[-1])==251
