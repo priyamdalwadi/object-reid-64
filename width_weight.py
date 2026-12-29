@@ -35,6 +35,15 @@ def weighted(fit,flag,eligible,mult,both,log):
 
 
 def main():
+    arms=[(1,False),(2,False),(4,False),(2,True),(4,True)]
+    def fit_arm(data,flag,eligible,arg,log):
+        mult,both=arg
+        return weighted(data,flag,eligible,mult,both,log),{}
+    names=['original','positive2','positive4','both2','both4']
+    study(dict(zip(names,arms)),fit_arm,'width-weight')
+
+
+def study(arms,fit_arm,stem):
     prior={(r['rule'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'query-warp.csv').open())}
     rows=[]
     logs=[]
@@ -42,20 +51,19 @@ def main():
         flag,eligible=fit_flags(fit,widths)
         for name,rule in [('native','native'),('max',np.max)]:
             data=[combine(d,rule) for d in fit]
-            for mult,both in [(1,False),(2,False),(4,False),(2,True),(4,True)]:
-                arm='original' if mult==1 else ('both' if both else 'positive')+str(mult)
+            for arm,arg in arms.items():
                 log=dict(panel=i,rule=name,arm=arm,eligible=eligible.any(1).sum(),flagged=flag.sum())
-                head=weighted(data,flag,eligible,mult,both,log)
+                head,kwargs=fit_arm(data,flag,eligible,arg,log)
                 logs.append(log)
-                block,t,h=evaluate(head,bank,rule)
+                block,t,h=evaluate(head,bank,rule,**kwargs)
                 hit,err,info=outcomes(block,t,h)
                 win=np.where(info[2]>info[3],info[1][:,:,-1],-1)
-                if mult==1:
+                if arm=='original':
                     ref,base,leader=hit,err,win
                 for scope,n in [('first',1),('all',140)]:
                     d=audit(block[:n],'sum',t,h)
                     d.update(large=large[:n].sum(),large_hits=(hit&large)[:n].sum())
-                    if mult==1:
+                    if arm=='original':
                         assert all(d[k]==int(prior[name,scope,str(i)][k]) for k in d)
                     d.update(gain=(hit&~ref)[:n].sum(),loss=(~hit&ref)[:n].sum(),
                              large_gain=(hit&~ref&large)[:n].sum(),large_loss=(~hit&ref&large)[:n].sum(),
@@ -65,9 +73,9 @@ def main():
                     rows.append(dict(panel=i,rule=name,arm=arm,scope=scope,t=t,h=h,**d))
                 print(i,name,arm,d['correct'],d['unknown'],flush=True)
     run(observe)
-    assert len(rows)==60 and len(logs)==30
-    save(ROOT/'width-weight.csv',rows)
-    save(ROOT/'width-weight-fit.csv',logs)
+    assert len(rows)==12*len(arms) and len(logs)==6*len(arms)
+    save(ROOT/f'{stem}.csv',rows)
+    save(ROOT/f'{stem}-fit.csv',logs)
 
 
 if __name__=='__main__':

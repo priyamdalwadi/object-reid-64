@@ -52,13 +52,13 @@ def refit(fit):
     return optimize(groups,base,{False:.05,True:.30},{},by_id=True)
 
 
-def evaluate(head,bank,rule):
+def evaluate(head,bank,rule,predict=masked):
     scores=[]
     for main,cand,query in bank:
-        raw=masked(head,combine(main,rule))
-        off=masked(head,combine(cand,rule)).max(0)
+        raw=predict(head,combine(main,rule))
+        off=predict(head,combine(cand,rule)).max(0)
         off[cand[1].sum(0)<4]=0
-        q=np.hstack([masked(head,combine(v,rule)) for v in query]).max(1)
+        q=np.hstack([predict(head,combine(v,rule)) for v in query]).max(1)
         q[q==MASK]=0
         s=adjust(raw,.25*off)
         scores.append(np.where(main[1],s-.25*q[:,None],s))
