@@ -26,7 +26,7 @@ def source_check():
     assert len(ids)==732 and ids==seen
 
 
-def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None):
+def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None,adapter=None):
     short=True
     checks=[]
     print('exclude',omit,flush=True)
@@ -42,7 +42,7 @@ def run(omit,expand,fam,results,audit,observe=None,projection=None,matcher=None)
             labels.extend([f'{cat}/{i//2}' for i in range(len(x))])
         assert len(labels)==expected*8
     labels=[]
-    for fold,source,target,cal,panels in samples([.5],enrich,records=True,target_hook=collect,pair_hook=Short() if matcher is None else matcher,cal_views=expand,omit=omit,projection=projection):
+    for fold,source,target,cal,panels in samples([.5],enrich,records=True,target_hook=collect,pair_hook=Short() if matcher is None else matcher,cal_views=expand,adapter=adapter,omit=omit,projection=projection):
         def select(group):
             return [(b,x,y['cyclic']) for b,x,y in group]
         maps,mu,center=regression(select(source),select(target),.1,True)

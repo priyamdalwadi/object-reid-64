@@ -8,7 +8,7 @@ from pose_fold import groups,rotate,read,subset,csv,Path
 from probe_offset_extract import extract,cv2,ThreadPoolExecutor
 
 
-def calibration():
+def calibration(adapter=None):
     keys=sum(groups(),[])
     names=[keys[i] for i in split()[0][:,40:80].ravel()]
     with Path('abo/pose-fold-manifest.csv').open() as f:
@@ -21,6 +21,8 @@ def calibration():
         wh=np.array(list(pool.map(extract,records)))
     d=subset(read('pose-fold'),slice(960,None))
     d['lab']=np.column_stack([d['lab'],wh])
+    if adapter is not None:
+        d=adapter.inputs(d,np.arange(6024,6984))
     oblique=[subset(d,slice(i,i+160)) for i in range(0,960,160)]
     def expand(cal):
         return cal+oblique+[rotate(v,90) for v in cal+oblique]

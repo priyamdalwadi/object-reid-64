@@ -14,17 +14,21 @@ def adjust(v,w):
     return s,m,c+w*odds,right,probe
 
 
-def fit(cat,fold,rows):
+def fit(cat,fold,rows,alternate=None):
     cb,tests=read(cat,fold)
     prior=table('category-drop')
     base={}
-    for w in [0,.5,1]:
-        hits,neg,raw,t,h=grouped([adjust(v,w) for v in cb])[2]
+    for w in ([0,.5,1] if alternate is None else [0,1]):
+        weight=w
+        if alternate is not None and w:
+            cb,tests=alternate
+            weight=0
+        hits,neg,raw,t,h=grouped([adjust(v,weight) for v in cb])[2]
         if not w:
             g,=[r for r in table('category-drop-audit') if r['omit']==cat and int(r['fold'])==fold]
             assert (float(g['t']),float(g['h']))==(t,h)
         for a,v in zip(ANGLES,tests):
-            s,m,c,right,_=adjust(v,w)
+            s,m,c,right,_=adjust(v,weight)
             ok=(s.max(2)>=t)&(c>=h)
             hit=ok[:,:44]&right
             err=ok[:,44:]
