@@ -78,7 +78,7 @@ def calibrate(scores):
     return block,t,h
 
 
-def run(observer=None,external=None,dino=None,inspect=None,bound_transform=None):
+def run(observer=None,external=None,dino=None,inspect=None,bound_transform=None,relative=None):
     old=np.load(ROOT/'physical.npz')
     warp=dict(np.load(ROOT/'warp.npz'))
     assert np.array_equal(old['ids'],warp['ids'])
@@ -87,8 +87,14 @@ def run(observer=None,external=None,dino=None,inspect=None,bound_transform=None)
         for key in ('thin','wide'):
             warp[key+'_low']=dino[key]
     observe=None if external is None else external.palette
-    tables=dict(generate(old,None,{'setup32'},observe=observe))['setup32']
-    bounds,details,_=extract(old)
+    if relative is None:
+        appearance=pixels=None
+        bounds,details,_=extract(old)
+    else:
+        ids,bounds,appearance,pixels=relative
+        assert np.array_equal(ids,old['ids']) and bound_transform is None
+        details={'native':np.zeros((len(bounds),4))}
+    tables=dict(generate(old,None,{'setup32'},observe=observe,pixel_data=pixels))['setup32']
     if bound_transform is not None:
         assert observer is not None and external is None
         bounds=bound_transform(bounds)
@@ -100,7 +106,7 @@ def run(observer=None,external=None,dino=None,inspect=None,bound_transform=None)
         parts.append((pack,local,mapping,held))
     source=load_inputs(True,True,branch('PP16',{}),palettes=tables,
                        palette_metric='twins-enum-mean',row_bounds=(bounds,True),
-                       fold_hook=collect,dino=dino,local_detail=details['native'],dual=('original',0,None,memo))
+                       fold_hook=collect,appearance=appearance,dino=dino,local_detail=details['native'],dual=('original',0,None,memo))
     prior={(r['scope'],r['panel']):r for r in csv.DictReader((BASE/'compact-bank.csv').open())
            if r['kind']=='int8' and r['mode']=='PP16-native' and r['rule']=='1'}
     rows=[]

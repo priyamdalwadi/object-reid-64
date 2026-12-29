@@ -11,3 +11,18 @@ Compare first 32 development fronts before and after integer displacement on pad
 ## Selection for one independent transfer
 
 Before ETH-80 access choose among canonical arms only. Prefer meeting both rolling false rates strictly below 1%, then highest rolling correct count. If none qualify minimize summed positive excess in rate units then maximize correct. Break ties in order constant, 10, 25. Freeze development fold 0, including setup and gates. No ETH adaptation. No prior holdout access.
+
+## Development results
+
+[Run relative_shape.py](relative_shape.py) from CameraLab after the prior caches. [All counts](relative-shape.csv) and [input stress](relative-stress.csv). Native constant parity and size checks passed. No canonical fallback. Across the 32 padded translations neither shape pair, profile, validity nor native neural input changed. Reducing and enlarging changed the 10/90 code in 31 cases each, and the quartile code in 31 and 32 cases. All 32 resampled neural inputs changed. Mean profile differences were 2.86 and 1.22 byte levels. Clipping changed both codes in all cases. These checks do not establish invariance to new viewpoints, capture distance or lighting.
+
+| Appearance | Quantile | First hits /132 | First unfamiliar /708 | Rolling hits /18480 | Unfamiliar /99120 | False pairs /2568720 |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | Off |93|5|12840|808|12694|
+| Native |10|93|6|12942|1112|11946|
+| Native |25|99|8|13796|1215|12584|
+| Canonical | Off |96|5|12973|1140|13530|
+| Canonical |10|92|8|13020|1411|13156|
+| Canonical |25|97|8|13447|1205|12870|
+
+All missed recognition. Native quartiles recovered 956 net hits at the expense of 407 additional unfamiliar accepts. No canonical variant stayed below 1% unfamiliar, so the locked fallback picks canonical constant. Its redundant bytes remain allocated. The earlier independent validation is unchanged.

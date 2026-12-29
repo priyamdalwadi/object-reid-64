@@ -4,8 +4,8 @@ from palette import (np,BASE,ROOT,csv,save,masked,gates,gallery,trials,adjust,sp
                      measurements,query_offsets,outcomes,KMeans,cdist,pixels)
 
 
-def generate(old,logs,include=None,splitter=split,widths=(24,16,32,48),observe=None):
-    data=pixels(old)
+def generate(old,logs,include=None,splitter=split,widths=(24,16,32,48),observe=None,pixel_data=None):
+    data=pixels(old) if pixel_data is None else pixel_data
     keys=[p[:,1].astype(int)*256+p[:,2] for p in data]
     grid=np.arange(65536)
     colors=np.column_stack([np.zeros(len(grid)),grid//256,grid%256])

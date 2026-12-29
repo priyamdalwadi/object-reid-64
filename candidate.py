@@ -34,9 +34,13 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None,breadth=False,fold_hook=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None,breadth=False,fold_hook=None,appearance=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
+    if appearance is not None:
+        assert cache['p'].shape==appearance.shape
+        assert np.array_equal(cache['valid'],appearance[:,0,0]>0)
+        cache['p']=appearance
     if row_bounds is not None:
         bounds,extra_rows=row_bounds
         assert bounds.shape==cache['v'][:,:2].shape
