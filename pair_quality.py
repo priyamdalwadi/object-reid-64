@@ -42,10 +42,23 @@ def design(x,mu,sd,interact):
     z=(x-mu)/sd
     if not interact:
         return z
-    return np.concatenate([z,z*np.tanh(z[...,30:31]),z*np.tanh(z[...,31:32])],axis=-1)
+    base=np.concatenate([z,z*np.tanh(z[...,30:31]),z*np.tanh(z[...,31:32])],axis=-1)
+    if interact is True:
+        return base
+    u=np.tanh(z[...,:30])
+    if interact=='square':
+        extra=u*u
+    else:
+        assert interact in ('scaled','full')
+        i,j=np.triu_indices(30)
+        assert len(set(zip(i,j)))==len(i)==465
+        extra=u[...,i]*u[...,j]
+        if interact=='scaled':
+            extra/=np.sqrt(30)
+    return np.concatenate([base,extra],axis=-1)
 
 
-def train(source,target,ids,center,mu,coef,fold,checks):
+def train(source,target,ids,center,mu,coef,fold,checks,products=False):
     out,full=deletion(source,target,ids,center)
     assert np.allclose(full,(np.vstack([v[1] for v in source+target])-mu)@coef,atol=1e-8)
     configs={'cyclic':None}
@@ -65,10 +78,17 @@ def train(source,target,ids,center,mu,coef,fold,checks):
         mean=np.average(x,axis=0,weights=w)
         sd=np.sqrt(np.average((x-mean)**2,axis=0,weights=w))
         sd[sd<1e-12]=1
-        for interact in [False,True]:
+        for interact in ([True,'scaled','full','square'] if products else [False,True]):
             a=design(x,mean,sd,interact)
             params,grad,nit=solve(a,t,w,z)
             name=('mine' if hard else 'all')+str(a.shape[1])
+            if products:
+                if interact is True:
+                    ref=params
+                else:
+                    name=name[:4]+'96_'+interact if hard else 'all96_'+interact
+                    zero=np.pad(ref[:-1],(0,a.shape[1]-96))
+                    assert np.allclose(a@zero,design(x,mean,sd,True)@ref[:-1])
             checks.append(dict(fold=fold,model=name,gradient=grad,iterations=nit,
                                positive=t.sum(),negative=(~t).sum(),norm=np.linalg.norm(params[:-1])))
             for second in ['secondary','raw']:
