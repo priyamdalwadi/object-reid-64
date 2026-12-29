@@ -1,0 +1,5 @@
+# Query magnitude and identity
+
+[Query-adaptive hashing](https://ieeexplore.ieee.org/abstract/document/6365824) motivates reusing existing stored signs with different query weights. For both [lead_quality](lead_quality.md) gap controls, compare cosine using normalized signed powers 0, .5, 2, 3 of each post-correction neural query branch. Sign zero is zero for all powers. Verify nonzero norms and power 1 parity. Include each winner similarity and its lead over the same primary runner. Train 16 additive features (primary rank) and an alternative with their gap interactions too. Check training-only scaling, scores on switched winners and paired decisions.
+
+Both reviewers approved, flagging outliers at high powers. Same original training winners, reranked inference, calibration gates refitted at 17/34560 and 8236/1647360, 64 bytes per enrollment. Same 387 development products, first and rolling 22-item galleries, +/-90, >=85% correct accepted and <1% both errors. No independent validation.
