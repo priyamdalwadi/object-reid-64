@@ -7,3 +7,19 @@ Both reviewers approved this retrospective development diagnostic. [NIST identif
 3. Relax to separate raw thresholds per panel/start without absent constraints. Maximize q hits minus p false pairs per cell. Add p times the pooled pair budget once, divide by q and round down. Minimize across a fixed multiplier grid. Also repeat the [separate monotone relaxation](lag_bound.md) without pair limits. These are optimistic bounds. Test small cases exhaustively and check coverage of feasible observations.
 
 Changing score scale alone should leave the single-score comparisons unchanged. If even the relaxed limits miss, category-specific thresholds alone cannot rescue this representation and scorer. No tuning, deployment, new data or inference about independent validation.
+
+## Results
+
+All 132 prior rows reproduced. Small exhaustive checks passed. Percentages below use all 68112 extra known trials. At most 69618 wrong pairs and 2514 unfamiliar accepts are allowed. At least 57896 correct accepts are required.
+
+|Training|Raw only|Confidence only|Shared upper bound, both limits|Separate raw upper bound|Separate monotone upper bound|
+|---|---:|---:|---:|---:|---:|
+|Control|84.54|62.88|65.17|88.24|71.31|
+|Global|83.96|61.99|64.94|88.61|71.63|
+|Per panel|83.67|62.26|65.41|88.53|71.85|
+
+At equal absent budgets, the fixed confidence formula alone recovers 42406 correct winners for panel training versus 42827 for the control. The previous gain at calibrated thresholds does not carry over here. Original groups show a different pattern, 10641 versus 10546 of 11088.
+
+Even when ignoring pair errors, allowing knowledge of the category and start and giving each its own rule that only becomes more accepting as top score or margin increases, the best upper bound across the three heads is 48939/68112. That is 8957 short. This applies to the observed rolling trials and these fixed score matrices only. It does not rule out new visual evidence or a verifier using other information. No threshold chosen here is a deployable result.
+
+Run [risk_limits.py](risk_limits.py) from CameraLab after panel_risk. [Counts and multiplier checks](risk-limits.csv) include shared-rule bounds at each penalty. The two separate-rule columns each omit one constraint and cannot be combined into an achieved operating point.

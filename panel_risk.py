@@ -52,7 +52,7 @@ def train_head(x,arm,logs):
     return w
 
 
-def run():
+def run(observer=None):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -90,6 +90,8 @@ def run():
         for (group,cat,angle),v in panels.items():
             mat=design(v)
             z=mat@w
+            if observer is not None:
+                observer(arm,group,cat,angle,z,t,h)
             for row in evaluate(z,t,h):
                 if arm=='base':
                     prior,=[r for r in table('pose-fold') if r['fit']==r['cal']=='1' and
