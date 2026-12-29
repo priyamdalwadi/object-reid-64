@@ -53,6 +53,10 @@ def refit(fit):
 
 
 def evaluate(head,bank,rule,predict=masked):
+    return calibrate(corrected(head,bank,rule,predict))
+
+
+def corrected(head,bank,rule,predict=masked):
     scores=[]
     for main,cand,query in bank:
         raw=predict(head,combine(main,rule))
@@ -62,6 +66,10 @@ def evaluate(head,bank,rule,predict=masked):
         q[q==MASK]=0
         s=adjust(raw,.25*off)
         scores.append(np.where(main[1],s-.25*q[:,None],s))
+    return scores
+
+
+def calibrate(scores):
     c,e=scores
     first=[gallery(c,0)[:2]]
     t=np.nextafter(np.sort(measurements(first)[2])[-25],np.inf)
