@@ -82,7 +82,7 @@ def split():
     return order,families[order],digest
 
 
-def features(with_encoder=False):
+def features(with_encoder=False,with_groups=False):
     order,families,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     data=read('opposite')
@@ -103,4 +103,6 @@ def features(with_encoder=False):
         assert np.isfinite(x).all() and (x[:,:,-1]>0).all()
         return x
     result=inputs(train),[inputs(fetch(p[40:80])) for p in order],[inputs(fetch(p[80:])) for p in order],families
+    if with_groups:
+        return *result,lambda ix: inputs(fetch(ix)),order
     return (*result,inputs) if with_encoder else result
