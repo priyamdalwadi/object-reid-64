@@ -1,0 +1,9 @@
+# Compare two objects through the same 48 references
+
+Two reviewers approved this reference-assisted development comparison. [Relative representations](https://arxiv.org/abs/2209.15430) motivate asking whether two views have similar relationships to fixed anchors. Here use six profiles derived from serialized bytes. The same bank applies to every category, gallery and start. There is no category input.
+
+Repeat [smooth control](cue_ablation.md). Set aside all 48 existing extra reference products (12 per extra category), verify singleton families against every role and pack only their 0/180 views with training means and projections. The shared bank costs 3072 bytes in addition to the shared encoder and scorer. Retain the same 64-byte enrollment and original continuous query comparisons. For additional inputs encode the query temporarily as one 64-byte record.
+
+For query and candidate measure signed bit cosine to each reference for DINO and SigLIP and negative mean log(1+absolute byte difference) for L, a, b and edge over bands valid for all three objects. Discard unsupported references from both sides. Append six Pearson correlations, six mean absolute profile differences or both. Use zero for undefined correlations and empty differences. Verify reference permutation invariance and symmetry. No stored per-item profiles. A 22-item gallery requires 23 times 48 object-reference comparisons before accounting for different band masks.
+
+Refit the smooth scorer and zero-start calibration gates separately. Require baseline parity, 85% accepted correct at +/-90 degrees and below 1% for both absent and raw pair errors. Evaluate original and extra development panels separately, first and rolling galleries. The bank exposes extra categories to the system, so results do not establish independent transfer. Both reviewers expect unstable correlations on plain objects. Profile differences might better capture color and shape than correlation alone.
