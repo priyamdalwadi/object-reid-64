@@ -35,7 +35,7 @@ def rivals(v):
     return dict(top1=base,margin=np.dstack([base,best]),rank=np.dstack([base,rank/21]),distinct=distinct)
 
 
-def run():
+def run(observer=None):
     prefix='cue-rivals'
     expand=calibration()
     gs.rows,gs.audit=[],[]
@@ -82,6 +82,9 @@ def run():
                 tests={k:adjust(v) for k,v in data.items()}
                 blocks=list(map(adjust,training))
                 assert len(blocks)==24 and all(len(b[0])==40 for b in blocks)
+                if observer is not None:
+                    observer(fold,mode,blocks,tests,data,panels)
+                    continue
                 for count,div in [(1,500),(4,2000)]:
                     arm=base if count==1 else base+'_'+str(div)
                     gs.observe(fold,arm,blocks[:6*count],tests,count,div)
@@ -111,6 +114,8 @@ def run():
                                 unknown=(b&err).sum(),added=(b&err&~olderr).sum(),prevented=(b&~err&olderr).sum()))
                     gate.update(cal_products=len(failed),test_products=len(seen))
                     gs.audit[-1].update(cal_products='',test_products='')
+    if observer is not None:
+        return
     save(ROOT/f'{prefix}-fit.csv',checks)
     for control in ['top1','top1_2000']:
         old=[r for r in table('rival-angles') if r['arm']==control]
