@@ -10,7 +10,7 @@ def project(model,k,x):
     return normalize(normalize(x-model[k+'_mean'])@model[k+'_proj'])
 
 
-def encoder(model,bank,lam,logs):
+def encoder(model,bank,lam,logs,directions=None):
     def update(d,stored):
         buf=np.frombuffer(stored,'u1').reshape(-1,64).copy()
         for k,start,width in FIELDS:
@@ -23,6 +23,8 @@ def encoder(model,bank,lam,logs):
             ref=bank[k]
             w=softmax((bits@ref.T)/(np.sqrt(width)*.05),axis=1)
             delta=z-lam*(w@ref)
+            if directions is not None:
+                directions.append((k,normalize(delta)))
             new=delta>=0
             buf[:,col]=np.packbits(new,axis=1)
             logs.append(dict(key=k,n=len(z),refs=len(ref),bytes=ref.nbytes,

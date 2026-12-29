@@ -16,8 +16,8 @@ def residuals(bank):
     return out
 
 
-def batch(model,bank,res,d,logs,export=None):
-    update=encoder(model,bank,.5,[])
+def batch(model,bank,res,d,logs,export=None,directions=None):
+    update=encoder(model,bank,.5,[],directions)
     blobs=[]
     def capture(data,stored):
         blobs.append(update(data,stored))
@@ -41,6 +41,8 @@ def batch(model,bank,res,d,logs,export=None):
             assert minimum>1.e-6
             if export is not None and i==0 and arm=='centroid':
                 export.append((blobs[0],v))
+            if directions is not None and arm=='centroid':
+                directions.append((k,normalize(v)))
             sim=normalize(v)@bits.T/np.sqrt(width)
             for x in out[arm]:
                 x[:,:,i]=sim
