@@ -74,3 +74,7 @@ Code is [MIT](LICENSE). The preprint and result tables are [CC BY 4.0](https://c
 ## Camera position and cross-dataset transfer
 
 [Relative shape and standardized crops](relative_shape.md) removed absolute endpoint coordinates. The [frozen ETH-80 test](eth_transfer.md) of 80 new objects at labeled quarter turns missed all three performance targets. First-gallery recognition was 61.36%, unfamiliar accepts 16.38% and false pairs 11.10%. Each enrollment still occupies 64 bytes, excluding shared models, references and working memory.
+
+## Same-category training and independent transfer
+
+[Four training losses](lookalikes.md) and [identity-level calibration](identity_gate.md) achieved a pooled development pass with the within-panel head. The [new-family validation](family_transfer.md) met the point targets for tables but failed pooled recognition and raw pair verification across four categories. The same fixed 64-byte method scored 65.91% correct accepted, 0.625% unfamiliar accepts and 1.22% false pairs in the primary galleries.

@@ -9,3 +9,25 @@ First 22 per class enrolled, 20 unfamiliar. Rotate across all 42 starting points
 ## Sample freeze
 
 [Selection script](family_pool.py) and [manifest](family-manifest.csv). Compared with 7260 prior local images. Eligible unused components with representative candidates numbered 88 tables, 72 ottomans, 63 shelves and 57 desks. In the inspected hash-order prefix before reaching 42 per class, one ottoman and one shelf were excluded for near-image matches. No missing or exact-duplicate exclusions. All 672 selected images have distinct hashes. Run [family_transfer.py](family_transfer.py) from CameraLab after the development prerequisites with each manifest file under abo. The committed manifest fixes membership independent of later local downloads.
+
+## Independent results
+
+[Complete category and direction counts](family-transfer.csv). Before scoring, all 12 development summaries matched with the stored weights and reconstructed training transforms. There were no crop fallbacks, invalid probes or wrong known accepts. Independent counting from unsorted identity rows reproduced correct accepts, wrong known accepts, unfamiliar accepts and nonmate passes in all eight category checks.
+
+| First gallery | Correct /44 | Rank one /44 | Unfamiliar /40 | False pairs /1804 |
+|---|---:|---:|---:|---:|
+| Tables |39|44|0|2|
+| Ottomans |44|44|1|17|
+| Shelves |17|43|0|16|
+| Desks |16|42|0|53|
+
+| All 42 shifts | Correct /1848 | Rank one /1848 | Unfamiliar /1680 | False pairs /75768 |
+|---|---:|---:|---:|---:|
+| Tables |1604|1848|0|88|
+| Ottomans |1797|1848|6|924|
+| Shelves |844|1826|0|814|
+| Desks |1021|1799|0|2046|
+
+Primary pooled 116/176 (65.91%) correct, 1/160 (0.625%) unfamiliar and 88/7216 (1.22%) false pairs. Rolling 5266/7392 (71.24%), 6/6720 (0.089%) and 3872/303072 (1.28%). Both pooled checks missed recognition and pair targets. Wrong pairs measure raw verification before the gallery confidence veto. The six rolling unfamiliar accepts were two ordered confusions involving two probe identities.
+
+Tables, the previously trained category, met all point targets on the new families in both checks. This small subgroup cannot establish a population error rate. For shelves and desks together, 85 of 88 first known probes ranked correctly. Eight correct leaders failed the raw check and 44 failed confidence, leaving 33 accepted. There is a transfer problem for both ranking confidence and absolute verification scores. Lowering all thresholds would not address excess pair errors. A future test should investigate score normalization using independent same-category references. Do not retune on these 168 objects.
