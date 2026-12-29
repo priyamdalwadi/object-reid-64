@@ -2,7 +2,7 @@
 from family_pool import BASE,ROOT,csv,gzip,json,re,defaultdict,Counter
 
 
-def inventory():
+def inventory(components=False):
     parent={}
     labels={}
     cats=defaultdict(set)
@@ -56,6 +56,8 @@ def inventory():
     families=defaultdict(set)
     for k in parent:
         families[root(k)].add(k)
+    if components:
+        return families,valid,cats,seen
     counts=defaultdict(Counter)
     for members in families.values():
         types=set.union(*(cats[k] for k in members))
