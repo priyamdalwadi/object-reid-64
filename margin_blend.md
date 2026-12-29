@@ -1,0 +1,5 @@
+# Averaging two regularization settings
+
+[Weight averaging](https://proceedings.mlr.press/v162/wortsman22a) motivates a single linear verifier combining the two margin heads of [verifier_ridge](verifier_ridge.md). Both reviewers approved. Weights on half penalty 0, .25, .5 (primary), .75 and 1, remaining weight on unit penalty. Average unrounded slopes and verify equivalent final score averages including the shared offset once. Reproduce endpoints, recalibrate two-ID gates per setting. Same first and rolling 22-product galleries, 387 development products, +/-90, 64 bytes.
+
+Screen as previously registered: >=85% correct accepted and <1% each unfamiliar and raw errors for both pooled first and rolling. Prefer lowest worst rolling fold unfamiliar rate, highest minimum rolling fold recognition, then weight order .5, .25, .75, 0, 1. None if all fail. Development only. Separately inventory unused product families by metadata without scoring. Any independent trial requires separate review and frozen membership, fold assignment, cutoffs and exclusions.
