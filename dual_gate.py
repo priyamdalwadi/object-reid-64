@@ -21,7 +21,7 @@ def combine(z,u):
     return out,(orig,second,gap,lead)
 
 
-def prepare(attach=lambda d,i:d,reference_output=None):
+def prepare(attach=lambda d,i:d,reference_output=None,ref_map=None):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -39,7 +39,7 @@ def prepare(attach=lambda d,i:d,reference_output=None):
     for i,cat,ref,d,_ in datasets():
         if i<6:
             continue
-        refs.append(ref)
+        refs.append(ref if ref_map is None else ref_map(ref,cat))
         ix=np.array([j for j,r in enumerate(manifest) if r['category']==cat])
         d=attach(d,2928+ix)
         names=[manifest[j]['spin'] for j in ix[::4]]
@@ -65,7 +65,7 @@ def prepare(attach=lambda d,i:d,reference_output=None):
     for key,width in [('low',256),('sig',128)]:
         mu=train[key].mean(0)
         model[key+'_mean']=mu
-        p=np.random.default_rng(2026).normal(size=(768,width)).astype('f')
+        p=np.random.default_rng(2026).normal(size=(len(mu),width)).astype('f')
         def pool(views):
             return np.average([moments(normalize((v-mu).astype(float))) for v in views],
                               axis=0,weights=list(map(len,views)))

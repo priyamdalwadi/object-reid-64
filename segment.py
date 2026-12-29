@@ -6,13 +6,13 @@ from kiss_metric import (split,coverage,table,read,subset,datasets,np,save,ROOT,
 
 
 def metric(a,b):
-    eye=np.eye(768)
-    ridge=np.trace(a+b)/1536
+    eye=np.eye(len(a))
+    ridge=np.trace(a+b)/(2*len(a))
     m=np.linalg.inv(a+ridge*eye)-np.linalg.inv(b+ridge*eye)
     eig,u=np.linalg.eigh((m+m.T)/2)
     positive=np.maximum(eig,0)
     lam=positive/positive.mean()
-    assert np.isfinite(lam).all() and np.isclose(lam.sum(),768)
+    assert np.isfinite(lam).all() and np.isclose(lam.sum(),len(a))
     return lam,u,ridge
 
 

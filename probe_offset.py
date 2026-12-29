@@ -42,7 +42,7 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None):
+def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None,adapter=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -51,11 +51,13 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_
     def attach(d,i):
         assert np.array_equal(d['lab'],codes[i,:16])
         result=dict(d,lab=np.column_stack([d['lab'],wh[i]]))
+        if adapter is not None:
+            result=adapter.inputs(result,i)
         if len(i)==2928:
             original.append(result)
         return result
     refs=[]
-    model,transforms,train,cal,halves=prepare(attach,refs)
+    model,transforms,train,cal,halves=prepare(attach,refs,None if adapter is None else adapter.reference)
     if hasattr(target_hook,'initialize'):
         target_hook.initialize(train,refs)
     order,fam,_=split()
