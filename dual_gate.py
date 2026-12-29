@@ -21,7 +21,7 @@ def combine(z,u):
     return out,(orig,second,gap,lead)
 
 
-def run():
+def run(observer=None):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -118,6 +118,8 @@ def run():
                 s,m,c,right,probe=result[arm]
                 assert all(result[arm][k] is result['replace'][k] for k in (0,1,3,4))
                 strata.extend(summarize((fold,cat,angle),arm,stats,control,result[arm],t,h))
+                if observer is not None and arm=='scaled_score':
+                    observer(fold,cat,angle,result[arm],stats[fold,cat,angle],t,h)
                 valid=np.where(s.max(2)>=t,c,-np.inf)
                 good.extend(valid[:,:44][right])
                 bad.extend(valid[:,44:].ravel())
