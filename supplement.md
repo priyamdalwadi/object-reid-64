@@ -1,0 +1,7 @@
+# Additional texture evidence for asymmetric objects
+
+Two reviewers approved this development experiment. [LOMO](https://openaccess.thecvf.com/content_cvpr_2015/papers/Liao_Person_Re-Identification_by_2015_CVPR_paper.pdf) motivates combining color and texture. Earlier [vertical contrasts](band_grad.md) replaced the horizontal edges. Here keep those edges, both face codes and the [dual gate](dual_gate.md) scaled winner score plus half original gap. Use identical folds, calibration and fixed-raw retrospective diagnostics.
+
+Compare full, first 160 DINO signs with four zero bytes and two additions at offsets 20-23. Test the cached relative vertical contrast and mean vertical neighbor differences at offsets +/-1 and +/-2. Average valid opposing bytes per band and round nearest even. Keep zero for missing. Compare matched bands by log(1+absolute code difference) and take mean, median and 75% order statistics as in record64. Use those three extra inputs in the secondary scorer alone or both smooth scorers. Keep the original mixture selection. Verify 64-byte packing, support, cache alignment, full control and unchanged padded primary decisions for secondary-only models.
+
+Report first and rolling outcomes, paired gains, losses, rank changes and unfamiliar errors versus each control. Stratify by thin query (width below half height from row_warp). Both reviewers expect possible gains on patterned products and sensitivity to resizing. Keep all cases, >=85% accepted correct at measured +/-90 degrees, <1% pair and unfamiliar errors. No fresh validation.
