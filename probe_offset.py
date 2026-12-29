@@ -42,9 +42,7 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def run(tail=False,genuine=False):
-    tail=tail or genuine
-    changes=[]
+def samples(ratios):
     wh=np.load(ROOT/'probe-wh.npy')
     codes=np.load(ROOT/'side-delta.npy')
     original=[]
@@ -59,8 +57,6 @@ def run(tail=False,genuine=False):
     roles=[set(v.ravel()) for v in np.split(fam,[40,80],axis=1)]
     assert sum(map(len,roles))==len(set.union(*roles)) and len(roles[-1])==251
     extra=[subset(original[0],(ix[80:,None]*4+np.arange(4)).ravel()) for ix in order]
-    gs.rows,gs.audit=[],[]
-    logs=[]
     for fold in range(2):
         bank={}
         for k,_,width in FIELDS:
@@ -81,11 +77,20 @@ def run(tail=False,genuine=False):
                                for k,_,_ in FIELDS])/np.sqrt(2)
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
             return combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
-        ratios=[.5,.75,1.] if tail else [.5]
-        if genuine:
-            ratios=[.5,.25,0.]
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
+        yield fold,source,target,list(map(sample,cal)),{k:sample(d) for k,d in halves[fold].items()}
+
+
+def run(tail=False,genuine=False):
+    tail=tail or genuine
+    changes=[]
+    ratios=[.5,.75,1.] if tail else [.5]
+    if genuine:
+        ratios=[.5,.25,0.]
+    gs.rows,gs.audit=[],[]
+    logs=[]
+    for fold,source,target,calibration,panels in samples(ratios):
         configs={}
         for rival in ratios:
             def select(panels):
@@ -95,8 +100,6 @@ def run(tail=False,genuine=False):
                 for key in ['both'] if tail else maps:
                     name=f'r{round(100*rival)}p{round(10*penalty)}' if tail else key
                     configs[name]=maps[key],mu,center,rival
-        calibration=list(map(sample,cal))
-        panels={k:sample(d) for k,d in halves[fold].items()}
         controls={}
         for arm,(w,mu,center,rival) in configs.items():
             def adjust(v,cat,angle,role):
