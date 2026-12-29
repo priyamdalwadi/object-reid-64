@@ -1,0 +1,5 @@
+# Regularization and grouped calibration
+
+[Regularization under group shifts](https://arxiv.org/abs/1911.08731) motivates checking whether a smaller logistic verifier norm helps transfer. Both reviewers approved. Reproduce [identity_budget](identity_budget.md) margin_add_id2 and rank_add_id2. Keep all features, standardization, 64-byte records, upstream scores and sample weights unchanged. Multiply final verifier L2 penalty by 2 (primary margin), 4 or .5 with free intercept, implemented by dividing all loss weights by that constant. Refit two-ID gates. Report affected spins, repeated errors and fold outcomes.
+
+Require >=85% correct, <1% unfamiliar accepts and <1% raw nonmate passes on both pooled first and rolling 22-product galleries at +/-90 on 387 development products. Among qualifiers prefer lowest worst rolling fold unfamiliar rate, highest minimum rolling fold recognition, then primary order margin before rank and multipliers 2,4,.5,1. Select none if all fail. This screening does not demonstrate generalization or independent validation.
