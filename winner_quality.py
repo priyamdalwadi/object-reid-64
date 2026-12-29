@@ -26,7 +26,7 @@ def design(x,mu,sd,name):
     return np.concatenate(columns,axis=-1)
 
 
-def train(source,target,ids,center,mu,coef,fold,checks,spins):
+def train(source,target,ids,center,mu,coef,fold,checks,spins,extras=None):
     out,full=deletion(source,target,ids,center)
     a,b,weights,roles=[],[],[],[]
     pairs,steps=[],[]
@@ -59,8 +59,20 @@ def train(source,target,ids,center,mu,coef,fold,checks,spins):
     sd=np.sqrt(np.average((x-m)**2,axis=0,weights=w))
     sd[sd<1e-12]=1
     configs={}
-    for name in ['all33','main','aspect','spread','both']:
+    for name in (['spread'] if extras else ['all33','main','aspect','spread','both']):
         a=design(x,m,sd,name)
+        if extras:
+            for key,data in extras.items():
+                assert data.shape==(len(x),30)
+                avg=np.average(data,axis=0,weights=w)
+                scale=np.sqrt(np.average((data-avg)**2,axis=0,weights=w))
+                scale[scale<1e-12]=1
+                aug=np.column_stack([a,(data-avg)/scale])
+                p,g,n=solve(aug,t,w,offset)
+                checks.append(dict(fold=fold,arm=key,gradient=g,iterations=n,
+                                   norm=np.linalg.norm(p[:-1]),width=aug.shape[1]))
+                p[:34]/=sd
+                configs[key]=p[:-1],avg,scale
         coef,grad,nit=solve(a,t,w,offset)
         width=min(34,a.shape[1])
         slopes=coef[:-1].copy()
