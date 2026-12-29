@@ -70,3 +70,7 @@ Code is [MIT](LICENSE). The preprint and result tables are [CC BY 4.0](https://c
 ## Independent turntable validation
 
 [Locked 420-object ALOI test](validation_lock.md) missed the 85% recognition target. At 64 bytes per enrollment the primary galleries achieved 81.06% correct accepted, 0.56% unfamiliar accepts and 0.37% false pairs. See the plan for setup assumptions, panel variation and uncertainty.
+
+## Camera position and cross-dataset transfer
+
+[Relative shape and standardized crops](relative_shape.md) removed absolute endpoint coordinates. The [frozen ETH-80 test](eth_transfer.md) of 80 new objects at labeled quarter turns missed all three performance targets. First-gallery recognition was 61.36%, unfamiliar accepts 16.38% and false pairs 11.10%. Each enrollment still occupies 64 bytes, excluding shared models, references and working memory.
