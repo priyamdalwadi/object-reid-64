@@ -1,0 +1,5 @@
+# Monotonic response to the winner's lead
+
+[Monotonic envelopes](https://proceedings.neurips.cc/paper/2020/file/8ab70731b1553f17c11a3bbc87e0b605-Paper.pdf) motivate a grid adaptation to [lead_quality](lead_quality.md) rank_gap and margin_gap. Reproduce both originals. Hold every other input fixed and recompute the total confidence including half-gap, spread and interaction terms for gaps 0 to 256 at .25 intervals. Compare piecewise-linear grid control, reverse cumulative minimum (primary rank), forward cumulative maximum and midpoint. Clamp outside. This constraint only applies holding other evidence fixed.
+
+Both reviewers approved and flag endpoint effects. Verify interpolation against the direct formula, ordering, monotonicity, clamping and endpoint use. Compare paired changes vs grid and grid vs original. Recalibrate each using original four-start joint limits, identical raw scores, 64-byte records, 387 development products, first and rolling 22-entry galleries at +/-90 degrees. Require >=85% correct accepts and both errors <1%. No independent test.
