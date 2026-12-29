@@ -1,0 +1,5 @@
+# Sequential calibration with fixed pair budgets
+
+[Order statistic cutoffs](https://pmc.ncbi.nlm.nih.gov/articles/PMC5804623/) motivate a simpler alternative to optimizing two thresholds at once. No formal risk guarantee for these dependent views. Reproduce [cue_rivals](cue_rivals.md) top1, margin and rank four-start controls. Both reviewers approved and warn that an overly tight raw cutoff caps recognition.
+
+For each fold on 1647360 calibration nonmates allow floor(N/d) raw passes for d=2000, 4000 or 8000. Set threshold just above the first forbidden score, excluding ties. Use the same rule on unfamiliar confidence, allowing 17 of 34560, either among raw survivors only (sequential, primary margin d=4000) or on all unfamiliar searches independently. No confidence restriction if already within budget. Require finite confidences for unique winners. Verify nested decisions, raw eligibility, realized budgets, distinct offenders, paired changes and control parity. No evaluation cutoffs. Same 387 development products, first and rolling 22-entry galleries, measured +/-90, >=85% correct accepted and both errors <1%, 64 bytes. No independent test.
