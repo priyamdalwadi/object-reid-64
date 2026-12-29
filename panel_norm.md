@@ -1,0 +1,7 @@
+# Same-category reference score normalization
+
+Two reviewers approved this development test following [cohort normalization](https://www.sciencedirect.com/science/article/abs/pii/S0167639310001202) and [our previous transfer failure](family_transfer.md). Reproduce the frozen within head on the original [ABO development split](lookalikes.md). Do not load any validation galleries. Per panel take the first 12 different training families in the frozen order. These identities helped train the head, but neither calibration nor evaluation shares their families. The setup assumes known gallery group and access to reference side views.
+
+Compare raw with four transformations of each raw logit. Subtract mean and divide by population SD floored at one using (1) 264 off-identity reference comparisons within the panel, (2) the incoming probe against 12 reference codes or (3) 24 reference side probes against the candidate code. The fourth is the mean of (2) and (3). Every family contributes equally per role. Require complete finite support or stop. No gallery-fitted statistic or persistent candidate data beyond the 64 bytes.
+
+Recompute the original pooled pair floor at 0.4 percent and [one-ID confidence gate](identity_gate.md) for each variant. Verify raw parity, fixed global and query ranks, first and rolling hits, both errors, distinct offenders, changes of leader and SD floors. Small reference sets may amplify noise. Training references can be unrepresentative of new classes. Keep failures and report shared memory and scoring cost separately.
