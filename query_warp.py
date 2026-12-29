@@ -52,7 +52,25 @@ def refit(fit):
     return optimize(groups,base,{False:.05,True:.30},{},by_id=True)
 
 
-def run():
+def evaluate(head,bank,rule):
+    scores=[]
+    for main,cand,query in bank:
+        raw=masked(head,combine(main,rule))
+        off=masked(head,combine(cand,rule)).max(0)
+        off[cand[1].sum(0)<4]=0
+        q=np.hstack([masked(head,combine(v,rule)) for v in query]).max(1)
+        q[q==MASK]=0
+        s=adjust(raw,.25*off)
+        scores.append(np.where(main[1],s-.25*q[:,None],s))
+    c,e=scores
+    first=[gallery(c,0)[:2]]
+    t=np.nextafter(np.sort(measurements(first)[2])[-25],np.inf)
+    h=gates(first,.5)[1]
+    block=trials(e,140)
+    return block,t,h
+
+
+def run(observer=None):
     old=np.load(ROOT/'physical.npz')
     warp=dict(np.load(ROOT/'warp.npz'))
     assert np.array_equal(old['ids'],warp['ids'])
@@ -96,6 +114,11 @@ def run():
             query=[features(p,h,pack,hist[1::2],side,m,scale,True)
                    for (p,h,_,_),m in zip(parts,params)]
             bank.append((main,cand,query))
+        if observer is not None:
+            assert not np.intersect1d(learn,np.r_[test,cal,refs]).size
+            observer(i,fit,bank,flags,warp['width'][learn])
+            parts.clear()
+            continue
         for label,v in zip(['native','thin','wide'],main[2]):
             for j,k in enumerate(['dino','siglip']):
                 z=v[:,:,j][main[1]]
@@ -107,20 +130,7 @@ def run():
             head=refit([combine(data,rule) for data in fit])
             if label=='native':
                 assert np.array_equal(head[0],model[0]) and head[1]==model[1]
-            scores=[]
-            for main,cand,query in bank:
-                raw=masked(head,combine(main,rule))
-                off=masked(head,combine(cand,rule)).max(0)
-                off[cand[1].sum(0)<4]=0
-                q=np.hstack([masked(head,combine(v,rule)) for v in query]).max(1)
-                q[q==MASK]=0
-                s=adjust(raw,.25*off)
-                scores.append(np.where(main[1],s-.25*q[:,None],s))
-            c,e=scores
-            first=[gallery(c,0)[:2]]
-            t=np.nextafter(np.sort(measurements(first)[2])[-25],np.inf)
-            h=gates(first,.5)[1]
-            block=trials(e,140)
+            block,t,h=evaluate(head,bank,rule)
             hit,err,info=outcomes(block,t,h)
             win=np.where(info[2]>info[3],info[1][:,:,-1],-1)
             if label=='native':
@@ -137,6 +147,8 @@ def run():
                 rows.append(dict(panel=i,rule=label,scope=scope,t=t,h=h,**d))
             print(i,label,d['correct'],d['unknown'],flush=True)
         parts.clear()
+    if observer is not None:
+        return
     save(ROOT/'query-warp.csv',rows)
     save(ROOT/'query-warp-quality.csv',logs)
 
