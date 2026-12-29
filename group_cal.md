@@ -1,0 +1,7 @@
+# Calibration within an appearance group
+
+Two reviews approved a development-only check following [domain drift calibration](https://ieeexplore.ieee.org/document/9577789/) and [gallery calibration](gallery_cal.md). No validation or unused ALOI objects. Reproduce the [asinh 25% maximum](score_mix.md) development scores and first-gallery gates, 64 bytes per object. Keep all model fits, corrections and ranks unchanged.
+
+Within each of three 140-object development panels evaluate even and odd local indices separately, both directions per ID. For held parity p, take the opposite parity from the same panel and from the usual external calibration panel scored with the same model. Construct 70 separate cyclic shifts of 22 enrollments and 48 unfamiliar objects in each half. Compare the original external first-gallery gates, external half, same-panel half and equal exposure pool of both calibration halves. The pool has twice the observations. Never mix their galleries or average cutoffs.
+
+Allow floor(24 N / 6116) raw nonmate pairs and independently floor(2 M / 236) unfamiliar top plus half-gap scores out of N pairs and M absent probes, respectively. Set each threshold just above the first over-budget score. Keep invalids in denominators and reject tied winners. Check prior counts and record paired changes, rank, both errors, first and rolling totals for both splits. Matching the appearance group may reduce threshold drift, but small samples and repeated identities can cause large variation. Diagnostic only.
