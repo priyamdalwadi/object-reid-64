@@ -16,7 +16,7 @@ def describe(r):
     grad=np.hypot(cv2.Sobel(gray,-1,1,0)[mask],cv2.Sobel(gray,-1,0,1)[mask])/4
     lap=abs(cv2.Laplacian(gray,cv2.CV_32F)[mask])
     def quant(*args):
-        return np.quantile(np.stack(args),[.125,.375,.625,.875],axis=1).T
+        return np.quantile(np.stack(args),[.125,.375,.625,.875],axis=1)
     dist=quant(l,2*np.hypot(a-128,b-128),48*np.log1p(lap),48*np.log1p(grad))
     color=quant(l,128+3*(a-128),128+3*(b-128),48*np.log1p(grad))
     count=np.zeros(gray.shape,'u1')
