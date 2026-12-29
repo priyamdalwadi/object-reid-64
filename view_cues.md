@@ -1,0 +1,7 @@
+# Where does the correct object lose visual evidence?
+
+Both agents reviewed. [PVEN](https://openaccess.thecvf.com/content_CVPR_2020/papers/Meng_Parsing-Based_View-Aware_Embedding_Network_for_Vehicle_Re-Identification_CVPR_2020_paper.pdf) motivates checking shared visibility. This is a descriptive audit of the [eight frozen category exclusions](category_drop.md). Reproduce all original first and rolling counts across four categories before interpreting any strata. No new scoring rule or holdout.
+
+Group rolling exposures separately by thin probe and thin mate (width/height below 0.5, using decoded mean log2 aspect for the opposing template), probe mean edge code below 16 across valid bands, and nearest nonmate in the current gallery within 5 units of probe color. Use Euclidean distance of common-band mean OpenCV Lab codes. Keep missing values separate. These proxies cannot establish surface visibility or cause. Count distinct start/side probe slots and repeated exposures, splitting known failures into rank, raw then confidence.
+
+For each absent search compare the best raw rival to the counterfactual true record using DINO and SigLIP cosine, mean Lab distance, mean absolute edge error on shared bands and absolute log aspect error. Report wins, ties within 1e-10 and unavailable comparisons, shared bands, both overall and on accepted unfamiliar searches. True template access in these diagnostics is never allowed in deployment. Overlapping strata are not additive. Repeated probes do not imply independent trials.
