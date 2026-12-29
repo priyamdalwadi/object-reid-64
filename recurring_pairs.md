@@ -1,3 +1,9 @@
 # Are persistent false matches visually alike?
 
 Both reviewers approved diagnosis only. Freeze [margin_conf0.5](spread_offset.md). Reproduce all counts and audit every directed nonmate pair in each evaluation panel across all four starts. Persistent means accepted in error from at least two distinct source image hashes at two or more starts. Compare with other affected pairs and all unaffected pairs. Count opportunities when source absent and destination present. Report aligned mean dHash distances across eight views and mean nearest of eight separately. Check SHA reuse and exact normalized listing title overlap with missingness. Review the highest-count pair per category locally at four cardinal views. Publish aggregates only, no exclusions, no validation claims. Similar appearance cannot prove shared identity.
+
+## Results
+
+Run recurring_pairs.py after spread_offset from CameraLab. [Aggregate counts](recurring-pairs.csv). All decisions reproduced. Twelve persistent directed pairs contributed 591 of 939 unfamiliar accepts. Four stool pairs accounted for 272 errors on 272 eligible opportunities. Their median aligned 256-bit dHash distance was 24.56, versus 97.75 for unaffected stool pairs. No cross-product SHA reuse in the compared sets. One persistent planter pair had overlapping listing titles. These are selected groups, not estimates of future error.
+
+Local inspection of the most frequent pair per category showed similar white lights with different head arrangements, pillows with different surface patterns, visually close pale cylindrical planters and stools with similar dark frames and blue seats but differing proportions. This suggests testing object-relative geometry under the same memory budget. No image or listing text is included, no identities merged or removed.

@@ -35,7 +35,7 @@ def separation(v):
     return v[0],x,present-absent
 
 
-def run():
+def run(observer=None):
     prefix='spread-offset'
     expand=calibration()
     gs.rows,gs.audit=[],[]
@@ -66,6 +66,8 @@ def run():
             data={k:prepare(v) for k,v in panels.items()}
             training=list(map(prepare,cal))
             for mode in extra:
+                if observer and mode!='margin':
+                    continue
                 _,mean,std=secondary[mode]
                 slopes=secondary[mode,'gap']
                 def predict(v,entry):
@@ -90,6 +92,10 @@ def run():
                     tests={k:adjust(v) for k,v in views.items()}
                     count,div=4,2000
                     arm=mode+'_gap_2000' if not w else mode+'_'+kind+str(w)
+                    if observer:
+                        if arm=='margin_conf0.5':
+                            observer(fold,arm,tests)
+                        continue
                     gs.observe(fold,arm,blocks[:6*count],tests,count,div)
                     gate=gs.audit[-2]
                     failed=set()
@@ -123,6 +129,8 @@ def run():
                                 unknown=(b&err).sum(),added=(b&err&~olderr).sum(),prevented=(b&~err&olderr).sum()))
                     gate.update(cal_products=len(failed),test_products=len(seen))
                     gs.audit[-1].update(cal_products='',test_products='')
+    if observer:
+        return
     save(ROOT/f'{prefix}-fit.csv',checks)
     for control in ['margin_gap_2000','rank_gap_2000']:
         old=[r for r in table('lead-quality') if r['arm']==control]
