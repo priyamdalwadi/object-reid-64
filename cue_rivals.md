@@ -1,0 +1,5 @@
+# Checking each field against its strongest rival
+
+[Score and rank fusion](https://biometrics.cse.msu.edu/Publications/Multibiometrics/JainNandakumarRoss_ScoreNormalization_PR05.pdf) motivates a test after the [false acceptance audit](rival_errors.md). Both reviewers favor ranks but these lose close margin size. Keep top1 deltas and append 26 fields: winner minus best of 21 other entries separately for each neural cosine, and reverse signs for 24 Lab and edge errors. Alternative is fraction beaten with half credit for ties. Use valid jointly supported band statistics as before, require nonempty support. Count distinct strongest rivals per search with stable tie order by primary rank.
+
+Refit the training-only verifier, check zero added slopes and reproduce both top1 controls. Zero-start usual calibration and four-start strict (primary margin with 17/34560 allowance), no threshold transfer from evaluation. Compare switched and unchanged winners to their corresponding controls. Same 387 development products, +/-90, first and rolling, 64 bytes, >=85% correct and both errors <1%. No independent claims.
