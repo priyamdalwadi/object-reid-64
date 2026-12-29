@@ -1,0 +1,9 @@
+category,role,n,families,train,cal,original,ref,single
+LIGHT_FIXTURE,eval,122,122,0,0,0,0,122
+LIGHT_FIXTURE,ref,12,12,0,0,0,12,12
+PILLOW,eval,121,121,0,0,0,0,121
+PILLOW,ref,12,12,0,0,0,12,12
+PLANTER,eval,77,77,0,0,0,0,77
+PLANTER,ref,12,12,0,0,0,12,12
+STOOL_SEATING,eval,67,67,0,0,0,0,67
+STOOL_SEATING,ref,12,12,0,0,0,12,12
