@@ -1,0 +1,7 @@
+# Does the winner also match unrelated products?
+
+[Adaptive cohort normalization](https://ieeexplore.ieee.org/abstract/document/10890182/) motivates a local comparison against strong impostors. Our earlier [cohort](cohort.md) used 12 references and changed ranking. Here retain [cyclic](probe_gallery.md) corrected primary scores, winners and gap. Both reviewers approved before training and expect the two-sided .25 adjustment to transfer better than .5.
+
+Use the 252 original correction-fit products and 192 or 195 opposite development products at start zero only as shared references. These are separate from calibration and evaluation by family. They participated in fitting query corrections and the opposite products also supplied centroid bank views. No label or category lookup at inference. For each new query compute the mean of its four strongest corrected raw scores against reference records. For the winning record compute the analogous mean over reference queries, taking each product's stronger side before selecting four distinct spin IDs. Apply query correction once per score. Subtract .25 or .5 times either mean or their average from confidence only. Refit both cutoffs per arm. No per-record offsets stored.
+
+Check cohort source effects, shared storage, comparison counts, raw parity, gate shifts and paired changes. The reference poses may bias effects on oblique starts. Same 64-byte records, +/-90, 387 reused products, first and rolling 22-entry galleries, >=85% correct accepted and both errors <1%. No independent test.
