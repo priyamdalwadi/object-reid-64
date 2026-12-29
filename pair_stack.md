@@ -1,0 +1,5 @@
+# Rechecking corrected winners
+
+[Retrieval and verification](https://arxiv.org/abs/2001.05027) motivate a two-stage test. Use [pair_quality](pair_quality.md) all96 and mine96 with secondary confidence. Fit the original [winner_quality](winner_quality.md) all33 and spread corrections on original winners with their original training scalers. Evaluate on the new winning pair, using its updated primary score and gap. Retain the corrected secondary offset exactly once. Add half or full residual in the same scoring convention as winner_quality. Primary is all96 with half spread. Both reviewers expect half to better handle correlated inputs. Training on original winners leaves a distribution shift.
+
+Verify both zero controls, new winner mapping, raw and rank parity within each family. Report switched vs unchanged winners relative to original cyclic and paired outcomes vs each zero. Independently recalibrate both cutoffs. Same 64 bytes, measured +/-90, 387 development products, 22-record first and rolling, >=85% correct and both errors <1%. No fresh validation.
