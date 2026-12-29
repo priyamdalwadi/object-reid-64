@@ -1,0 +1,5 @@
+# Interactions between appearance cues
+
+[Lin et al.](https://www.cv-foundation.org/openaccess/content_iccv_2015/html/Lin_Bilinear_CNN_Models_ICCV_2015_paper.html) used outer products of local activations for fine-grained recognition. Here we instead multiply pairs of already computed similarity cues to learn whether agreements reinforce each other.
+
+Both reviewers approved for development and predict stronger regularization will help. Freeze [pair_stack](pair_stack.md) training splits, weights, mining, ridge offsets, original verifier, gates procedure and enrollment. Add to each 96-term scorer either 465 unique products including squares of tanh train-standardized first 30 fields divided by sqrt(30) (primary all96 with spread), unscaled products or 30 squares only. Unscaled interactions risk overfitting. Compare uniform and mined training, secondary alone and frozen spread after reranking, zero coefficient parity, norms, score variation and paired errors by changed winner. Same 387 development spins, measured +/-90, 22-entry first and rolling galleries. Require >=85% correct accepts, both errors <1%, 64 bytes. No independent validation.
