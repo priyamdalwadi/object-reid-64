@@ -42,7 +42,7 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios,enrich=None,extra_inputs=None):
+def samples(ratios,enrich=None,extra_inputs=None,records=False):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -66,19 +66,22 @@ def samples(ratios,enrich=None,extra_inputs=None):
             raw=np.vstack([d[k] for (_,angle),d in halves[1-fold].items() if angle==0])
             bank[k]=normalize(project(model,k,raw)[:,:width]).astype(float)
         res=residuals(bank)
-        def make(d):
+        def make(d,export=None):
             clean=dict(d,lab=d['lab'][:,:16].astype('u1'))
-            return batch(model,bank,res,clean,[])['centroid']
+            return batch(model,bank,res,clean,[],export)['centroid']
         x,y=make(train)
         primary,secondary=head(x),head(y)
         def sample(d):
-            a,b=make(d)
+            export=[] if records else None
+            a,b=make(d,export)
             z,u=primary(a),secondary(b)
             size=d['lab'][1::2,16:]
             vectors=np.hstack([normalize((d[k][1::2]-model[k+'_mean']).astype(float))
                                for k,_,_ in FIELDS])/np.sqrt(2)
             x=np.column_stack([np.log(size[:,0]/size[:,1]),vectors])
             entry=combine(z,u)[0]['scaled_score'],x,{r:labels(z,u,r) for r in ratios}
+            if records:
+                entry[2].update(blob=export[0][0],raw=z,secondary=u)
             if extra_inputs is not None:
                 entry=entry[0],np.column_stack([x,size[:,2:]]),entry[2]
             return enrich(entry,z,u) if enrich else entry
