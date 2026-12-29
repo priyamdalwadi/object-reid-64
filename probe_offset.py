@@ -42,7 +42,7 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios,enrich=None,extra_inputs=None,records=False):
+def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -71,6 +71,8 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False):
             return batch(model,bank,res,clean,[],export,directions)['centroid']
         x,y=make(train)
         primary,secondary=head(x),head(y)
+        if hook is not None:
+            hook.setup(train)
         def sample(d):
             export=[] if records else None
             directions=[] if records else None
@@ -85,6 +87,8 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False):
                 entry[2].update(query=np.hstack([v for _,v in directions[-2:]]),blob=export[0][0],raw=z,secondary=u)
             if extra_inputs is not None:
                 entry=entry[0],np.column_stack([x,size[:,2:]]),entry[2]
+            if hook is not None:
+                hook.add(entry,d,make,secondary)
             return enrich(entry,z,u) if enrich else entry
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
