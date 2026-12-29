@@ -70,13 +70,13 @@ def load():
     return order,output
 
 
-def experiment(order,panels,j,arm):
+def experiment(order,panels,j,arm,factory=encoder):
     _,data,fields=panels[0]
     old=dict(data,lab=fields[:,j].copy())
     def fetch(ix):
         return subset(old,(4*ix.reshape(-1,1)+np.arange(4)).ravel())
     train=fetch(order[:,:40])
-    inputs=encoder(train)
+    inputs=factory(train)
     x=inputs(train)
     scale=StandardScaler().fit(x.reshape(-1,15))
     def design(v):
@@ -95,7 +95,7 @@ def experiment(order,panels,j,arm):
         block=scores(z,0)
         for n,row in zip([1,len(block[0])],evaluate(z,t,h)):
             result=dict(group=group,category=cat,arm=arm,t=t,h=h,**row,**limit(block,n,row))
-            if j==0:
+            if j==0 and factory is encoder:
                 ref,=[r for r in table('gate-limit') if r['category']==cat and r['scope']==row['scope']]
                 assert all(str(result[k])==ref[k] for k in ref)
                 base,=[r for r in table('fixed-transfer') if r['category']==cat and
