@@ -1,0 +1,7 @@
+# Can one side view verify stored front-back differences?
+
+[PVEN](https://openaccess.thecvf.com/content_CVPR_2020/papers/Meng_Parsing-Based_View-Aware_Embedding_Network_for_Vehicle_Re-Identification_CVPR_2020_paper.pdf) uses labeled surface regions. Here approximate two visible faces by horizontal halves of the existing upright crop. Unlike [seam](seam.md), use four bands and keep the entire centroid baseline with unchanged 64-byte enrollment. Two reviewers approved and warned of asymmetric or thin silhouettes.
+
+In each band split into equal width halves, omit any odd center column, require eight foreground pixels on each side. Use the original Lab and edge scales and compute signed half-differences. Compare with decoded enrollment steps, choosing one sign across all bands and channels by summed log1p absolute error, averaging tied error vectors. Alternatively ignore signs elementwise. Exclude unsupported bands including missing halves from selection and averaging, use zero extra features when no band overlaps. Verify half exchange and unchanged enrollment reversal. Append four channel means to both heads or signed to secondary only (primary experiment). Verify fixed primary rank and pair screen for secondary only. Report missing rates and thin (crop width less than half height) outcomes.
+
+Repeat [gate_sweep](gate_sweep.md) centroid calibration, strict hindsight diagnostic, two folds, four starts, 387 reused products. Targets remain >=85% correct accepted at measured +/-90, below 1% raw and unfamiliar errors. No independent test.
