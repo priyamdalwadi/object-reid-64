@@ -1,3 +1,9 @@
 # Is another independent same-type split possible?
 
 [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/index.html) includes 72-frame product spins sampled every five degrees. Both reviewers checked this metadata-only inventory. Apply [family_pool](family_pool.py) transitive listing links including shared model fields, images and item IDs. Count components once. Remove all components touched by any local ABO image filename, repo or ABO CSV spin token including nested files and alternative fields, or auxiliary and footwear selections. Exclude multiple-type components. Separate missing or placeholder model numbers and mixed validity. No image reads, scoring, training or selection. Report upper bounds before download, frame checks and visual duplicate screening. A 22-product gallery needs at least 23 families to include one unfamiliar product. A second panel of the same size needs at least 46 total.
+
+## Results
+
+Run spin_capacity.py from CameraLab. [Counts](spin-capacity.csv) depend on current manifests and local files. All explicit spin and spin_id fields resolved. The inventory linked 8209 spins into 3364 components. It recognized 2560 prior spin tokens. The multiple-type row excludes 313 components spanning 3898 spins. Placeholder model names can merge unrelated listings under the conservative existing linkage.
+
+Of the main development types, 0 pillow, 0 stool, 7 planter and 5 light fixture components remain eligible. There are 22 sofas. Only RUG (145), HOME_FURNITURE_AND_DECOR (121) and HOME (93) have at least 23. The latter two are broad labels unsuitable as evidence for fine-grained discrimination without further categorization. A separate rug study could test same-category transfer. It cannot replace the four-type benchmark or validate other types.
