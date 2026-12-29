@@ -30,10 +30,10 @@ def fit(source,target):
     return {arm:solve(arm) for arm in ['cyclic','square','product','both']}
 
 
-def evaluate(build,prefix,prior='probe-gallery',control='cyclic',extra_inputs=None):
+def evaluate(build,prefix,prior='probe-gallery',control='cyclic',extra_inputs=None,target_hook=None):
     gs.rows,gs.audit=[],[]
     logs=[]
-    for fold,source,target,cal,panels in samples([.5],enrich,extra_inputs):
+    for fold,source,target,cal,panels in samples([.5],enrich,extra_inputs,target_hook=target_hook):
         configs=build(source,target)
         before={}
         for arm,predict in configs.items():

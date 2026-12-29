@@ -42,7 +42,7 @@ def regression(source,target,ridge=1,combined_only=False):
     return out,mu,center
 
 
-def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None):
+def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None,target_hook=None):
     wh=np.load(ROOT/'probe-wh.npy')
     if extra_inputs is not None:
         wh=np.column_stack([wh,extra_inputs])
@@ -92,6 +92,8 @@ def samples(ratios,enrich=None,extra_inputs=None,records=False,hook=None):
             return enrich(entry,z,u) if enrich else entry
         source=list(map(sample,extra))
         target=list(map(sample,halves[1-fold].values()))
+        if target_hook is not None:
+            target_hook(fold,halves[1-fold],target,model,bank,make,primary,secondary)
         yield fold,source,target,list(map(sample,cal)),{k:sample(d) for k,d in halves[fold].items()}
 
 
