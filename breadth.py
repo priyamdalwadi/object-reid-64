@@ -50,9 +50,9 @@ def extract(old):
     return np.stack(bounds),banks,logs
 
 
-def run(coarse=False):
+def run(coarse=False,learned=False):
     diag=[]
-    prefix="coarse" if coarse else "breadth"
+    prefix="levels" if learned else ("coarse" if coarse else "breadth")
     rows=[]
     memo={}
     bases={}
@@ -60,22 +60,35 @@ def run(coarse=False):
     tables=dict(generate(old,None,{'setup32'}))['setup32']
     bounds,banks,logs=extract(old)
     prior={(r['mode'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'mixed-codec.csv').open())}
+    if learned:
+        uniform={(r['mode'],r['scope'],r['panel']):r for r in csv.DictReader((BASE/'coarse.csv').open())}
     flag=np.zeros((3,140,140,2),bool)
     for r in csv.DictReader((BASE/'gate-transfer-pairs.csv').open()):
         if int(r['gp']):
             flag[int(r['panel']),int(r['source']),int(r['target']),int(int(r['angle'])==270)]=True
     for neural in ['PP16','GP16']:
         reference={}
-        for key,detail_input in banks.items():
-            mode=neural+'-'+key
+        cases=[(k,False) for k in banks]
+        if learned:
+            cases.extend((k,True) for k in banks if k!='native')
+        masks={}
+        for key,use_levels in cases:
+            detail_input=banks[key]
+            mode=neural+('-fit-' if use_levels else '-')+key
+            layout='learned' if use_levels else ('coarse' if coarse else True)
             selector=branch(neural,bases)
             source=load_inputs(True,True,selector,palettes=tables,palette_metric='twins-enum-mean',
-                               local_detail=detail_input,breadth=('coarse' if coarse else True) if key!='native' else False,
+                               local_detail=detail_input,breadth=layout if key!='native' else False,
                                dual=('original',0,None,memo),row_bounds=(bounds,True))
             for i,model,scale,ca,ev,flags,packs,cohorts,fit_values in source:
                 if coarse:
                     from coarse_codec import diagnostics
-                    diag.extend(diagnostics(mode,i,ev,packs[1][0][-1]))
+                    levels=packs[1][0][0].get('levels')
+                    assert (levels is not None)==use_levels
+                    if key=='native':
+                        masks[i]=ca[1],ev[1]
+                    assert np.array_equal(ca[1],masks[i][0]) and np.array_equal(ev[1],masks[i][1])
+                    diag.extend(diagnostics(mode,i,ev,packs[1][0][-1],levels,learned))
                 scores=[]
                 for data,(pack,values) in zip([ca,ev],packs):
                     q=query_offsets(pack,values,cohorts['all'][0],fit_values,model,scale,'',i,[])
@@ -111,6 +124,8 @@ def run(coarse=False):
                     d.update(ties=ties(block[:n]),large=flags[:n].sum(),large_hits=(hit&flags)[:n].sum())
                     d.update(gain=(hit&~old_hit)[:n].sum(),loss=(~hit&old_hit)[:n].sum(),
                              added=(err&~old_err)[:n].sum(),removed=(~err&old_err)[:n].sum())
+                    if learned and not use_levels:
+                        assert all(d[k]==int(uniform[mode,scope,str(i)][k]) for k in d)
                     rows.append(dict(mode=mode,scope=scope,panel=i,t=t,h=h,**d))
             for scope in ['first','all']:
                 group=[r for r in rows if r['mode']==mode and r['scope']==scope]

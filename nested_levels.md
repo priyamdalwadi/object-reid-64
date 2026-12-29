@@ -1,0 +1,5 @@
+# Cross-fitted agreement levels
+
+Two reviewers approved a follow-up to [learned levels](levels.md). Following [out-of-fold calibration](https://scikit-learn.org/stable/modules/calibration.html), use four equal contiguous blocks within each fitting pool. Exclude every view and augmentation of the current inner block when fitting its discriminant maps. Use the fixed disjoint setup transformations. Assert rank at least 64 on the remaining 72 or 96 identities or stop. Collect the two factors once per valid held enrollment from original bytes. Pool them for the same four-level DP. Apply levels to the unchanged outer 96 or final 128 map, including both support paths.
+
+Replay native and in-sample learned controls. Repeat all learned shape and padding arms with the nested fit. Keep [prior settings](levels.md) fixed. Report training and evaluation factor spread, true floor counts, usage and error, paired recognition and both false-match budgets. Smaller map fits may still bias the levels. No reserve use.

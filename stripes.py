@@ -71,11 +71,11 @@ def compare_panel(pack,bands,n,maximum,extra=None,widths=None):
     if extra is not None:
         assert n==-1 and extra.shape==(len(r),12) and not r[:,44:56].any()
         r[valid,44:56]=extra[valid]
-    coarse=m.get('breadth')=='coarse'
+    coarse=m.get('breadth') in ('coarse','learned')
     if coarse:
         from coarse_codec import encode_pair,decode_pair
         assert widths is not None and extra is not None and n==-1
-        r[:,56:58]=encode_pair(r[:,56:58],widths,valid)
+        r[:,56:58]=encode_pair(r[:,56:58],widths,valid,m.get("levels"))
     elif widths is not None:
         from breadth_codec import compress,expand
         assert n==-1 and extra is not None
@@ -93,7 +93,7 @@ def compare_panel(pack,bands,n,maximum,extra=None,widths=None):
     temp[~valid,56:58]=128
     x,_=features(raw,temp.tobytes(),v,'combined',1,0)
     if coarse:
-        factors,shape=decode_pair(decoded[:,56:58])
+        factors,shape=decode_pair(decoded[:,56:58],m.get("levels"))
         x[:,:,:2]=(raw[:,:,:2]/factors).clip(-1,1)
     keep=query_ok[:,None]&valid[None,:]
     if n==0:

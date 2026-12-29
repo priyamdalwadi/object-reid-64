@@ -80,7 +80,7 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 assert row_bounds is not None and extra_rows and local_detail is not None
                 digits=np.rint(15*local_detail[frames(group)[::2],:3].reshape(-1,2,3).mean(1))
                 r[good,60:63]=digits[good]
-                packed=(dict(packed[0],breadth=breadth),*packed[1:])
+                packed=(dict(packed[0],breadth=breadth,levels=levels),*packed[1:])
             if palette_metric is not None:
                 assert palettes is not None
                 packed=(dict(packed[0],palette_metric=palette_metric),*packed[1:])
@@ -112,6 +112,14 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 alt_ref=subset(alt[0],frames(refs))
                 alt_map=maps(branch,alt_ref,alt)
             projections=None if selector is None else selector(i,held,other,ref,raw,cache,mapping,test)
+            levels=None
+            if breadth=='learned':
+                from levels import fit as fit_levels
+                excluded=np.r_[refs,test,cal] if held is None else np.r_[refs,test,cal,held]
+                assert not np.intersect1d(other,excluded).size
+                assert len(other)==(128 if held is None else 96)
+                records=build(ref,raw,frames(other),cache,mapping,projections)[-1]
+                levels=fit_levels(records)
             for g in ([held] if held is not None else [cal,test]):
                 ix=frames(g)
                 pack=make_pack(g)
