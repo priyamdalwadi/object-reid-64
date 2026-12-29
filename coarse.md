@@ -1,0 +1,5 @@
+# Shape bits from neural agreement instead of appearance
+
+Both agents reviewed this development trial. [Quality-aware scoring](https://openaccess.thecvf.com/content/WACV2023/papers/Terhorst_QMagFace_Simple_and_Accurate_Quality-Aware_Face_Recognition_WACV_2023_paper.pdf) motivates testing sensitivity to precision of the existing [agreement correction](uncertainty.md). Reuse [breadth](breadth.md) exactly except keep all twelve appearance bytes. Reproduce native and use the same three shapes and zero padding.
+
+For each original cosine byte derive the existing divisor max(0.5,sqrt((1+cosine)/2)). Round 6 times (divisor minus 0.5) to nearest even. Store two such 2-bit indices then three 4-bit shape digits in bytes 56 and 57. Decode factors as 0.5 plus index divided by 6, use directly once and clip corrected neural similarities to [-1,1]. Index zero is valid. Missing records remain all zero. Recompute all supports, heads and gates. Verify exact packing, factor occupancy, score saturation, rank switches and changes from native and padding. Quantization may degrade scoring more than shape helps. No reserve use or selection by flagged pairs.
