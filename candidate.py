@@ -34,9 +34,14 @@ def candidate_scores(pack,values,support,patch,model,scale,return_scores=False):
     return offsets,n
 
 
-def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None):
+def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,palettes=None,palette_metric=None,splitter=split,local_detail=None,decode_steps=None,dino=None,dual=None,row_bounds=None):
     old=np.load(ROOT/'physical.npz')
     cache=dict(np.load(ROOT/'native-image.npz'))
+    if row_bounds is not None:
+        bounds,extra_rows=row_bounds
+        assert bounds.shape==cache['v'][:,:2].shape
+        assert np.all((bounds>=0)&(bounds<=1)) and np.all(bounds[:,0]<=bounds[:,1])
+        cache['v'][:,:2]=bounds
     if local_detail is not None:
         assert local_detail.shape==cache['v'][:,2:].shape
         assert np.all((local_detail>=0)&(local_detail<=1))
@@ -64,6 +69,13 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
         values=centered(pools,frames(refs),tok['count']) if palettes is None else palettes[i]
         def make_pack(group):
             packed=build(ref,raw,frames(group),cache,mapping,projections)
+            if row_bounds is not None:
+                assert palette_metric.startswith('twins-')
+                packed=(dict(packed[0],extra_rows=extra_rows),*packed[1:])
+                r=packed[-1]
+                good=r.any(1)
+                codes=np.rint(255*bounds[frames(group)[::2]].reshape(-1,2,2).mean(1))
+                assert np.array_equal(r[good,58:60],codes[good])
             if palette_metric is not None:
                 assert palettes is not None
                 packed=(dict(packed[0],palette_metric=palette_metric),*packed[1:])

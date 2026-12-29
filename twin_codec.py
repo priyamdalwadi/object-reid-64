@@ -100,4 +100,7 @@ def pair(pack,e,query,kind,rule):
     x[:,:,4]=0
     sim=score(decoded,query,rule)
     assert np.isfinite(sim).all()
+    if pack[0].get('extra_rows',False):
+        delta=abs(255*pack[3][:,None,:2]-base[None,:,58:60].astype(float))
+        return (np.dstack([x,sim,np.log1p(delta)]),valid),decoded
     return (np.dstack([x,sim]),valid),decoded
