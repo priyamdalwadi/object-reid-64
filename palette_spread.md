@@ -1,0 +1,7 @@
+# Color differences within each enrollment view
+
+[Image retrieval under changing illumination](https://sites.cs.ucsb.edu/~yfwang/papers/icmcs99.pdf) motivates comparing relative color features. This heuristic removes a common additive shift between two centers in Lab before quantization. No claim of invariance to real lighting. Both reviewers expect a combination with absolute distance to be safer on uniform surfaces.
+
+Replay [face palette](face_palette.md) with identical records, original, padded and directed controls. Subtract the two centers of each face (equivalent to twice its midpoint-centered deviation). Compare continuous query spread to decoded spreads in two ways. Use absolute components or choose one global sign minimizing L2 error, averaging channel errors for equal norms. Take log1p absolute differences by channel, average across faces and append values from the closer face by Euclidean error (average ties). Test both alone and appended to directed (signed plus directed primary). Check order invariance and degenerate examples, report near-uniform spreads below 5 Lab units.
+
+Use the earlier 5-unit near-color rule for absent probes and exclude the true mate when diagnosing known probes. Audit paired changes versus cyclic, keep all searches, refit as before on reused development data only. Same 387 products, 64 bytes, first and rolling, >=85% correct at +/-90, both errors below 1%.
