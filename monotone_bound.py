@@ -5,7 +5,7 @@ P=np.array([0]+[2**j for j in range(13)],dtype=np.int64)
 Q=16
 
 
-def closure(top,gap,hit):
+def closure(top,gap,hit,P=P):
     # Only boundaries at unfamiliar gaps matter. Expanding acceptance
     # within each interval adds zero or more hits at no additional cost.
     margins=np.unique(gap[~hit])
@@ -33,7 +33,7 @@ def closure(top,gap,hit):
     return dp[:,0]
 
 
-def check():
+def check(P=P):
     rng=np.random.default_rng(2026)
     for n in range(10):
         for _ in range(12):
@@ -43,7 +43,7 @@ def check():
             masks=(np.arange(2**n)[:,None]>>np.arange(n))%2
             ok=~((masks@force>0)&(masks==0)).any(1)
             opt=(masks[ok]@(Q*y[:,None]-(~y[:,None])*P)).max(0)
-            assert np.array_equal(opt,closure(t,g,y))
+            assert np.array_equal(opt,closure(t,g,y,P))
 
 
 def events(z,t,h):

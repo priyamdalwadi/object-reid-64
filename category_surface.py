@@ -4,8 +4,10 @@ from monotone_bound import check,closure,P,Q
 from collections import defaultdict
 
 
-def main():
-    check()
+def main(fine=False):
+    from monotone_bound import P as coarse
+    P=np.union1d(coarse,np.arange(32,129,4)) if fine else coarse
+    check(P)
     raw=[r for r in table('dual-gate') if r['arm']=='scaled_score']
     events={}
     def collect(fold,cat,angle,block,high,t,h):
@@ -42,7 +44,7 @@ def main():
         for key,items in groups.items():
             c,y,u,top=map(np.concatenate,zip(*items))
             keep=np.isfinite(c)&(y|u)
-            values=closure(c[keep],top[keep],y[keep])
+            values=closure(c[keep],top[keep],y[keep],P)
             assert values[0]==Q*y.sum() and values.min()>=0
             totals[key[0]]+=values
         totals['pooled']=totals[0]+totals[1]
@@ -61,9 +63,16 @@ def main():
                 target=target,threshold_hits=low,upper=bound,penalty_numerator=P[adjusted.argmin()],
                 **{'p'+str(p):val for p,val in zip(P,utility)}))
             print(level,scope,low,bound,flush=True)
-    save(ROOT/'category-surface.csv',rows)
+    if fine:
+        archived=table('category-surface')
+        assert len(archived)==len(rows)
+        for old,row in zip(archived,rows):
+            assert all(old[k]==str(row[k]) for k in old if k not in ['upper','penalty_numerator'])
+            assert int(old['upper'])>=row['upper']
+    save(ROOT/('category-fine.csv' if fine else 'category-surface.csv'),rows)
 
 
 if __name__=='__main__':
     with threadpool_limits(1):
-        main()
+        import sys
+        main('--fine' in sys.argv)
