@@ -21,18 +21,18 @@ def combine(z,u):
     return out,(orig,second,gap,lead)
 
 
-def prepare():
+def prepare(attach=lambda d,i:d):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
-    old=read('opposite')
+    old=attach(read('opposite'),np.arange(2928))
     def fetch(ix):
         return subset(old,(4*ix.reshape(-1,1)+np.arange(4)).ravel())
     train=fetch(order[:,:40])
     refs=[]
     cal=[fetch(ix[40:80]) for ix in order]
     halves=[{},{}]
-    oblique=read('azimuth')
+    oblique=attach(read('azimuth'),np.arange(4476,6024))
     records=table('azimuth-images')
     manifest=[r for r in records if int(r['degrees'])%90==45]
     ids=[set(),set()]
@@ -41,6 +41,7 @@ def prepare():
             continue
         refs.append(ref)
         ix=np.array([j for j,r in enumerate(manifest) if r['category']==cat])
+        d=attach(d,2928+ix)
         names=[manifest[j]['spin'] for j in ix[::4]]
         assert names==[r['spin'] for r in records if r['category']==cat and r['degrees']=='0']
         assert len(names)==len(clean[cat])==len(set(names))
