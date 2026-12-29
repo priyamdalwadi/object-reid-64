@@ -9,3 +9,16 @@ Replace the original DINO vector throughout all eight [category exclusions](cate
 ## Preflight amendment before image inference
 
 The preflight assertion stopped on the checkpoint pooling buffer. Both reviewers approved using its full-precision scalar (within 0.0001 of 2.8727). The config value 2.9 initializes the module before state loading. Reference loading replaces the registered buffer with model.pooling.p from the pinned tensor file. No other design changes.
+
+## Results
+
+Run trendyol_extract.py and trendyol.py after neighbor_cache.py from CameraLab. The 347132884-byte file passed its digest and key checks. Stored GeM exponent 2.8727121353149414. First singleton with explicit attention versus batch with scaled dot product attention had cosine 1.0. All 7176 input hashes and output norms passed. No direct comparison to the remote wrapper. Extraction took 88.76 seconds including decoding and hashing, excluding model load and cache write, with batch size 32, PyTorch 2.7.1+cu118 and NVIDIA GeForce RTX 2080 Ti. No edge-device latency estimate.
+
+All eight archived baseline counts reproduced. The 41 bytes beyond the first 184 signs and the projected SigLIP query coordinates were identical. [Paired counts](trendyol.csv) and [label-aware limits](trendyol-bounds.csv) use w=0 for original, w=1 for product encoder. First denominators are 1408 known, 1688 unfamiliar and 66704 wrong pairs. Rolling denominators are 68112, 91672 and 3447136.
+
+|Encoder|First correct / unfamiliar / pairs|Rolling rank 1|Correct accepted|Unfamiliar|False pairs|Known wrong|Hindsight local / relaxed|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Original|1175 / 48 / 181|66254|56141|2987|7876|145|52885 / 52885|
+|Product|1161 / 53 / 188|66449|55052|3860|8646|180|51403 / 51431|
+
+Reject replacement. It gained 1028 correct decisions but lost 2117, preventing 411 unfamiliar accepts and adding 1284. It ranked the true item first 195 more times, but only 55187 correct leaders passed raw verification. Even with evaluation labels and no pair constraint the two-threshold upper bound was 51431 hits under the 916 unfamiliar cap, short of 57896. First-gallery relaxed ceiling 1192 is below 1197 needed. The apparent advantage in ranking does not imply reliable open-set identification. Searches overlap and all evaluation products are reused development items. No independent access.
