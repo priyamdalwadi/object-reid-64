@@ -1,0 +1,3 @@
+# Where does the nearest rival check fail?
+
+Both reviewers approved a descriptive audit of [rival_angles](rival_angles.md) top1_2000. Reproduce both folds and all starts with stored calibration gates. Compare hits, correct winners rejected by raw only, confidence only or both, and accepted absent probes. Inspect winner and runner-up differences in all 30 cues, scores above cutoffs and the fraction of false winners beating the hidden mate in a separate diagnostic. Never use the hidden score at inference. Count distinct directed pairs and probe views, eligible co-occurrences and ties. Report repeated searches and equal-pair summaries. These associations cannot establish causality. Same development data and gates, no additional validation.
