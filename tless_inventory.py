@@ -19,7 +19,7 @@ def degrees(cos):
     return np.degrees(np.arccos(np.clip(cos,-1,1)))
 
 
-def block(i,j,g,c):
+def block(i,j,g,c,callback=None):
     r=np.array([a['cam_R_m2c'] for a in g]).reshape(72,3,3)
     t=np.array([a['cam_t_m2c'] for a in g])
     assert np.allclose(r.transpose(0,2,1)@r,np.eye(3),atol=1e-5)
@@ -36,12 +36,14 @@ def block(i,j,g,c):
     elev=90-degrees(unit(-np.einsum('nji,nj->ni',r,t))@axis)
     q,h=error(18),error(36)
     assert len({(v['elev'],v['mode']) for v in c})==1
+    if callback is not None and c[0]['mode']==0:
+        callback(i,j,c[0]['elev'],q,h,drift,elev)
     return dict(obj=i,block=j,mode=c[0]['mode'],elevation=c[0]['elev'],
                 quarter_max=q.max(),half_max=h.max(),axis_max=drift.max(),
                 elevation_span=np.ptp(elev),failed=int(((q>1)|(h>1)|(drift>1)).sum()))
 
 
-def audit(z):
+def audit(z,callback=None):
     names=set(z.namelist())
     assert len(names)==len(z.namelist())
     assert sum(k.endswith('/scene_gt.json') for k in names)==30
@@ -57,10 +59,10 @@ def audit(z):
         assert len({tuple(v['cam_K'][k] for k in [0,4]) for v in cam.values()})==1
         for j in range(n//72):
             keys=list(map(str,range(j*72,j*72+72)))
-            yield block(i,j,[gt[k][0] for k in keys],[cam[k] for k in keys])
+            yield block(i,j,[gt[k][0] for k in keys],[cam[k] for k in keys],callback)
 
 
-if __name__=='__main__':
+def verified(callback=None):
     path=Path('tless_train_primesense.zip')
     h=hashlib.sha256()
     with path.open('rb') as f:
@@ -68,7 +70,11 @@ if __name__=='__main__':
             h.update(b)
     assert h.hexdigest()==SHA
     with zipfile.ZipFile(path) as z:
-        rows=list(audit(z))
+        return list(audit(z,callback))
+
+
+if __name__=='__main__':
+    rows=verified()
     with Path('quarter_cache/tless-inventory.csv').open('w',newline='') as f:
         out=csv.DictWriter(f,fieldnames=list(rows[0]))
         out.writeheader()
