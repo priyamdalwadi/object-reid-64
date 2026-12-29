@@ -11,7 +11,7 @@ class Both(Pairs):
         Winner().add(entry,d,a,b,*args)
 
 
-def update(v,config,mu,coef):
+def rerank(v,config):
     (_,_,_,_,probe),x,y=v
     mean,sd,interact,params,second=config
     assert second=='secondary'
@@ -26,6 +26,13 @@ def update(v,config,mu,coef):
     pair=y['fields'][idx,win,:30]
     assert np.array_equal(pair[~changed],y['pair'][~changed])
     fresh=block,x,dict(y,win=win,pair=pair,raw=z)
+    return fresh,changed
+
+
+def update(v,config,mu,coef):
+    fresh,changed=rerank(v,config)
+    (s,m,c,right,probe),x,_=fresh
+    idx=2*probe+np.arange(len(x))%2
     delta=(x-mu)@coef
     features,_=inputs(fresh,delta)
     raw=s-delta[idx,0,None]
