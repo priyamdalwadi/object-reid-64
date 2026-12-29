@@ -26,7 +26,7 @@ def design(x,mu,sd,name):
     return np.concatenate(columns,axis=-1)
 
 
-def train(source,target,ids,center,mu,coef,fold,checks,spins,extras=None):
+def train(source,target,ids,center,mu,coef,fold,checks,spins,extras=None,extend=None):
     out,full=deletion(source,target,ids,center)
     a,b,weights,roles=[],[],[],[]
     pairs,steps=[],[]
@@ -73,6 +73,8 @@ def train(source,target,ids,center,mu,coef,fold,checks,spins,extras=None):
                                    norm=np.linalg.norm(p[:-1]),width=aug.shape[1]))
                 p[:34]/=sd
                 configs[key]=p[:-1],avg,scale
+                if extend is not None:
+                    extend(key,aug,t,w,offset,sd,configs,checks,fold)
         coef,grad,nit=solve(a,t,w,offset)
         width=min(34,a.shape[1])
         slopes=coef[:-1].copy()
