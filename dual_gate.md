@@ -1,0 +1,5 @@
+# Preserve ranking and use disagreement only for confidence
+
+Two reviewers approved this development test. [Score fusion](https://www.sciencedirect.com/science/article/pii/S0031320305000592) motivates checking scale differences. Reproduce both [hetero](hetero.md) replace and scaled smooth heads from the same 64 bytes. Freeze the replace winner, reject ties, preserve original raw threshold, scores and pair errors. For that winner compute the scaled score and its signed lead over the best other scaled candidate. Do not promote a new identity.
+
+Compare original confidence, scaled score plus half scaled lead, their arithmetic mean, scaled score with half original lead and original score with half scaled lead. Preserve negative leads. Calibrate each above all valid unfamiliar calibration winners before raw filtering. Report original vs scaled logit spread and reversals by category and role, first and rolling errors by fold, fixed raw eligibility, disagreement strata and hindsight confidence-only budget with fixed raw gate. Same splits, both measured quarter turns, >=85% accepted and both errors <1%. A disagreement may penalize true matches. No independent test.
