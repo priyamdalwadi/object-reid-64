@@ -6,6 +6,8 @@
 
 ## Current validation status
 
+[Blind test on 57 additional rug families](rug_blind.md) | The 64-byte bounding-box control passed the rolling check (90.13% correct, 0.125% unfamiliar accepts, 0.012% false pairs) but reached only 82.95% recognition in the first gallery. The primary perspective-corrected method reached 98.46% rolling recognition with 1.09% unfamiliar accepts. Neither passed both checks. [Training and calibration](rug_planar.md) used 88 other rug families.
+
 **The 64-byte method has not met all three targets on independent lookalikes.** We require at least 85% correctly accepted quarter-turn queries, fewer than 1% of unfamiliar queries accepted by the gallery and fewer than 1% of wrong individual pairs above the verification threshold. Rejections count against recognition.
 
 ### Two-view fingerprint with learned matching

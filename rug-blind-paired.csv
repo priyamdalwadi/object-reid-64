@@ -1,0 +1,9 @@
+scope,start,gained,lost,added,prevented
+first,0,9,0,2,0
+all,0,242,0,72,3
+first,45,3,0,0,0
+all,45,88,0,36,0
+first,90,8,0,1,0
+all,90,308,0,22,3
+first,135,4,1,2,0
+all,135,220,22,44,14
