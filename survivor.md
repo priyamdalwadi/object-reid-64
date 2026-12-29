@@ -1,0 +1,7 @@
+# Training the verifier on convincing wrong winners
+
+Two reviewers approved all arms. [Hard example mining](https://arxiv.org/abs/1604.03540) motivates an offline sampling test. Unlike [conditional calibration](conditional.md), only verifier training changes.
+
+Reuse [assisted full with wider gate](visibility.md) and [category cross-fitting](peer_check.md). Keep all positive training searches. Within each of six omitted training panels across all starts, retain all negatives or the highest raw-scoring 10% or 2% of negative winners, including unfamiliar and incorrect known. Round counts up and retain all cutoff ties. Restore each panel's original negative mass by uniform reweighting, with original 1/320 weight per search before mining. Report distinct source and winning IDs and wrong known counts. Severe mining may overweight repeated lookalikes.
+
+Fit standardized C=1 logistic confidence on top and gap or append 15 unscaled winner inputs before standardization. Fit standardizer on all out-of-fold training searches. Use the same assisted ranking, 64-byte fingerprint, 1441 of 411840 calibration pair cap, and confidence strictly above all absent calibration winners per arm. Reproduce prior control counts, rank, raw pair errors and eligibility. Include every direction, first and rolling results. Require >=85% correct accepted at +/-90 degrees and <1% each absent accepts and false pairs. Separately compute retrospective confidence hits at strict <1% absent rate with raw gate intact, intact ties and full denominators. No new independent data.
