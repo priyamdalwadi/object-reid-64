@@ -78,11 +78,12 @@ def calibrate(scores):
     return block,t,h
 
 
-def run(observer=None):
+def run(observer=None,external=None):
     old=np.load(ROOT/'physical.npz')
     warp=dict(np.load(ROOT/'warp.npz'))
     assert np.array_equal(old['ids'],warp['ids'])
-    tables=dict(generate(old,None,{'setup32'}))['setup32']
+    observe=None if external is None else external.palette
+    tables=dict(generate(old,None,{'setup32'},observe=observe))['setup32']
     bounds,details,_=extract(old)
     memo={}
     parts=[]
@@ -122,6 +123,11 @@ def run(observer=None):
             query=[features(p,h,pack,hist[1::2],side,m,scale,True)
                    for (p,h,_,_),m in zip(parts,params)]
             bank.append((main,cand,query))
+        if external is not None:
+            external.score(i,fit,bank,context['ref'],final,scale,packs[-1][0][0],
+                           support,patch,setup,parts,params)
+            parts.clear()
+            continue
         if observer is not None:
             assert not np.intersect1d(learn,np.r_[test,cal,refs]).size
             observer(i,fit,bank,flags,warp['width'][learn])
