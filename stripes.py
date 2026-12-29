@@ -71,7 +71,12 @@ def compare_panel(pack,bands,n,maximum,extra=None,widths=None):
     if extra is not None:
         assert n==-1 and extra.shape==(len(r),12) and not r[:,44:56].any()
         r[valid,44:56]=extra[valid]
-    if widths is not None:
+    coarse=m.get('breadth')=='coarse'
+    if coarse:
+        from coarse_codec import encode_pair,decode_pair
+        assert widths is not None and extra is not None and n==-1
+        r[:,56:58]=encode_pair(r[:,56:58],widths,valid)
+    elif widths is not None:
         from breadth_codec import compress,expand
         assert n==-1 and extra is not None
         r[:,32:44]=compress(r[:,32:44],widths,valid)
@@ -83,15 +88,20 @@ def compare_panel(pack,bands,n,maximum,extra=None,widths=None):
     pad[:,56:]=0
     raw=compare(m,pad.tobytes(),q,p,'control')
     temp=decoded.copy()
+    if coarse:
+        temp[:,56:58]=128
     temp[~valid,56:58]=128
     x,_=features(raw,temp.tobytes(),v,'combined',1,0)
+    if coarse:
+        factors,shape=decode_pair(decoded[:,56:58])
+        x[:,:,:2]=(raw[:,:,:2]/factors).clip(-1,1)
     keep=query_ok[:,None]&valid[None,:]
     if n==0:
         return x,keep
     terms=[x[:,:,:2],x[:,:,8:]]
     if n in [-1,4]:
         a=decoded[:,32:44].reshape(-1,2,6)
-        if widths is not None:
+        if widths is not None and not coarse:
             photo,shape=expand(decoded[:,32:44])
             a=photo.reshape(-1,2,6)
         terms.append(np.log1p(abs(p[:,None,[0,3]].astype(float)-a[None]).mean(2)))

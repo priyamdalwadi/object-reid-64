@@ -50,7 +50,9 @@ def extract(old):
     return np.stack(bounds),banks,logs
 
 
-def run():
+def run(coarse=False):
+    diag=[]
+    prefix="coarse" if coarse else "breadth"
     rows=[]
     memo={}
     bases={}
@@ -68,9 +70,12 @@ def run():
             mode=neural+'-'+key
             selector=branch(neural,bases)
             source=load_inputs(True,True,selector,palettes=tables,palette_metric='twins-enum-mean',
-                               local_detail=detail_input,breadth=key!='native',
+                               local_detail=detail_input,breadth=('coarse' if coarse else True) if key!='native' else False,
                                dual=('original',0,None,memo),row_bounds=(bounds,True))
             for i,model,scale,ca,ev,flags,packs,cohorts,fit_values in source:
+                if coarse:
+                    from coarse_codec import diagnostics
+                    diag.extend(diagnostics(mode,i,ev,packs[1][0][-1]))
                 scores=[]
                 for data,(pack,values) in zip([ca,ev],packs):
                     q=query_offsets(pack,values,cohorts['all'][0],fit_values,model,scale,'',i,[])
@@ -113,8 +118,8 @@ def run():
                 d={key:sum(r[key] for r in group) for key in list(rows[0])[5:]}
                 rows.append(dict(mode=mode,scope=scope,panel='pooled',t='',h='',**d))
                 print(mode,scope,d['correct'],d['unknown'],d['false_pairs'],d['rank'],flush=True)
-    save(ROOT/'breadth.csv',rows)
-    save(ROOT/'breadth-quality.csv',logs)
+    save(ROOT/(prefix+'.csv'),rows)
+    save(ROOT/(prefix+'-quality.csv'),diag if coarse else logs)
 
 
 if __name__=='__main__':

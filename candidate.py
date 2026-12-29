@@ -80,7 +80,7 @@ def load_inputs(expand=False,with_gallery=False,selector=None,with_fit=False,pal
                 assert row_bounds is not None and extra_rows and local_detail is not None
                 digits=np.rint(15*local_detail[frames(group)[::2],:3].reshape(-1,2,3).mean(1))
                 r[good,60:63]=digits[good]
-                packed=(dict(packed[0],breadth=True),*packed[1:])
+                packed=(dict(packed[0],breadth=breadth),*packed[1:])
             if palette_metric is not None:
                 assert palettes is not None
                 packed=(dict(packed[0],palette_metric=palette_metric),*packed[1:])
