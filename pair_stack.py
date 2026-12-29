@@ -29,11 +29,11 @@ def rerank(v,config):
     return fresh,changed
 
 
-def update(v,config,mu,coef):
+def update(v,config,mu,coef,predict=None):
     fresh,changed=rerank(v,config)
     (s,m,c,right,probe),x,_=fresh
     idx=2*probe+np.arange(len(x))%2
-    delta=(x-mu)@coef
+    delta=(x-mu)@coef if predict is None else predict(x)
     features,_=inputs(fresh,delta)
     raw=s-delta[idx,0,None]
     conf=c-delta[idx,1]
