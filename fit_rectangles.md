@@ -1,0 +1,7 @@
+# Can training approach the category and shape bound?
+
+[Covariate-specific thresholds](https://www.pure.ed.ac.uk/ws/portalfiles/portal/221875466/STS839.pdf) motivate testing the [diagnostic](gate_rectangles.md) without evaluation cutoffs. Two reviewers approved. They expect instability with few distinct products. Use the opposite development half for fitting gates, with [group-deleted query shifts](cross_gate.md) only for fitting queries. Banks, metric and other training products' targets still have indirect exposure. Use normal full-fit shifts for outer evaluation. No evaluation labels, angle or product metadata at inference, except gallery category set at setup.
+
+Compare cyclic against pooled, category and category plus query crop width/height below .5. Train two cutoffs per group maximizing total correct hits over all starts and shifts under strict <1% pair cost per group and pooled unfamiliar <.5% (primary) or <1%. Allocate exact integer budgets with [rectangle curves](gate_rectangles.py). Sort group keys and favor lower allocations to later groups on ties. Use gate_sweep tie rules within group. Compare direct and halfway interpolation with original calibration thresholds (primary category plus thin, .5% budget, halfway). Reject-all stays reject-all. Missing cells use original. Check training costs again after interpolation. Do not retune.
+
+Report distinct unfamiliar sources and paired changes per category and thinness. First and rolling, 387 reused development products, 64 bytes, >=85% accepted at +/-90, both errors <1%. Development only.
