@@ -1,0 +1,7 @@
+# Do related listings distort negative mining?
+
+Two agents reviewed this development diagnostic. [Debiased contrastive learning](https://arxiv.org/abs/2007.00224) motivates checking potentially ambiguous negatives. Transitive metadata links may indicate distinct product variants. Removing them may simply discard hard examples.
+
+Use the original 240 verifier products for all four [cached backbones](open_block.md). Before scoring, build masks from existing family IDs. Compare all 39 same-panel nonmates with two alternatives. Drop every other member of the query's family or drop the same count uniformly without replacement from the 39 candidates in ascending index order, NumPy default RNG seed 2026 in training order. Share each mask across both directions and all representations. Stop on empty rows. Average exponentials over retained negatives only. Keep identical scaler, positives, per-query weights, penalty and 64-byte records. No change to prior neural training. Refit numeric gates as before. Do not filter calibration or evaluation.
+
+Reproduce baseline counts. Check gradients, family and incidental overlap, fraction of strongest rivals from the same family under the baseline (first on ties), paired rank and acceptance changes across the 387 development products, all starts, first and cyclic galleries. Expect stronger neural slopes if related negatives depress the frozen DINO coefficient. Keep 85% recognition at +/-90 and strict 1% error limits. No independent test.
