@@ -36,7 +36,7 @@ def training(x,y,ids,width):
     return pred,fit(np.ones(len(y),bool))
 
 
-def study(cat,fold,extra=None,outputs=None):
+def study(cat,fold,extra=None,outputs=None,learner=None):
     cb,tests=read(cat,fold)
     p=np.concatenate([s[m] for s,m,*_ in cb])
     assert len(p)==1647360
@@ -56,8 +56,12 @@ def study(cat,fold,extra=None,outputs=None):
     mask=absent&(x[:,0]>=t)
     base={}
     widths=(0,2,8) if extra is None else (8,x.shape[1])
+    if learner is not None:
+        widths=learner.arms
     for width in widths:
-        if width:
+        if learner is not None:
+            pred,model=learner.train(x,y,ids,width)
+        elif width:
             pred,model=training(x,y,ids,width)
         else:
             pred,model=x[:,1],lambda a:a[:,1]
