@@ -1,0 +1,5 @@
+# Fusing patch statistics before discriminant fitting
+
+Two reviews approved seven ALOI development arms. The [DINOv2 model card](https://github.com/facebookresearch/dinov2/blob/main/MODEL_CARD.md) describes class and patch outputs. Instead of [separate bit allocations](dual.md), test early addition on the [asinh 25% maximum](score_mix.md) matcher. Freeze ID30, PP16, folds, both corrections, all non-DINO inputs, gate fitting recipe and 64-byte layout. No validation access.
+
+Compare original CLS to unit(CLS + r local) for r=0.5 or 1 with foreground block 6 mean, block 12 mean or block 12 population SD from [layers](layers.md). Use unit operands separately in all native and warped inputs before fitting, sharing no fitted map across arms. Retain exact CLS for existing missing token fallbacks or near cancellation below 1e-8. Refit projections, scaling, heads and gates. Block 6 and SD may be misaligned. Check ID order, input alignment, fallback rates, fixed non-DINO record fields, control counts, paired changes, both errors and all panels. No additional inference passes over the maximum query method, but patch handling has a cost.
