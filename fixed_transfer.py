@@ -58,7 +58,7 @@ def evaluate(z,t,h):
                    pairs=m[:num].sum())
 
 
-def main():
+def main(observer=None):
     order,fam,digest=split()
     assert digest=='bfa041fdb2ef16384d6f75b2c3a9eab5690dd102d05e9a992395fb7ca6619d03'
     clean=coverage(order,fam)
@@ -74,7 +74,7 @@ def main():
     cal=[design(inputs(fetch(ix[40:80]))) for ix in order]
     test=[design(inputs(fetch(ix[80:]))) for ix in order]
     models={}
-    for arm in ['smooth','within','tilt_smooth']:
+    for arm in (['smooth'] if observer else ['smooth','within','tilt_smooth']):
         w,_=panel_fit(design(x),arm,np.arange(6))
         if arm!='tilt_smooth':
             ref,=[r for r in table('lookalikes-fit') if r['arm']==arm]
@@ -93,6 +93,10 @@ def main():
     rows=[]
     def run(name,cat,v):
         for arm,(w,t,h) in models.items():
+            if observer:
+                if name!='single':
+                    observer(cat,v@w,t,h)
+                continue
             for row in evaluate(v@w,t,h):
                 rows.append(dict(group=name,category=cat,arm=arm,t=t,h=h,**row))
     for i,v in enumerate(test):
@@ -106,7 +110,8 @@ def main():
         idx=clean[cat]
         if len(idx)>=23:
             run('single',cat,v[(2*idx[:,None]+np.arange(2)).ravel()][:,idx])
-    save(ROOT/'fixed-transfer.csv',rows)
+    if not observer:
+        save(ROOT/'fixed-transfer.csv',rows)
 
 
 if __name__=='__main__':
