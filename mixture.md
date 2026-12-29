@@ -1,0 +1,7 @@
+# Do extreme color mixtures cause false accepts?
+
+Two reviewers approved the development plan. [Soft-DTW](https://proceedings.mlr.press/v70/cuturi17a.html) motivates softening a discrete match. This is a weighted average across nine [segment](segment.md) candidates, without temporal alignment. Keep the segment folds, 64-byte records, order, valid bands, refits, gates, first and rolling comparisons and retrospective budgets. No new test products.
+
+Reproduce padded and replacement controls. D is the sum of four mean log distances. For hard shrinkage choose the first minimum of D + 0.5 alpha squared in the registered grid. Soft variants average the 12 comparison features using stable softmax of -4 times either D or that penalized criterion. Penalties affect selection only. Finally append absolute alpha as one extra training input to the original unpenalized hard replacement. Both reviewers expect shrinkage to reduce accidental impostor fits but genuine asymmetry may be lost.
+
+Audit rolling true candidates (correctly accepted versus missed) and actual unfamiliar winners (accepted versus rejected), including expected absolute alpha, endpoint mass and entropy in nats. Split records by mean absolute decoded half difference below two versus at least two across the 16 fields, including zeros. Check tie handling, finite values, parity and swapped enrollment. Keep >=85% correct at measured +/-90 degrees, both false rates <1%.
